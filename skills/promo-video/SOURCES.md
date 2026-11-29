@@ -39,6 +39,7 @@ Changed on purpose:
 | The same against HyperFrames 0.9.106 `hyperframes beats` | `beats.mjs compare` | HyperFrames is the odd one out: about 0.1 s off in the intro and 0.23 s off from 23.5 s on. Librosa and beats.mjs agree there |
 | Chrome screencast at 3x | Playwright 1.63 with Chromium, 4320 x 2430 viewport, `zoom: 3`, a page repainting every frame | Full-size 4320 x 2430 frames at about 28 fps (2880 x 1620: about 29 fps) |
 | HyperFrames render of 3x footage | A 5 s composition from 4320 x 2430 H.264 footage, `--quality high` | Rendered 1920x1080 in 7 s (6 s from 2x), no frozen frames by ffmpeg `freezedetect` |
+| Mac window capture on IOSpec | `window-capture.swift` on IOSpec's floating panel, `-mock -temperatureUnit fahrenheit`, 10 s | 734x968 from a 367x484 pt panel (2x). `screencapture -l` of the same app's detail window saved 1000x732, 1x. A dev build launched with `-openDetail` opened no window; the installed release copy with the same arguments did |
 | `qa.mjs edges` on cut 2 | Magenta-page render of cut 2 | 0 of 1,094 shot frames past the footage edge; 3 frames at the start are the intended fade from nothing |
 
 ## Specs and docs
@@ -49,7 +50,8 @@ Changed on purpose:
 | Ellis, D. "Beat Tracking by Dynamic Programming", Journal of New Music Research 36(1), 2007 | algorithm | The dynamic programme in `beats.mjs` |
 | [Chrome DevTools Protocol, Page.startScreencast](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-startScreencast) | method, `maxWidth`, `maxHeight`, frame ack | The recorder; frames come at the page's CSS size |
 | HyperFrames 0.9.106 CLI help (`render`, `snapshot`, `measure`, `beats`, `lint`, `check`) | `npx hyperframes <command> --help` | Commands and flags in render-qa.md and deliverables.md |
-| `man screencapture` (macOS 27) | `-v`, `-V`, `-R`, `-x`, `-C`, `-k` | capture-mac.md |
+| `man screencapture` (macOS 27) | `-v`, `-V`, `-R`, `-l`, `-o`, `-x`, `-C`, `-k` | capture-mac.md, the fallback recorder |
+| [Apple ScreenCaptureKit](https://developer.apple.com/documentation/screencapturekit): `SCContentFilter(desktopIndependentWindow:)`, `SCStreamConfiguration`, `SCRecordingOutput` (macOS 15) | API reference | templates/window-capture.swift |
 | [YouTube Help: Add video thumbnails](https://support.google.com/youtube/answer/72431) | image size and limits | 1280x720, at least 640 wide, JPG, PNG or GIF, under 2 MB |
 | [YouTube Help: Video chapters](https://support.google.com/youtube/answer/9884579) | requirements | First timestamp 0:00, at least three ascending, each at least 10 s |
 | [ffmpeg filters: scdet, freezedetect](https://ffmpeg.org/ffmpeg-filters.html) | the two filters | `qa.mjs cuts`, the 3x render check |

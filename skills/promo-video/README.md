@@ -16,7 +16,7 @@ Or inside Claude Code:
 /plugin install promo-video --marketplace LeahyCC/claude-skills
 ```
 
-**Needs three tools installed**, the one exception to this repo's "zero installed dependencies": ffmpeg and ffprobe, Node 22 or later, and HyperFrames through `npx hyperframes` (0.9 or later). Web capture also uses the product's own Playwright.
+**Needs three tools installed**, the one exception to this repo's "zero installed dependencies": ffmpeg and ffprobe, Node 22 or later, and HyperFrames through `npx hyperframes` (0.9 or later). Web capture also uses the product's own Playwright, and Mac capture the Swift that comes with Xcode.
 
 ## What it does
 
@@ -38,7 +38,7 @@ README ──► brief ──► footage at 3x ──► music + beat grid ─�
 | [SKILL.md](./SKILL.md) | Which path, the steps, the rules, what done means |
 | [resources/brief.md](./resources/brief.md) | Audience, one message, beats, claims with sources, unshipped features |
 | [resources/capture-web.md](./resources/capture-web.md) | Chrome screencast at 2x or 3x, the recorder template, beats, stand-in data, phone stills |
-| [resources/capture-mac.md](./resources/capture-mac.md) | Privacy gate, mock or real data, region capture, Do Not Disturb, moving a native app on cue |
+| [resources/capture-mac.md](./resources/capture-mac.md) | Privacy gate, mock or real data, one-window capture, Do Not Disturb, moving a native app on cue |
 | [resources/music.md](./resources/music.md) | ElevenLabs or a supplied track, the track brief, measuring and picking a take |
 | [resources/edit.md](./resources/edit.md) | The composition, the film's shape, camera, cuts, captions, cold open, logo, end card |
 | [resources/render-qa.md](./resources/render-qa.md) | Render, the six checks, reading the contact sheet, comparing with a reference |
@@ -49,6 +49,7 @@ README ──► brief ──► footage at 3x ──► music + beat grid ─�
 | [templates/capture.spec.ts](./templates/capture.spec.ts) | Playwright recorder: CDP screencast at 2x or 3x, footage clock, beat marks, stand-in live feed, phone stills |
 | [templates/composition.html](./templates/composition.html) | HyperFrames film: camera, cut on the bar, word captions, click rings, cold open, logo, devices, end card |
 | [templates/thumbnail.html](./templates/thumbnail.html) | 1280x720 YouTube thumbnail, rendered with `hyperframes snapshot` |
+| [templates/window-capture.swift](./templates/window-capture.swift) | Mac: records one window at 2x with ScreenCaptureKit, so nothing else can reach the take. Needs Xcode's Swift |
 
 | Script | Does |
 | --- | --- |
