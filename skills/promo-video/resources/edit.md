@@ -18,7 +18,7 @@
 - Every timed element is a sibling with `class="clip"`, `data-start`, `data-duration` and `data-track-index`. Clips can overlap in time.
 - Video is a `<video class="clip">`. `data-playback-start` is the second of the source it starts from; `data-playback-rate` slows it (0.45 for the cold open).
 - One paused GSAP timeline on `window.__timelines["main"]`. Every animated element has a stable `id`.
-- `npx hyperframes lint` must pass with 0 errors before a render. `npx hyperframes check` reports the word reveals as covered text, which is false; render-qa.md says what to do with the rest.
+- `npx --yes hyperframes@0.9.106 lint` must pass with 0 errors before a render. `npx --yes hyperframes@0.9.106 check` reports the word reveals as covered text, which is false; render-qa.md says what to do with the rest.
 
 ## The film's shape
 

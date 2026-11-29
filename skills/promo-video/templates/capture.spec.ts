@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 /* Footage for the launch film. Copy into the product's e2e folder as `promo-capture.spec.ts`, swap the
@@ -41,6 +42,7 @@ import { fileURLToPath } from 'node:url'
 
 test.skip(!process.env.PROMO, 'Set PROMO=1 to record the promo footage.')
 
+// Every path below is built with join(), so PROMO_OUT works with or without a trailing slash.
 const OUT = process.env.PROMO_OUT ?? fileURLToPath(new URL('../test-results/promo/', import.meta.url))
 const [LAYOUT_W, LAYOUT_H] = (process.env.PROMO_LAYOUT ?? '1440x810').split('x').map(Number) as [number, number]
 const SCALE = Number(process.env.PROMO_SCALE ?? 3)
@@ -167,7 +169,7 @@ test('promo footage', async ({ page, browserName }) => {
 
   // Chrome sends a frame on each repaint. Each is saved with its time, so the concat list holds it
   // until the next one.
-  const frames = `${OUT}frames/`
+  const frames = join(OUT, 'frames')
   rmSync(frames, { recursive: true, force: true })
   mkdirSync(frames, { recursive: true })
   const shots: { file: string; at: number }[] = []
@@ -180,7 +182,7 @@ test('promo footage', async ({ page, browserName }) => {
     void cdp.send('Page.screencastFrameAck', { sessionId })
     if (!rolling) return
     const file = `${String(shots.length).padStart(5, '0')}.jpg`
-    writeFileSync(`${frames}${file}`, Buffer.from(data, 'base64'))
+    writeFileSync(join(frames, file), Buffer.from(data, 'base64'))
     shots.push({ file, at: clock() })
   })
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: W, maxHeight: H })
@@ -237,12 +239,12 @@ test('promo footage', async ({ page, browserName }) => {
   cut()
   await cdp.send('Page.stopScreencast')
   expect(shots.length, 'no frames were recorded').toBeGreaterThan(0)
-  writeFileSync(`${OUT}beats.json`, `${JSON.stringify(beats, null, 2)}\n`)
+  writeFileSync(join(OUT, 'beats.json'), `${JSON.stringify(beats, null, 2)}\n`)
   const list = shots.map((shot, i) => {
     const next = shots[i + 1]?.at ?? kept
     return `file 'frames/${shot.file}'\nduration ${(next - shot.at).toFixed(4)}`
   })
-  writeFileSync(`${OUT}frames.txt`, `${list.join('\n')}\nfile 'frames/${shots.at(-1)!.file}'\n`)
+  writeFileSync(join(OUT, 'frames.txt'), `${list.join('\n')}\nfile 'frames/${shots.at(-1)!.file}'\n`)
   const fps = Math.round((shots.length / kept) * 10) / 10
   // Frames per beat, from each mark to the next. Chrome only sends a frame when something repaints, so a
   // still beat is low by nature. Judge the beats where the pointer glides or the page moves.
@@ -255,7 +257,7 @@ test('promo footage', async ({ page, browserName }) => {
     }),
   )
   writeFileSync(
-    `${OUT}capture.json`,
+    join(OUT, 'capture.json'),
     `${JSON.stringify({ layout: { w: LAYOUT_W, h: LAYOUT_H }, scale: SCALE, width: W, height: H, frames: shots.length, seconds: Math.round(kept * 100) / 100, fps, fpsPerBeat: perBeat, minFps: MIN_FPS }, null, 2)}\n`,
   )
   const slow = Object.entries(perBeat).filter(([, rate]) => rate < MIN_FPS)
@@ -277,7 +279,7 @@ test.describe('phones', () => {
       await mediaLoaded(page)
       await page.waitForTimeout(1200)
       mkdirSync(OUT, { recursive: true })
-      await page.screenshot({ path: `${OUT}${name}.png` })
+      await page.screenshot({ path: join(OUT, `${name}.png`) })
     })
   }
 })

@@ -10,7 +10,7 @@
 
       Lives in its own folder, thumb/index.html, next to hero.png:
         ffmpeg -ss <moment> -i ../capture.mp4 -frames:v 1 hero.png      (a sharp frame of the hero moment)
-        npx hyperframes snapshot . --at 0.5 --no-end -o out
+        npx --yes hyperframes@0.9.106 snapshot . --at 0.5 --no-end -o out
         ffmpeg -i out/<the png> -q:v 3 ../renders/thumbnail.jpg          (check: 1280x720, under 2 MB)
 
       Words: three to five, readable at phone size (about 168 x 94 px in a feed). The product name or

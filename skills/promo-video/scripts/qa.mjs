@@ -17,11 +17,14 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { deflateSync } from 'node:zlib'
 
+// The HyperFrames release this skill was checked against. Pinned so npx never runs an unreviewed one.
+const HYPERFRAMES = 'hyperframes@0.9.106'
 const MAGENTA_TOLERANCE = 40 // per channel, so video compression of #ff00ff still counts
 const EDGE_SCAN_WIDTH = 480 // a quarter of 1080p is enough to see a strip of page
 const LABEL_SCALE = 3 // the sheet's digits are 3 x 5 cells, drawn this many pixels per cell
 const EDGE_SIDE_SHARE = 0.5 // half a side of page is a shot that does not reach that side
 const WHOLE_FRAME_SHARE = 0.5 // half the frame or more is a fade from nothing or missing media; a too-wide view shows ~30% and camera.mjs catches wider
+const NOT_DRAWN_FAIL_SHARE = 0.25 // fades in from nothing take ~3% of shot frames; more than this is footage that never loaded
 
 function fail(message) {
   console.error(`qa: ${message}`)
@@ -194,17 +197,19 @@ function edges(dir, args) {
     const env = { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', DO_NOT_TRACK: '1', HYPERFRAMES_SKIP_SKILLS: '1' }
     // --film reuses a probe render kept by an earlier --keep run.
     const film = flag(args, '--film', '') || join(work, 'edges.mp4')
-    if (!flag(args, '--film', '')) run('npx', ['--yes', 'hyperframes', 'render', '--quality', flag(args, '--quality', 'draft'), '-o', 'edges.mp4'], { cwd: work, env, stdio: ['ignore', 'pipe', 'pipe'] })
+    if (!flag(args, '--film', '')) run('npx', ['--yes', HYPERFRAMES, 'render', '--quality', flag(args, '--quality', 'draft'), '-o', 'edges.mp4'], { cwd: work, env, stdio: ['ignore', 'pipe', 'pipe'] })
     const info = probe(film)
     const w = EDGE_SCAN_WIDTH
     const h = Math.round((w * info.height) / info.width / 2) * 2
     const raw = run('ffmpeg', ['-v', 'error', '-i', film, '-vf', `scale=${w}:${h}`, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'])
     const frameBytes = w * h * 3
     const bad = []
+    let judged = 0
     for (let f = 0; f * frameBytes < raw.length; f++) {
       const t = f / info.fps
       // Half a frame inside each window, so the frame a shot starts or ends on is not judged.
       if (!windows.some((s) => t >= s.start + 0.5 / info.fps && t <= s.end - 0.5 / info.fps)) continue
+      judged++
       const base = f * frameBytes
       const isPage = (x, y) => {
         const p = base + (y * w + x) * 3
@@ -231,7 +236,6 @@ function edges(dir, args) {
       if (fading || worstSide[1] >= EDGE_SIDE_SHARE)
         bad.push({ t: Math.round(t * 1000) / 1000, fading, share: Math.round(share * 1000) / 1000, side: worstSide[0], sideShare: Math.round(worstSide[1] * 100) / 100 })
     }
-    const judged = Math.round(windows.reduce((s, x) => s + (x.end - x.start), 0) * info.fps)
     // Page on every side is a shot fading in from nothing, or footage that did not load: look at those
     // by eye. Page along some sides only is the camera showing past the recording.
     const notDrawn = bad.filter((b) => b.fading)
@@ -242,6 +246,8 @@ function edges(dir, args) {
       framesJudged: judged,
       framesPastEdge: pastEdge.length,
       framesNotDrawn: notDrawn.length,
+      // Most frames blank means the footage did not load, so the edge was never really tested.
+      footageMissing: notDrawn.length > judged * NOT_DRAWN_FAIL_SHARE,
       notDrawnFrom: notDrawn[0]?.t ?? null,
       notDrawnTo: notDrawn.at(-1)?.t ?? null,
       pastEdge: pastEdge.slice(0, 60),
@@ -260,8 +266,9 @@ const verdicts = {
   sheet: (r) => [`wrote ${r.out}: ${r.tiles} frames every ${r.every} s, ${r.size}`, true],
   edges: (r) => [
     `${r.framesPastEdge} of ${r.framesJudged} shot frames show the page past the footage edge` +
+      (r.footageMissing ? '; FAIL: most shot frames show only the page, so the footage did not load and nothing was tested' : '') +
       (r.framesNotDrawn ? `; ${r.framesNotDrawn} frames (${r.notDrawnFrom} to ${r.notDrawnTo} s) show page on every side: a fade from nothing or missing footage, check by eye` : ''),
-    r.framesPastEdge === 0,
+    r.framesPastEdge === 0 && !r.footageMissing,
   ],
 }
 const commands = { probe, cuts, sheet, edges }

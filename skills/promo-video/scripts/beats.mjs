@@ -183,7 +183,10 @@ function estimateTempo(onset) {
 
 /** The onset envelope smoothed by a Gaussian a period wide, so a beat can sit just off a peak. */
 function localScore(onset, periodFrames) {
-  const sd = Math.sqrt(onset.reduce((s, v) => s + v * v, 0) / (onset.length - 1)) || 1
+  // librosa divides by the standard deviation (ddof 1), mean removed. The scale matters: TIGHTNESS
+  // is weighed against these values, so a bigger divisor would hold the tempo harder than librosa does.
+  const mean = onset.reduce((s, v) => s + v, 0) / onset.length
+  const sd = Math.sqrt(onset.reduce((s, v) => s + (v - mean) ** 2, 0) / (onset.length - 1)) || 1
   const half = Math.round(periodFrames)
   const kernel = Array.from({ length: 2 * half + 1 }, (_, i) => Math.exp(-0.5 * (((i - half) * 32) / periodFrames) ** 2))
   const local = new Float64Array(onset.length)

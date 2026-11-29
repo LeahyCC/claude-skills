@@ -423,7 +423,7 @@
         "web-development"
       ],
       "metadata": {
-        "verified_against": "librosa beat_track and Ellis 2007 (beats.mjs, checked against librosa on a real track), Chrome DevTools Protocol Page.startScreencast, HyperFrames 0.9.106 CLI, macOS screencapture, YouTube Help thumbnail and chapter rules, and skill-video-studio v1.0.2 (MIT). Scoped in skills/promo-video/SOURCES.md (checked 2026-11-29).",
+        "verified_against": "librosa beat_track and Ellis 2007 (beats.mjs, checked against librosa on a real track), Chrome DevTools Protocol Page.startScreencast, HyperFrames 0.9.106 CLI, Apple ScreenCaptureKit, YouTube Help thumbnail and chapter rules, and skill-video-studio v1.0.2 (MIT). Scoped in skills/promo-video/SOURCES.md (checked 2026-11-29).",
         "resource_files": 7,
         "install": "npx skills add LeahyCC/claude-skills@promo-video"
       }

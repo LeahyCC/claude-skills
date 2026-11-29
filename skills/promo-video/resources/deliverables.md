@@ -42,7 +42,7 @@ ffmpeg -ss <end card + 4 s> -i renders/film.mp4 -frames:v 1 -q:v 2 renders/poste
 ```bash
 mkdir -p $P/thumb && cp <skill>/templates/thumbnail.html $P/thumb/index.html     # then fill it
 ffmpeg -ss <hero moment> -i $P/capture.mp4 -frames:v 1 $P/thumb/hero.png
-(cd $P/thumb && npx hyperframes snapshot . --at 0.5 --no-end -o out)
+(cd $P/thumb && npx --yes hyperframes@0.9.106 snapshot . --at 0.5 --no-end -o out)
 ffmpeg -i $P/thumb/out/frame-00-at-0.5s.png -q:v 3 $P/renders/thumbnail.jpg
 node <skill>/scripts/qa.mjs probe $P/renders/thumbnail.jpg                        # 1280x720
 ```

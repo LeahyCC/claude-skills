@@ -200,6 +200,9 @@
       const LAYOUT = { w: 1440, h: 810, scale: 3 };
       // Paste grid.json from scripts/beats.mjs. Bar times are snapped to whole frames.
       const GRID = {{GRID_JSON}};
+      // The shape needs a drop: BAR[0] is the drop and the intro words ride the beats before it.
+      // beats.mjs writes drop: null for a track without one. Pick another take (music.md).
+      if (GRID.drop === null) throw new Error("grid.json has no drop: pick a track with one (resources/music.md)");
       const BAR = GRID.barFrames.map((f) => f / GRID.fps);
       const INTRO_BEATS = GRID.beats.filter((t) => t < GRID.drop);
 

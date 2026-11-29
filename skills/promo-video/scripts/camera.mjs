@@ -18,7 +18,8 @@
 // target and also starts PUNCH times closer. A line ending in `// backdrop` is a blurred background
 // and may go past SCALE. The composition's own sizes are read from `const LAYOUT = { w, h, scale }`.
 
-import { readFileSync } from 'node:fs'
+import { readFileSync, realpathSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 export const OUT_W = 1920
 export const OUT_H = 1080
@@ -128,7 +129,9 @@ function check(file, args) {
 }
 
 const args = process.argv.slice(2)
-const isMain = import.meta.url === `file://${process.argv[1]}`
+// argv[1] is the path as typed and import.meta.url the real one. Compare real paths: a symlinked
+// install (npx skills add), a path with a space, or Windows would otherwise run nothing and exit 0.
+const isMain = Boolean(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
   if (args[0] === 'view') {
     const layout = layoutFrom(args)

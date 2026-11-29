@@ -16,7 +16,7 @@ Or inside Claude Code:
 /plugin install promo-video --marketplace LeahyCC/claude-skills
 ```
 
-**Needs three tools installed**, the one exception to this repo's "zero installed dependencies": ffmpeg and ffprobe, Node 22 or later, and HyperFrames through `npx hyperframes` (0.9 or later). Web capture also uses the product's own Playwright, and Mac capture the Swift that comes with Xcode.
+**Needs three tools installed**, the one exception to this repo's "zero installed dependencies": ffmpeg and ffprobe, Node 22 or later, and HyperFrames through `npx hyperframes@0.9.106` (pinned: the version this skill was checked against). Web capture also uses the product's own Playwright, and Mac capture the Swift that comes with Xcode.
 
 ## What it does
 

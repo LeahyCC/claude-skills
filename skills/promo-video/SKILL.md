@@ -10,10 +10,10 @@ A 35 to 45 second film of the real product, cut to a real music track, with capt
 
 Sources and what each part came from: [SOURCES.md](SOURCES.md)
 
-**Runtime tools.** This skill's scripts use Node built-ins only. The work needs three installed tools: **ffmpeg and ffprobe**, **Node 22+**, and **HyperFrames** run through `npx hyperframes` (0.9 or later). Web capture also uses the product's own Playwright, and Mac capture the Swift that comes with Xcode. Check them first:
+**Runtime tools.** This skill's scripts use Node built-ins only. The work needs three installed tools: **ffmpeg and ffprobe**, **Node 22+**, and **HyperFrames** run through `npx hyperframes@0.9.106` (pinned: the version this skill was checked against). Web capture also uses the product's own Playwright, and Mac capture the Swift that comes with Xcode. Check them first:
 
 ```bash
-ffmpeg -version | head -1 && node --version && npx --yes hyperframes --version
+ffmpeg -version | head -1 && node --version && npx --yes hyperframes@0.9.106 --version
 ```
 
 ## Pick the path
@@ -59,7 +59,7 @@ Make one folder per film outside the product's repo, for example `~/Videos/<prod
 P=~/Videos/acme-launch && mkdir -p $P/renders
 node scripts/beats.mjs $P/bgm.mp3 --out $P/grid.json            # tempo, beats, drop, bars
 node scripts/camera.mjs check $P/index.html                       # every view: zoom and clamp
-(cd $P && npx hyperframes lint && npx hyperframes render --quality high -o renders/film.mp4)
+(cd $P && npx --yes hyperframes@0.9.106 lint && npx --yes hyperframes@0.9.106 render --quality high -o renders/film.mp4)
 node scripts/qa.mjs probe $P/renders/film.mp4
 node scripts/qa.mjs cuts  $P/renders/film.mp4 --grid $P/grid.json
 node scripts/qa.mjs edges $P

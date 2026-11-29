@@ -4,11 +4,12 @@
 //
 // 1. beats.mjs on a synthetic track: soft clicks every 0.5 s (120 BPM), then a kick from 8 s.
 //    It must find 120 BPM within 1, the drop within 0.05 s of 8, and bars 2 s apart from the drop.
-// 2. camera.mjs: the clamp never leaves page showing, the zoom floor, and the centred punch.
+// 2. camera.mjs: the clamp never leaves page showing, the zoom floor, the centred punch, and the
+//    check command failing a too-close view when run through a symlink.
 // 3. qa.mjs probe on the synthetic track's video twin.
 
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -58,6 +59,15 @@ try {
   const v = view(0, 0, 2.5, 430, layout)
   const p = punchFrom(v)
   check(p.x < v.x - 1 && p.y < v.y - 1 && p.scale > v.scale, 'the punch starts with both near edges off-screen')
+
+  // The CLI, run the way an installed skill runs it: through a symlink, from a folder with a space.
+  // A too-close view must fail. A script that silently does nothing would exit 0 here.
+  const linked = join(work, 'installed skill')
+  symlinkSync(skill, linked, 'dir')
+  const close = join(work, 'close.html')
+  writeFileSync(close, 'const LAYOUT = { w: 1440, h: 810, scale: 3 };\ncut("#s1", view(720, 405, 9), 0)\n')
+  const camera = spawnSync('node', [join(linked, 'scripts/camera.mjs'), 'check', close])
+  check(camera.status === 1 && JSON.parse(camera.stdout).tooClose.length === 1, 'camera.mjs check through a symlink fails a too-close view')
 
   const film = join(work, 'film.mp4')
   execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=c=black:s=1920x1080:r=30:d=2', '-i', track, '-t', '2', '-shortest', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', film])

@@ -55,15 +55,22 @@ struct WindowCapture {
             recordingConfig.outputURL = url
             recordingConfig.videoCodecType = .h264
             recordingConfig.outputFileType = .mov
-            let recording = SCRecordingOutput(configuration: recordingConfig, delegate: Delegate())
+            // Held here: the output may not keep its delegate alive.
+            let delegate = Delegate()
+            let recording = SCRecordingOutput(configuration: recordingConfig, delegate: delegate)
 
             let stream = SCStream(filter: filter, configuration: config, delegate: nil)
             try stream.addRecordingOutput(recording)
             try await stream.startCapture()
             try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
             try await stream.stopCapture()
-            // The file is finished asynchronously after the stream stops.
-            try await Task.sleep(nanoseconds: 1_000_000_000)
+            // The file is finished after the stream stops. Wait for the output to say it is done or
+            // failed, so a broken take never prints "wrote" or exits 0.
+            Task {
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
+                delegate.settle(.failure(CaptureError.notFinished))
+            }
+            try await delegate.finished()
             print("wrote \(url.path): \(config.width)x\(config.height), \(seconds) s")
         } catch {
             print("capture failed: \(error.localizedDescription)")
@@ -72,8 +79,47 @@ struct WindowCapture {
     }
 }
 
-final class Delegate: NSObject, SCRecordingOutputDelegate {
+enum CaptureError: LocalizedError {
+    case notFinished
+    var errorDescription: String? { "the recording did not finish within 15 s of stopping" }
+}
+
+/// Turns the output's first finish or failure into one awaitable result. A failure during the take
+/// is kept until main asks, so it is never lost.
+final class Delegate: NSObject, SCRecordingOutputDelegate, @unchecked Sendable {
+    private let lock = NSLock()
+    private var result: Result<Void, Error>?
+    private var waiting: CheckedContinuation<Void, Error>?
+
+    func finished() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            lock.lock()
+            if let result {
+                lock.unlock()
+                continuation.resume(with: result)
+            } else {
+                waiting = continuation
+                lock.unlock()
+            }
+        }
+    }
+
+    /// The first call wins; later ones are ignored.
+    func settle(_ outcome: Result<Void, Error>) {
+        lock.lock()
+        guard result == nil else { lock.unlock(); return }
+        result = outcome
+        let continuation = waiting
+        waiting = nil
+        lock.unlock()
+        continuation?.resume(with: outcome)
+    }
+
+    func recordingOutputDidFinishRecording(_ recordingOutput: SCRecordingOutput) {
+        settle(.success(()))
+    }
+
     func recordingOutput(_ recordingOutput: SCRecordingOutput, didFailWithError error: Error) {
-        print("recording failed: \(error.localizedDescription)")
+        settle(.failure(error))
     }
 }
