@@ -404,6 +404,29 @@
         "resource_files": 11,
         "install": "npx skills add LeahyCC/claude-skills@tailwind-design-system"
       }
+    },
+    {
+      "name": "promo-video",
+      "source": "./skills/promo-video",
+      "displayName": "Promo Video",
+      "description": "Launch films of a real web or Mac app for a product page, Product Hunt and YouTube: footage at 3x, a measured beat grid, cuts on the bar, a camera that never softens or shows past the footage, then thumbnail, gallery and listing.",
+      "version": "0.1.0",
+      "author": {
+        "name": "LeahyCC"
+      },
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "marketing",
+        "product-launch",
+        "hyperframes",
+        "web-development"
+      ],
+      "metadata": {
+        "verified_against": "librosa beat_track and Ellis 2007 (beats.mjs, checked against librosa on a real track), Chrome DevTools Protocol Page.startScreencast, HyperFrames 0.9.106 CLI, macOS screencapture, YouTube Help thumbnail and chapter rules, and skill-video-studio v1.0.2 (MIT). Scoped in skills/promo-video/SOURCES.md (checked 2026-11-29).",
+        "resource_files": 7,
+        "install": "npx skills add LeahyCC/claude-skills@promo-video"
+      }
     }
   ]
 }
