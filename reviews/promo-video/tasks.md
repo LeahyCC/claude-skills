@@ -9,7 +9,7 @@ The automatic checks in `checks/check-scripts.mjs` need ffmpeg and a fixture tra
 | ID | Proof | Result |
 | --- | --- | --- |
 | P1 | `beats.mjs` on ElevenLabs take C: 117 to 120 BPM, drop within 0.05 s of 8.03, beats within 0.05 s of librosa's list | 119.77 BPM, drop 8.034, 66 of 72 beats within 0.05 s (mean 0.005 s). The 6 others are in two bridges where librosa bends its tempo |
-| P2 | Fresh end-to-end run: a subagent with only the skill makes a Musimo film from musimo main | 1920x1080, 30 fps, 41.5 s; 8 cuts, worst 0.3 frames off a bar; 0 shot frames past the edge; closest view 0.93x the recorded pixels. 14 skill problems found and fixed. Verdict on the look: Colin's |
+| P2 | Fresh end-to-end run: a subagent with only the skill makes a Musimo film from musimo main | 1920x1080, 30 fps, 41.5 s; 8 cuts, worst 0.3 frames off a bar; 0 shot frames past the edge; closest view 0.93x the recorded pixels. 14 skill problems found and fixed. Colin watched it next to cut 2 on 2026-11-29 and picked the new film |
 | P3 | 10 s IOSpec capture with nothing private on the contact sheet, temperatures in °F | One-window capture of the floating panel in `-mock`, 734x968 (2x), every temperature in °F, nothing else in frame |
 | P4 | `claude plugin validate . --strict`, the frontmatter check, `npx skills add` from the branch | All pass. `npx skills add "LeahyCC/claude-skills#skill/promo-video"` installs it; the `/tree/<branch>` URL form fails on a branch name with a slash |
 
