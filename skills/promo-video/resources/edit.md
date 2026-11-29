@@ -18,16 +18,17 @@
 - Every timed element is a sibling with `class="clip"`, `data-start`, `data-duration` and `data-track-index`. Clips can overlap in time.
 - Video is a `<video class="clip">`. `data-playback-start` is the second of the source it starts from; `data-playback-rate` slows it (0.45 for the cold open).
 - One paused GSAP timeline on `window.__timelines["main"]`. Every animated element has a stable `id`.
-- `npx hyperframes lint` and `npx hyperframes check` must pass before a render.
+- `npx hyperframes lint` must pass with 0 errors before a render. `npx hyperframes check` reports the word reveals as covered text, which is false; render-qa.md says what to do with the rest.
 
 ## The film's shape
 
-At about 120 BPM a bar is 2 seconds. The shape that worked for cut 2, in bars:
+At about 120 BPM a bar is 2 seconds. The shape that worked for cut 2, with `BAR[0]` at the drop (the template uses these indexes):
 
 ```text
-bars   0────────4 │ 4  5 │ 6  7 │ 8  9 │10 11 │12 13 │14 │15 16 │17 ───── 21
-       cold open  │ s1 s2│  s3  │  s4  │  s5  │  s6  │s7 │devices│ end card
-       (intro)    │drop                                         │ to the music's end
+BAR      intro │ 0  1 │ 2  3 │ 4  5 │ 6  7 │ 8  9 │ 10 │11  12 │ 13 ──────
+seconds  0-8   │ 8 10 │12    │16    │20    │24    │ 28 │30     │ 34 to the end
+         cold  │s1 s2 │  s3  │  s4  │  s5  │  s6  │ s7 │devices│ end card
+         open  │drop                                  wide
 ```
 
 - 5 to 7 product shots of one or two bars. One idea per shot.
@@ -56,7 +57,8 @@ Cut targets stay at z 2.8 or less on 3x, because `cut()` lands from 7% closer. R
 
 ## Cuts
 
-- Every scene's `data-start` is a bar time from `grid.json` as `barFrames[i] / fps` (8.033, not 8.034 or 8.03), and the timeline uses `BAR[i]`, built from the same grid.
+- Every scene's `data-start` is a value from `grid.json`'s `cutTimes` (8.033, not 8.034 or 8.03). HyperFrames reads the attribute as written, so type the number. The timeline uses `BAR[i]`, built from the same grid.
+- A shot must not hold a scene change of its own (a visualizer changing preset, a page navigating). It reads as a cut off the bar. Start the shot after the change or end it before.
 - `cut()` lands the shot from 7% closer, blurred 14 px and bright, over 0.38 s, with a soft accent flash. The punch is about the frame's centre, so every edge starts off-screen and the blur never shows the page.
 - Inside a shot, `move()` pushes in or pans: slow (1.5 to 3.5 s, `power1.inOut`) for a long hold, fast (0.6 to 0.75 s, `power3.inOut`) to arrive on a control before a click.
 - `ring()` marks a click where it lands, at the `beats.json` click time mapped into film time: `t_film = shot.data-start + (t_footage - shot.data-playback-start)`.
@@ -70,10 +72,11 @@ Cut targets stay at z 2.8 or less on 3x, because `cut()` lands from 7% closer. R
 
 ## Cold open and logo
 
-- The one thing in the product that moves best (a visualizer, a live chart, a filling queue), slowed to 0.45: blurred huge as the backdrop, and cropped sharp as the hero with `clip-path: inset(...)`.
+- The one thing in the product that moves best (a visualizer, a live chart, a filling queue), slowed to 0.45: blurred huge as the backdrop, and cropped sharp as the hero with `clip-path: inset(...)`. Keep the hero a framed card about a third of the frame wide, with backdrop on every side: a crop that runs to the frame's edge leaves a hard seam.
 - Two lines from the README's pitch. Line one lands one word per intro beat (`INTRO_BEATS` from the grid).
 - The logo builds over the last bar before the drop: the mark pops in, the wordmark's parts follow, and the lockup grows into the drop. The drop is the cut to the first product shot.
-- The logo is the product's real SVG, copied from its repo or site. Never redrawn, never a guess at the font.
+- The logo is the product's real SVG, copied from its repo or site. Never redrawn, never a guess at the font. Strip the SVG's own `<style>` and media queries (a light-mode rule can turn it dark on the film's background) and set `fill` and `stroke` on the elements.
+- Captions use the brand's font, the one the logo and site use. The footage shows the app's own font; the two may differ (Musimo: Geist for the brand, Inter in the app), and that is fine.
 
 ## Devices and end card
 

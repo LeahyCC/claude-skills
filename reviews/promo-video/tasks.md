@@ -8,10 +8,29 @@ The automatic checks in `checks/check-scripts.mjs` need ffmpeg and a fixture tra
 
 | ID | Proof | Result |
 | --- | --- | --- |
-| P1 | `beats.mjs` on ElevenLabs take C: 117 to 120 BPM, drop within 0.05 s of 8.03, beats within 0.05 s of librosa's list | See the PR. 119.77 BPM, drop 8.034, 66 of 72 beats within 0.05 s |
-| P2 | Fresh end-to-end run: a subagent with only the skill makes a Musimo film from musimo main | See the PR |
-| P3 | 10 s IOSpec capture with nothing private on the contact sheet, temperatures in °F | See the PR |
-| P4 | `claude plugin validate . --strict`, the frontmatter check, `npx skills add` from the branch | See the PR |
+| P1 | `beats.mjs` on ElevenLabs take C: 117 to 120 BPM, drop within 0.05 s of 8.03, beats within 0.05 s of librosa's list | 119.77 BPM, drop 8.034, 66 of 72 beats within 0.05 s (mean 0.005 s). The 6 others are in two bridges where librosa bends its tempo |
+| P2 | Fresh end-to-end run: a subagent with only the skill makes a Musimo film from musimo main | 1920x1080, 30 fps, 41.5 s; 8 cuts, worst 0.3 frames off a bar; 0 shot frames past the edge; closest view 0.93x the recorded pixels. 14 skill problems found and fixed. Verdict on the look: Colin's |
+| P3 | 10 s IOSpec capture with nothing private on the contact sheet, temperatures in °F | One-window capture of the floating panel in `-mock`, 734x968 (2x), every temperature in °F, nothing else in frame |
+| P4 | `claude plugin validate . --strict`, the frontmatter check, `npx skills add` from the branch | All pass. `npx skills add "LeahyCC/claude-skills#skill/promo-video"` installs it; the `/tree/<branch>` URL form fails on a branch name with a slash |
+
+## Problems the fresh run found, and what changed
+
+| Problem | Fix |
+| --- | --- |
+| The recorder's zoom ran before `<html>` existed and silently did nothing | Applied once the root exists (MutationObserver) |
+| Media queries and `vh` still see the big window | capture-web.md says so and how to compare and pin |
+| `qa.mjs edges` missed a too-wide shot: the vignette darkened the gap | Every layer but the footage is hidden in the probe; a fade is told apart by page on every side or half the frame |
+| `hyperframes check` fails on the word reveals | Documented as a false positive; lint must pass |
+| Template and edit.md had different shapes | Template now has edit.md's 7 shots, devices at `BAR[11]`, end card at `BAR[13]` |
+| Phone file names disagreed | `phone-1` to `phone-4` everywhere |
+| No pointer in screencast footage | The recorder draws one (`PROMO_POINTER=0` to turn it off) |
+| The fps rule checked only the overall rate | `capture.json` has `fpsPerBeat`; judge the moving beats, under 20 fps re-record at 2x |
+| `capture.mp4` ran 3.5 s past the recording | `-t` from `capture.json` |
+| An in-shot scene change read as an off-bar cut | edit.md and render-qa.md say to move the shot |
+| `hyperframes measure cuts` was described wrongly | It lists every change; use it only to find a hidden cut |
+| `grid.json` held an absolute local path | `file` is the name only; `cutTimes` added for data-start |
+| Poster time, icon and gallery crop were missing or cut 2 only | deliverables.md gives each |
+| Test stack, brand font, SVG styles, camera default, views from variables | capture-web.md and edit.md cover them; `camera.mjs` defaults to 3x and lists views it cannot read |
 
 ## Behaviour
 

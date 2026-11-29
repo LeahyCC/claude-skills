@@ -30,7 +30,7 @@ renders/
 ```bash
 ffmpeg -i renders/film.mp4 -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p -c:a aac -b:a 160k \
   -movflags +faststart renders/film-web.mp4
-ffmpeg -ss 30.6 -i renders/film.mp4 -frames:v 1 -q:v 2 renders/poster.jpg   # the end card, logo and URL in place
+ffmpeg -ss <end card + 4 s> -i renders/film.mp4 -frames:v 1 -q:v 2 renders/poster.jpg   # logo, line and URL all in
 ```
 
 `+faststart` moves the index to the front, so the page can play before the file has downloaded. Pick a poster frame that reads as a still: the end card, or a sharp product shot with its caption landed.
@@ -53,8 +53,9 @@ YouTube asks for 1280x720 (at least 640 wide), JPG, PNG or GIF, under 2 MB. Thre
 
 Images:
 
-- **Icon**: 240x240 PNG of the product's mark.
-- **Gallery**: 1270x760 PNGs, up to about 6. Make them from the film's own frames with the caption landed, or from `hyperframes snapshot` of the composition at those moments, then crop and scale to 1270x760. **The first gallery image is the share image**: it shows when the launch is shared, so make it the product plus the one message.
+- **Icon**: 240x240 PNG of the product's mark. Put the real mark SVG in a one-second 240x240 composition (like `thumb/`, with `data-width="240" data-height="240"`) and `hyperframes snapshot` it, so it is drawn sharp, not scaled down from a frame.
+- **Gallery**: 1270x760 PNGs, up to about 6, from the film's own frames with the caption landed. The film is 16:9 and the gallery 5:3, so scale to the height and crop the sides: `ffmpeg -ss <t> -i renders/film.mp4 -frames:v 1 -vf "scale=-2:760,crop=1270:760" gallery-2.png`. Check the caption still fits after the crop.
+- **The first gallery image is the share image**: it shows when the launch is shared. Make it the thumbnail's layout at 1270x760 (the thumbnail composition with `data-width="1270" data-height="760"`): the product, the logo and the one message.
 
 Listing (`listing.md`), from the brief: a tagline under 60 characters, a description from the README's own claims, and the maker's first comment (why it exists, who it is for, what is free). Name anything not shipped.
 

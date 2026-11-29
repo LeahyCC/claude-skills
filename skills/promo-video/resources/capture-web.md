@@ -12,21 +12,24 @@ Footage of a web app comes from the product's own Playwright, driving Chrome, wi
 
 The screencast sends frames at CSS-pixel size and ignores `deviceScaleFactor`. So the viewport is opened at the full pixel size and the document is zoomed with `document.documentElement.style.zoom`, which keeps the 1440 x 810 desktop layout at 2 or 3 times the pixels.
 
+What the zoom does not change: media queries and `vh` / `dvh` units still see the 4320 x 2430 window. Wide-screen styles (`2xl:` and up) can switch on, and full-height panels and artwork grow. Compare one frame of the take with a `page.screenshot` at a real 1440 x 810 viewport and `deviceScaleFactor: 3`. Where they differ, pin that style in `stage()` with an injected stylesheet, or accept it if it still looks like the product.
+
 ## Run it
 
 ```bash
 cp <skill>/templates/capture.spec.ts <repo>/e2e/promo-capture.spec.ts
-# fill in stage() and the BEATS block, then:
+# fill in stage() and the BEATS block, then run it the way the repo runs its own e2e tests:
 cd <repo>/frontend
 PROMO=1 PROMO_OUT=$P/take1/ PROMO_SCALE=3 npx playwright test promo-capture --project=chromium
 cd $P/take1
-ffmpeg -f concat -safe 0 -i frames.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 16 \
-  -g 30 -keyint_min 30 -sc_threshold 0 capture.mp4
-cat capture.json        # scale, frames, seconds, fps
+ffmpeg -f concat -safe 0 -i frames.txt -t "$(node -p "require('./capture.json').seconds")" \
+  -vf "fps=30,format=yuv420p" -c:v libx264 -crf 16 -g 30 -keyint_min 30 -sc_threshold 0 capture.mp4
+cat capture.json        # scale, frames, seconds, fps overall and per beat
 ```
 
-- `-g 30 -keyint_min 30 -sc_threshold 0` puts a keyframe every second. Without it the renderer can freeze footage between seeks.
-- `capture.json` reports the frame rate reached. Chrome sends a frame only when the page repaints, so judge it on a walk that keeps moving. Under 24 fps on a busy walk means the page cannot paint 4320 px fast enough: record with `PROMO_SCALE=2` and keep the camera at z 2 or less.
+- **Test stack.** Read the repo's testing docs first. Use its isolated test stack and the variables it names for the base URL and the stack's project name (Musimo: `PLAYWRIGHT_BASE_URL` and `MUSIMO_CI_PROJECT`), and take the stack down afterwards. Never point the recorder at the user's live instance.
+- `-g 30 -keyint_min 30 -sc_threshold 0` puts a keyframe every second. Without it the renderer can freeze footage between seeks. `-t` cuts the clip to the recorded length; without it the concat list holds the last frame a few seconds more.
+- `capture.json` gives the frame rate overall and for each beat (`fpsPerBeat`). Chrome sends a frame only when the page repaints, so a still beat is low by nature. Judge the beats where the pointer glides or the page moves: under 20 fps there reads as stutter. Record that walk again with `PROMO_SCALE=2` and keep the camera at z 2 or less. In the fresh Musimo run at 3x, gliding over the album wall ran 15 to 18 fps per 2 s window.
 - `PROMO_AUDIO=<song>.wav` serves that file as every song, if the product plays audio. A visualizer or a progress bar then moves in time with the film's own music.
 
 ## Writing the beats
@@ -34,11 +37,12 @@ cat capture.json        # scale, frames, seconds, fps
 | Do | Why |
 | --- | --- |
 | `mark('name')` at the start of each beat and at each click | The edit places shots and click rings from `beats.json` |
-| `glide()` and `point()` with 20 to 80 steps | The pointer reads as a hand, not a teleport |
+| `glide()` and `point()` with 20 to 80 steps | The drawn pointer (the screencast leaves out the real one) moves like a hand, not a teleport |
 | End each beat on a calm second or two | The camera needs a still moment to push in on |
 | `cut()` before a reload or slow navigation, `roll()` after `mediaLoaded()` | Footage time stops, so no blank page reaches the film |
 | `getByRole` locators that fail loudly | A missed click filmed is a retake later |
-| Push live events through `promoEmit()` | A queue or feed changes on cue instead of waiting for a server |
+| Push live events through `promoEmit(json, type)` | A queue or feed changes on cue instead of waiting for a server. Use the event type and payload the app's own feed sends (Musimo: type `change`, `{kind: 'job.updated', payload}`) |
+| Click into a region before its keyboard shortcut | A shortcut that only works with focus in a panel (Musimo's V on the stage) does nothing otherwise |
 
 Record the walk in the order of the brief, with each beat 1.5 to 2 times longer than its shot in the film. The edit trims; it cannot add.
 

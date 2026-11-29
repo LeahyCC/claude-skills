@@ -13,6 +13,7 @@
 
 import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
+import { basename } from 'node:path'
 
 const SAMPLE_RATE = 22050 // librosa's default; plenty for rhythm
 const FFT_SIZE = 2048 // 93 ms window
@@ -299,7 +300,8 @@ function analyse(file, fps, beatsPerBar) {
   // Cuts land on whole video frames, so give each bar line its frame too.
   const toFrame = (t) => Math.round(t * fps)
   return {
-    file,
+    // The name only: the grid is pasted into the composition, and a full path would leak the user's folders.
+    file: basename(file),
     duration: Math.round(duration * 1000) / 1000,
     bpm: Math.round(bpm * 100) / 100,
     beatSeconds: Math.round((60 / bpm) * 10000) / 10000,
@@ -310,6 +312,8 @@ function analyse(file, fps, beatsPerBar) {
     bars,
     fps,
     barFrames: bars.map(toFrame),
+    // The same bars as whole-frame times, ready for data-start (8.033, not 8.034).
+    cutTimes: bars.map((t) => Math.round((toFrame(t) / fps) * 1000) / 1000),
   }
 }
 

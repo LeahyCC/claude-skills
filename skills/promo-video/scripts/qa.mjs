@@ -21,7 +21,7 @@ const MAGENTA_TOLERANCE = 40 // per channel, so video compression of #ff00ff sti
 const EDGE_SCAN_WIDTH = 480 // a quarter of 1080p is enough to see a strip of page
 const LABEL_SCALE = 3 // the sheet's digits are 3 x 5 cells, drawn this many pixels per cell
 const EDGE_SIDE_SHARE = 0.5 // half a side of page is a shot that does not reach that side
-const WHOLE_FRAME_SHARE = 0.9 // this much page means the shot is not drawn (a fade from nothing, or missing media)
+const WHOLE_FRAME_SHARE = 0.5 // half the frame or more is a fade from nothing or missing media; a too-wide view shows ~30% and camera.mjs catches wider
 
 function fail(message) {
   console.error(`qa: ${message}`)
@@ -172,7 +172,7 @@ function shotWindows(html) {
     }))
 }
 
-/** Renders the project on a magenta page with its background layer hidden, then looks for magenta. */
+/** Renders the project on a magenta page with every layer but the footage hidden, then looks for magenta. */
 function edges(dir, args) {
   const project = resolve(dir)
   const html = readFileSync(join(project, 'index.html'), 'utf8')
@@ -188,7 +188,8 @@ function edges(dir, args) {
       mkdirSync(dirname(join(work, ref)), { recursive: true })
       copyFileSync(from, join(work, ref), constants.COPYFILE_FICLONE)
     }
-    const probeStyle = '<style>html,body{background:#ff00ff!important}#bg{display:none!important}</style>'
+    // Every layer but the footage is hidden: a vignette or scrim darkens the page enough to hide a gap.
+    const probeStyle = '<style>html,body{background:#ff00ff!important}#root>.clip:not(video){visibility:hidden!important}</style>'
     writeFileSync(join(work, 'index.html'), html.replace('</head>', `${probeStyle}</head>`))
     const env = { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', DO_NOT_TRACK: '1', HYPERFRAMES_SKIP_SKILLS: '1' }
     // --film reuses a probe render kept by an earlier --keep run.
@@ -223,15 +224,18 @@ function edges(dir, args) {
       let whole = 0
       for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) whole += isPage(x, y) ? 1 : 0
       const share = whole / (Math.ceil(h / 4) * Math.ceil(w / 4))
-      const worstSide = Object.entries(sides).sort((a, b) => b[1] - a[1])[0]
-      if (share >= WHOLE_FRAME_SHARE || worstSide[1] >= EDGE_SIDE_SHARE)
-        bad.push({ t: Math.round(t * 1000) / 1000, share: Math.round(share * 1000) / 1000, side: worstSide[0], sideShare: Math.round(worstSide[1] * 100) / 100 })
+      const ranked = Object.entries(sides).sort((a, b) => b[1] - a[1])
+      const worstSide = ranked[0]
+      // A fade tints every side at once; a shot that falls short leaves at least one side covered.
+      const fading = share >= WHOLE_FRAME_SHARE || ranked.at(-1)[1] >= EDGE_SIDE_SHARE
+      if (fading || worstSide[1] >= EDGE_SIDE_SHARE)
+        bad.push({ t: Math.round(t * 1000) / 1000, fading, share: Math.round(share * 1000) / 1000, side: worstSide[0], sideShare: Math.round(worstSide[1] * 100) / 100 })
     }
     const judged = Math.round(windows.reduce((s, x) => s + (x.end - x.start), 0) * info.fps)
-    // A frame that is nearly all page is a shot fading in from nothing, or footage that did not load:
-    // look at those by eye. A strip of page at the side is the camera showing past the recording.
-    const notDrawn = bad.filter((b) => b.share >= WHOLE_FRAME_SHARE)
-    const pastEdge = bad.filter((b) => b.share < WHOLE_FRAME_SHARE)
+    // Page on every side is a shot fading in from nothing, or footage that did not load: look at those
+    // by eye. Page along some sides only is the camera showing past the recording.
+    const notDrawn = bad.filter((b) => b.fading)
+    const pastEdge = bad.filter((b) => !b.fading)
     return {
       project,
       windows,
@@ -256,7 +260,7 @@ const verdicts = {
   sheet: (r) => [`wrote ${r.out}: ${r.tiles} frames every ${r.every} s, ${r.size}`, true],
   edges: (r) => [
     `${r.framesPastEdge} of ${r.framesJudged} shot frames show the page past the footage edge` +
-      (r.framesNotDrawn ? `; ${r.framesNotDrawn} frames (${r.notDrawnFrom} to ${r.notDrawnTo} s) are almost all page: a fade from nothing or missing footage, check by eye` : ''),
+      (r.framesNotDrawn ? `; ${r.framesNotDrawn} frames (${r.notDrawnFrom} to ${r.notDrawnTo} s) show page on every side: a fade from nothing or missing footage, check by eye` : ''),
     r.framesPastEdge === 0,
   ],
 }

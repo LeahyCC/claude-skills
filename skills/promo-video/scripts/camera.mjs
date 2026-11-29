@@ -63,7 +63,8 @@ function layoutFrom(args, html = '') {
   const [w, h] = (flag(args, '--layout', '') || (declared ? `${declared[1]}x${declared[2]}` : '1440x810'))
     .split('x')
     .map(Number)
-  const scale = Number(flag(args, '--scale', declared ? declared[3] : 2))
+  // 3 matches the capture template's default; pass --scale 2 for 2x footage without a LAYOUT line.
+  const scale = Number(flag(args, '--scale', declared ? declared[3] : 3))
   return { w, h, scale }
 }
 
@@ -72,8 +73,21 @@ function check(file, args) {
   const html = readFileSync(file, 'utf8')
   const layout = layoutFrom(args, html)
   const rows = []
+  const skipped = []
+  let inComment = false
   html.split('\n').forEach((line, i) => {
+    // Lines inside an HTML comment describe the camera; they do not move it.
+    const opens = line.includes('<!--')
+    const closes = line.includes('-->')
+    if (inComment || (opens && !closes)) {
+      inComment = (inComment || opens) && !closes
+      return
+    }
     if (/function\s+view\s*\(/.test(line)) return
+    // A view built from variables cannot be checked here: list it so it is checked by eye.
+    const calls = [...line.matchAll(/\bview\(/g)].length
+    const literal = [...line.matchAll(/\bview\(\s*[-\d.]+\s*,\s*[-\d.]+\s*,\s*[\d.]+\s*(?:,\s*[-\d.]+\s*)?\)/g)].length
+    if (calls > literal) skipped.push({ line: i + 1, text: line.trim().slice(0, 100) })
     for (const call of line.matchAll(/\bview\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([-\d.]+))?\s*\)/g)) {
       const [cx, cy, z] = [Number(call[1]), Number(call[2]), Number(call[3])]
       const fy = call[4] === undefined ? CAPTION_FY : Number(call[4])
@@ -108,6 +122,7 @@ function check(file, args) {
     minZoom: Math.round(minZoom(layout) * 1000) / 1000,
     tooClose: judged.filter((r) => r.tooClose),
     tooWide: rows.filter((r) => r.tooWide),
+    skipped,
     rows,
   }
 }
@@ -124,7 +139,8 @@ if (isMain) {
     console.log(JSON.stringify(report, null, 2))
     console.error(
       `${report.calls} views, closest ${report.maxZoom} (${report.maxSourceScale}x the recording's pixels, cap 1x at z ${report.layout.scale}), ` +
-        `${report.tooClose.length} too close, ${report.tooWide.length} too wide to cover the frame (min z ${report.minZoom})`,
+        `${report.tooClose.length} too close, ${report.tooWide.length} too wide to cover the frame (min z ${report.minZoom})` +
+        (report.skipped.length ? `, ${report.skipped.length} not checked (not plain numbers): lines ${report.skipped.map((s) => s.line).join(', ')}` : ''),
     )
     process.exit(report.tooClose.length || report.tooWide.length ? 1 : 0)
   } else {

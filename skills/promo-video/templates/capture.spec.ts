@@ -8,21 +8,33 @@ import { fileURLToPath } from 'node:url'
 
      PROMO=1 PROMO_OUT=<folder>/ npx playwright test promo-capture --project=chromium
 
+   Run it the way the repo runs its own e2e tests: its isolated test stack, its base URL variable and
+   project name (read the repo's testing docs), never the user's live instance.
+
    writes into PROMO_OUT:
      frames/ + frames.txt   the walk, as JPEGs and an FFmpeg concat list (each frame held until the next)
      beats.json             when each beat of the walk starts, in seconds of footage
-     capture.json           layout, scale, frame count and the frame rate actually reached
+     capture.json           layout, scale, frame count, the frame rate overall and per beat
      phone-*.png            phone screens at 3x, if PHONE_SCREENS is filled in
 
-   Then build the clip, with a keyframe every second so the renderer can seek without freezing:
-     ffmpeg -f concat -safe 0 -i frames.txt -vf "fps=30,format=yuv420p" -c:v libx264 -crf 16 \
-       -g 30 -keyint_min 30 -sc_threshold 0 capture.mp4
+   Then build the clip, with a keyframe every second so the renderer can seek without freezing, cut to
+   the recorded length (the concat list's last frame would otherwise be held a few seconds more):
+     ffmpeg -f concat -safe 0 -i frames.txt -t "$(node -p "require('./capture.json').seconds")" \
+       -vf "fps=30,format=yuv420p" -c:v libx264 -crf 16 -g 30 -keyint_min 30 -sc_threshold 0 capture.mp4
 
    Sharpness. Chrome's screencast sends frames at CSS-pixel size and ignores deviceScaleFactor, so the
    page is opened SCALE times bigger with the whole document zoomed SCALE times. It still lays out as
    the LAYOUT desktop, but every frame has SCALE times the pixels, which the edit's close-ups need.
-   SCALE 3 (4320 x 2430) lets the camera go to z 3 before the picture softens. If capture.json reports
-   under 24 fps, the page is too heavy for 3x: record at PROMO_SCALE=2 and keep the camera at z 2 or less.
+   SCALE 3 (4320 x 2430) lets the camera go to z 3 before the picture softens. capture.json gives the
+   frame rate of each beat: a beat where the pointer or the page keeps moving under MIN_FPS stutters, so
+   re-record at PROMO_SCALE=2 and keep the camera at z 2 or less.
+
+   What the zoom does not fix: media queries and vh / dvh units still see the big window, so wide-screen
+   styles can switch on and full-height panels grow. Compare one frame with a page.screenshot at the
+   real LAYOUT size and deviceScaleFactor SCALE; where they differ, pin that style in stage().
+
+   Pointer: the screencast does not draw the mouse. stage() adds a drawn pointer that follows it (set
+   PROMO_POINTER=0 to leave it out), so glide() and point() read as a hand on screen.
 
    Time. Footage time is the wall clock, and it stops while `rolling` is off: cut() before a reload or a
    slow navigation and roll() once the page is ready, so the film never shows a blank page. */
@@ -36,7 +48,8 @@ const W = LAYOUT_W * SCALE
 const H = LAYOUT_H * SCALE
 // Optional: a WAV served as every song, for a player or visualizer that should move with the film's music.
 const AUDIO = process.env.PROMO_AUDIO ?? ''
-const MIN_FPS = 24 // below this the walk reads as stutter; drop to SCALE 2
+const MIN_FPS = 20 // a moving beat below this reads as stutter in a 30 fps film; drop to SCALE 2
+const POINTER = process.env.PROMO_POINTER !== '0'
 
 /** Waits until every image on screen has loaded, so no beat starts on empty boxes. */
 async function mediaLoaded(page: Page) {
@@ -70,6 +83,32 @@ async function stage(page: Page) {
     const body = readFileSync(AUDIO)
     // FILL: the route the player streams songs from.
     await page.route('**/stream/**', (route) => route.fulfill({ contentType: 'audio/wav', body }))
+  }
+  if (POINTER) {
+    await page.addInitScript(() => {
+      // A drawn arrow that follows the mouse, above everything, never catching clicks.
+      const draw = () => {
+        if (!document.body || document.getElementById('promo-pointer')) return
+        const arrow = document.createElement('div')
+        arrow.id = 'promo-pointer'
+        arrow.innerHTML =
+          '<svg width="22" height="30" viewBox="0 0 22 30"><path d="M2 2v22l6-6 4 10 4-2-4-10h8z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+        arrow.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;transform:translate(-100px,-100px)'
+        document.body.appendChild(arrow)
+        // The event reports window pixels; the arrow moves inside the zoomed page, so divide by the zoom
+        // (checked in Chrome: a 3x page put an undivided arrow 3 times too far out).
+        window.addEventListener(
+          'mousemove',
+          (e) => {
+            const zoom = parseFloat(document.documentElement.style.zoom) || 1
+            arrow.style.transform = `translate(${e.clientX / zoom - 2}px, ${e.clientY / zoom - 2}px)`
+          },
+          true,
+        )
+      }
+      document.addEventListener('DOMContentLoaded', draw)
+      draw()
+    })
   }
   await page.addInitScript(() => {
     // FILL: settings the walk should start from (theme, layout, signed-in name), e.g.
@@ -110,8 +149,14 @@ test('promo footage', async ({ page, browserName }) => {
   await page.setViewportSize({ width: W, height: H })
   mkdirSync(OUT, { recursive: true })
   await stage(page)
+  // Init scripts run before the parser has made <html>, so wait for it: a bare
+  // document.documentElement.style here throws and leaves the page laid out at full size.
   await page.addInitScript((zoom) => {
-    document.documentElement.style.zoom = String(zoom)
+    const apply = () => {
+      if (document.documentElement) document.documentElement.style.zoom = String(zoom)
+    }
+    apply()
+    new MutationObserver(apply).observe(document, { childList: true })
   }, SCALE)
 
   // FILL: the first screen of the walk.
@@ -199,19 +244,28 @@ test('promo footage', async ({ page, browserName }) => {
   })
   writeFileSync(`${OUT}frames.txt`, `${list.join('\n')}\nfile 'frames/${shots.at(-1)!.file}'\n`)
   const fps = Math.round((shots.length / kept) * 10) / 10
+  // Frames per beat, from each mark to the next. Chrome only sends a frame when something repaints, so a
+  // still beat is low by nature. Judge the beats where the pointer glides or the page moves.
+  const marks = Object.entries(beats).sort((a, b) => a[1] - b[1])
+  const perBeat = Object.fromEntries(
+    marks.slice(0, -1).map(([name, at], i) => {
+      const until = marks[i + 1]![1]
+      const count = shots.filter((shot) => shot.at >= at && shot.at < until).length
+      return [name, Math.round((count / Math.max(until - at, 0.01)) * 10) / 10]
+    }),
+  )
   writeFileSync(
     `${OUT}capture.json`,
-    `${JSON.stringify({ layout: { w: LAYOUT_W, h: LAYOUT_H }, scale: SCALE, width: W, height: H, frames: shots.length, seconds: Math.round(kept * 100) / 100, fps }, null, 2)}\n`,
+    `${JSON.stringify({ layout: { w: LAYOUT_W, h: LAYOUT_H }, scale: SCALE, width: W, height: H, frames: shots.length, seconds: Math.round(kept * 100) / 100, fps, fpsPerBeat: perBeat, minFps: MIN_FPS }, null, 2)}\n`,
   )
-  // Chrome only sends a frame when something repaints, so a still page lowers this. Judge it on a walk
-  // that keeps moving; a low number there means the page cannot paint 4320 px fast enough.
-  if (fps < MIN_FPS) console.warn(`promo: ${fps} fps at ${SCALE}x. Re-record with PROMO_SCALE=2 if the walk stutters.`)
+  const slow = Object.entries(perBeat).filter(([, rate]) => rate < MIN_FPS)
+  if (slow.length) console.warn(`promo: under ${MIN_FPS} fps at ${SCALE}x in ${slow.map(([n, r]) => `${n} (${r})`).join(', ')}. If those beats move, re-record with PROMO_SCALE=2.`)
 })
 
 /* Phone screens as stills at 3x, for a devices scene. Screenshots honour deviceScaleFactor, unlike the
    screencast. Delete this block if the product has no phone layout. */
 const PHONE_SCREENS: [name: string, path: string][] = [
-  // FILL: ['phone-home', '/'], ['phone-library', '/library'],
+  // FILL: ['phone-1', '/'], ['phone-2', '/library'], ['phone-3', '/now-playing'], ['phone-4', '/search'],
 ]
 test.describe('phones', () => {
   test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true })

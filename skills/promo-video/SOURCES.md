@@ -30,6 +30,8 @@ Changed on purpose:
 - `cut()` now lands its punch about the frame's centre instead of the shot's top-left corner, so the blur never reaches a frame edge.
 - Capture defaults to 3x (4320 x 2430). Cut 2's closest views were z 3.0 to 3.6 on 2x footage, 1.5 to 1.9 times past the recorded pixels.
 - Cut times come from `BAR[i]`, built from the measured grid, not from typed numbers.
+- The recorder applies the zoom once `<html>` exists. The same one-line init script, copied into a fresh checkout, ran before the root element and silently recorded a 4320 px wide layout.
+- The recorder draws a pointer, because the screencast leaves out the mouse.
 
 ## Measured for this skill
 
@@ -40,7 +42,9 @@ Changed on purpose:
 | Chrome screencast at 3x | Playwright 1.63 with Chromium, 4320 x 2430 viewport, `zoom: 3`, a page repainting every frame | Full-size 4320 x 2430 frames at about 28 fps (2880 x 1620: about 29 fps) |
 | HyperFrames render of 3x footage | A 5 s composition from 4320 x 2430 H.264 footage, `--quality high` | Rendered 1920x1080 in 7 s (6 s from 2x), no frozen frames by ffmpeg `freezedetect` |
 | Mac window capture on IOSpec | `window-capture.swift` on IOSpec's floating panel, `-mock -temperatureUnit fahrenheit`, 10 s | 734x968 from a 367x484 pt panel (2x). `screencapture -l` of the same app's detail window saved 1000x732, 1x. A dev build launched with `-openDetail` opened no window; the installed release copy with the same arguments did |
-| `qa.mjs edges` on cut 2 | Magenta-page render of cut 2 | 0 of 1,094 shot frames past the footage edge; 3 frames at the start are the intended fade from nothing |
+| `qa.mjs edges` | Magenta-page renders with every layer but the footage hidden | Cut 2: 0 of 1,094 shot frames past the edge. The fresh film: 0. A copy of the fresh film with one cut framed at z 1.1: 15 frames flagged, page along the right and bottom. The first version hid only the background, and the vignette hid that same gap |
+| Fresh end-to-end run | A subagent given only this skill, a scratch checkout of musimo main with the old recorder deleted, and take C | 1920x1080, 30 fps, 41.5 s. 8 cuts found, worst 0.3 frames off a bar. Closest view z 2.8 on 3x footage (0.93x the recorded pixels). Capture 4320x2430 at 24.8 fps. It found 14 problems in the first version of the skill, all fixed or written down (see the review tasks) |
+| Pointer under page zoom | Chrome via Playwright 1.63, page at `zoom: 3`, mouse moved to a button's centre | `mousemove` reports window pixels (1650), so an arrow inside the zoomed page lands at 4950 unless the position is divided by the zoom |
 
 ## Specs and docs
 
