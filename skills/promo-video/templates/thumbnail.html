@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <!--
+      TEMPLATE: the YouTube thumbnail, 1280 x 720. Layout adapted from skill-video-studio's
+      templates/thumbnail.html (MIT, Aitor Argomaniz). Here it is a one-second HyperFrames composition,
+      so it renders with the same tool as the film and fails loudly instead of silently.
+
+      Lives in its own folder, thumb/index.html, next to hero.png:
+        ffmpeg -ss <moment> -i ../capture.mp4 -frames:v 1 hero.png      (a sharp frame of the hero moment)
+        npx --yes hyperframes@0.9.106 snapshot . --at 0.5 --no-end -o out
+        ffmpeg -i out/<the png> -q:v 3 ../renders/thumbnail.jpg          (check: 1280x720, under 2 MB)
+
+      Words: three to five, readable at phone size (about 168 x 94 px in a feed). The product name or
+      logo, one claim from the README, and the product on screen. No faces you do not have rights to.
+    -->
+    <style>
+      @font-face { font-family: "{{FONT}}"; src: url("../{{FONT_FILE}}") format("woff2"); font-weight: 100 900; font-display: block; }
+      :root { --deep: {{DEEP}}; --canvas: {{CANVAS}}; --accent: {{ACCENT}}; --muted: {{MUTED}}; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1280px; height: 720px; overflow: hidden; }
+      body { font-family: "{{FONT}}", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased;
+        background: radial-gradient(900px 560px at 26% 32%, color-mix(in srgb, var(--accent) 14%, var(--deep)) 0%, var(--deep) 70%); }
+      .wrap { position: absolute; inset: 0; display: flex; align-items: center; gap: 46px; padding: 0 72px; }
+      .left { width: 560px; flex: none; }
+      .brand { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; }
+      .brand .mark { width: 64px; height: 64px; }
+      .brand .word { height: 44px; width: auto; color: #fff; overflow: visible; }
+      h1 { font-size: 78px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
+      h1 .hl { color: var(--accent); }
+      .sub { font-size: 28px; color: var(--muted); margin-top: 22px; font-weight: 500; }
+      .hero { position: relative; flex: 1; height: 470px; border-radius: 16px; overflow: hidden; background: var(--canvas);
+        box-shadow: 0 50px 120px rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.12);
+        transform: perspective(1600px) rotateY(-9deg) rotateX(2deg) scale(1.02); }
+      .hero img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: {{HERO_POSITION}}; }
+      .play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 96px; height: 96px; border-radius: 50%;
+        background: var(--accent); display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 44px rgba(0,0,0,.5); }
+      .play::after { content: ""; border-left: 30px solid var(--deep); border-top: 19px solid transparent; border-bottom: 19px solid transparent; margin-left: 7px; }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">{{LOGO_MARK_SYMBOL}}</svg>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1280" data-height="720">
+      <div id="card" class="clip wrap" data-start="0" data-duration="1" data-track-index="0">
+        <div class="left">
+          <div class="brand"><svg class="mark"><use href="#logo-mark" /></svg>{{WORDMARK_SVG}}</div>
+          <h1>{{HEADLINE_HTML}}</h1>
+          <div class="sub">{{SUB}}</div>
+        </div>
+        <div class="hero"><img src="hero.png" alt="" /><div class="play"></div></div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

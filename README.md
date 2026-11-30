@@ -77,6 +77,7 @@ Each skill has its own page: install, what it covers, and the source it was chec
 | [plain-docs](./skills/plain-docs/) | Docs cut to what the reader needs: a fixed 5 layer page shape, a cut ladder for sections, and the AI sound tells to fix |
 | [ascii-art](./skills/ascii-art/) | Text drawings for work and fun: diagrams, tables, charts, banners, pictures, kaomoji, boards and mazes. Scripts do the counting, a checker catches drift |
 | [tailwind-design-system](./skills/tailwind-design-system/) | Build and run a design system on Tailwind v4 at scale: token tiers, themes, measured contrast, component APIs, monorepo packaging, lint and CI enforcement, versioning and deprecation |
+| [promo-video](./skills/promo-video/) | Launch films of a real web or Mac app for a product page, Product Hunt and YouTube: footage at 3x, music measured to a beat grid, every cut on the bar, a camera checked never to soften or show past the footage, plus thumbnail and listing assets |
 
 ## Commands
 
