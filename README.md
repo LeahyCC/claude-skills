@@ -78,6 +78,7 @@ Each skill has its own page: install, what it covers, and the source it was chec
 | [ascii-art](./skills/ascii-art/) | Text drawings for work and fun: diagrams, tables, charts, banners, pictures, kaomoji, boards and mazes. Scripts do the counting, a checker catches drift |
 | [tailwind-design-system](./skills/tailwind-design-system/) | Build and run a design system on Tailwind v4 at scale: token tiers, themes, measured contrast, component APIs, monorepo packaging, lint and CI enforcement, versioning and deprecation |
 | [promo-video](./skills/promo-video/) | Launch films of a real web or Mac app for a product page, Product Hunt and YouTube: footage at 3x, music measured to a beat grid, every cut on the bar, a camera checked never to soften or show past the footage, plus thumbnail and listing assets |
+| [repo-agent-setup](./skills/repo-agent-setup/) | Set up or audit a repo for Claude Code, Codex, Copilot, Gemini CLI and Cursor: one shared AGENTS.md imported by a short CLAUDE.md, the right file for each instruction, hooks that fail closed for hard rules, safe claude -p runs in CI |
 
 ## Commands
 

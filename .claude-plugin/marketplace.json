@@ -427,6 +427,30 @@
         "resource_files": 7,
         "install": "npx skills add LeahyCC/claude-skills@promo-video"
       }
+    },
+    {
+      "name": "repo-agent-setup",
+      "source": "./skills/repo-agent-setup",
+      "displayName": "Repo Setup for Coding Agents",
+      "description": "Set up or audit a repo for Claude Code, Codex, Copilot, Gemini CLI, and Cursor: one shared AGENTS.md imported by a short CLAUDE.md, the right file for each instruction, hooks and deny rules that fail closed for hard rules, subagents only when they earn their cost, and safe claude -p runs in CI.",
+      "version": "0.2.0",
+      "author": {
+        "name": "LeahyCC"
+      },
+      "license": "MIT",
+      "keywords": [
+        "claude-code",
+        "agents-md",
+        "claude-md",
+        "hooks",
+        "developer-tools",
+        "configuration"
+      ],
+      "metadata": {
+        "verified_against": "Claude Code docs (best practices, memory, permissions, hooks, sandboxing, settings, skills, subagents, headless, CLI, MCP) checked line by line on 2026-12-13, plus the Codex, Copilot, Gemini CLI, Grok Build, and agents.md docs. Scoped in skills/repo-agent-setup/SOURCES.md.",
+        "resource_files": 5,
+        "install": "npx skills add LeahyCC/claude-skills@repo-agent-setup"
+      }
     }
   ]
 }
