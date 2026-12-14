@@ -1,12 +1,13 @@
 # Layout
 
-Where each Claude Code file lives, what it is for, and who it applies to.
+Where each Claude Code file lives, what it is for, and who it applies to. For which file to use for which job, see the table in [SKILL.md](../SKILL.md#decide-where-it-goes).
 
 ## Recommended tree
 
 ```text
 repo/
-├── CLAUDE.md                 # short, committed
+├── AGENTS.md                 # shared with other agents (optional)
+├── CLAUDE.md                 # short, committed; starts with @AGENTS.md if that exists
 ├── CLAUDE.local.md           # personal, gitignored
 ├── .mcp.json                 # team MCP servers
 ├── .worktreeinclude          # small gitignored files to copy into worktrees
@@ -16,22 +17,12 @@ repo/
     ├── rules/*.md            # path-scoped instructions
     ├── skills/<name>/SKILL.md
     ├── agents/*.md           # subagents
-    └── commands/*.md         # single-file prompts, same mechanism as skills
+    └── hooks/*.mjs           # scripts your hooks run
 ```
 
 Most repos need only `CLAUDE.md` at first. Add the rest as needs show up.
 
-## Which file for what
-
-| You want to | Use |
-| --- | --- |
-| Give project context and conventions | `CLAUDE.md` |
-| Allow or block tool calls | `settings.json` permissions or hooks |
-| Run a script before or after tool calls | `settings.json` hooks |
-| Keep personal overrides out of git | `settings.local.json` |
-| Add a reusable `/name` prompt | `skills/<name>/SKILL.md` |
-| Define a specialized subagent | `agents/*.md` |
-| Connect external tools over MCP | `.mcp.json` |
+`.claude/commands/*.md` still works but is the older format. Write new ones as skills.
 
 ## Project vs. global
 
@@ -42,20 +33,32 @@ Most repos need only `CLAUDE.md` at first. Add the rest as needs show up.
 
 ## Personal files
 
-- `CLAUDE.local.md` holds your private preferences for one repo.
-- You create it by hand and add it to `.gitignore`.
-- `.claude/settings.local.json` is the same idea for settings.
+- `CLAUDE.local.md` holds your private preferences for one repo. You create it by hand and add it to `.gitignore`.
+- It exists only in the checkout where you made it, so new worktrees do not have it. To share it across worktrees, keep the file in your home folder and import it: `@~/.claude/my-project.md`.
+- If the repo relies on Claude reading `AGENTS.md` directly, a `CLAUDE.local.md` turns that off for you. The `@AGENTS.md` import in `CLAUDE.md` avoids this; see [multi-tool.md](./multi-tool.md).
+- `.claude/settings.local.json` is the same idea for settings. Claude Code adds it to your global git excludes when it creates the file, but listing it in `.gitignore` protects everyone else too.
 
 ```gitignore
 CLAUDE.local.md
 .claude/settings.local.json
 ```
 
-## AGENTS.md
+## Imports and nested files
 
-- Claude Code can load an `AGENTS.md` in place of a `CLAUDE.md`.
-- It can sit in the project root, in `.claude/`, or in any directory.
-- For repos shared with other coding agents, see the multi-tool section in [claude-md.md](./claude-md.md).
+- `@path/to/file.md` in `CLAUDE.md` loads that file alongside it. Paths are relative to the file doing the importing, up to four hops deep.
+- Imports do not save context: the whole file loads every session. Use them to share one file (such as `AGENTS.md`), not to shrink `CLAUDE.md`.
+- A `CLAUDE.md` in a subfolder loads when Claude works in that folder. Useful in a monorepo; `claudeMdExcludes` skips ones you do not want.
+
+## MCP servers
+
+| Scope | Lives in | Shared? |
+| --- | --- | --- |
+| Local (default) | `~/.claude.json`, for this project | No |
+| Project | `.mcp.json` in the repo | Yes, committed |
+| User | `~/.claude.json` | No, all your projects |
+
+- Keep secrets out of `.mcp.json`. Use `${VAR}` or `${VAR:-default}` and let each person set the variable.
+- Claude Code asks each person before connecting a server from `.mcp.json`. A repo cannot approve its own servers. Under `claude -p` they connect without asking (see [subagents-and-automation.md](./subagents-and-automation.md#scripts-and-ci)).
 
 ## Settings scope
 
@@ -63,5 +66,8 @@ CLAUDE.local.md
 | --- | --- | --- |
 | `.claude/settings.local.json` | You alone | Gitignored |
 | `~/.claude/settings.json` | You alone, every project | |
-| `.claude/settings.json` | The whole repo | Deny rules apply right away. Allow rules and hooks wait until each person accepts the folder trust dialog. |
+| `.claude/settings.json` | The whole repo | Deny and ask rules apply right away. Allow rules wait until each person accepts the folder trust dialog. Hooks wait too in an interactive session, but run at once under `claude -p` |
 | Managed settings | The organization | Personal settings files cannot override them |
+
+- Claude Code reads the shared `.claude/settings.json` from the folder the session starts in. Start Claude at the repo root, or the root settings do not load.
+- Add `"$schema": "https://json.schemastore.org/claude-code-settings.json"` to get autocomplete and checking in your editor.

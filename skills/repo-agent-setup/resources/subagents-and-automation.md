@@ -10,15 +10,18 @@ Contents:
 
 ## Subagents
 
-Subagents are optional and cost extra tokens.
+Claude already starts subagents on its own when it sees a reason. Write a custom one in `.claude/agents/` only when one of these applies:
 
-| Good reason | Not a reason |
+| Good reason | Example |
 | --- | --- |
-| Parallel work | "Protect the context window" |
-| Keeping noisy output out of your way | Getting a better answer by delegating |
-| Independent review | |
+| Parallel work | Three independent modules updated at once |
+| Long output kept out of the main conversation | A full test run or a wide search |
+| A reviewer that has not seen the reasoning | A diff review after the change |
+| Fewer tools than the main session | A reviewer that can read but not edit |
 
-**Read-only reviewer.** Give a custom subagent only `tools: Read, Grep, Glob`. Claude Code enforces that limit, not the prompt.
+Subagents cost extra tokens, and a fresh one has to gather context the main conversation already had, so it can be slower than doing the job in place.
+
+**Read-only reviewer.** Give it only `tools: Read, Grep, Glob`. Claude Code enforces that limit, not the prompt.
 
 ```markdown
 ---
@@ -30,9 +33,9 @@ tools: Read, Grep, Glob
 Review the change for correctness. Reply with a short list of findings, each with a file and line.
 ```
 
-**Fresh review.** A reviewer helps because it has not seen your reasoning. `/code-review` reviews the diff in a fresh subagent.
+**Fresh review.** `/code-review` reviews the diff in a fresh subagent that has not seen your conversation.
 
-**Cost control.** Ask for short summaries back, and check `/usage` to see which subagent types earn their cost.
+**Cost control.** Ask for short summaries back. Set `model: haiku` for simple jobs such as collecting files or checking links. Check `/usage` to see which subagent types earn their cost.
 
 **Organization.** `.claude/agents/` is scanned recursively, so you can use subfolders like `agents/review/`. A subagent's identity comes only from its `name` frontmatter field, not its file name or folder.
 
@@ -45,21 +48,33 @@ Review the change for correctness. Reply with a short list of findings, each wit
 /goal all tests in tests/auth pass and lint is clean
 ```
 
-- For a check with zero exceptions, a `Stop` hook is the enforced version. See [enforcement.md](./enforcement.md#hooks).
+- For a check with zero exceptions, a `Stop` hook is the enforced version. See [enforcement.md](./enforcement.md#hook-examples).
 
 ## Scripts and CI
 
 | Flag | Effect |
 | --- | --- |
 | `claude -p "prompt"` | Runs once and exits |
-| `--bare` | Skips hooks, skills, MCP servers, and `CLAUDE.md`. Do not use it for a run that needs those. |
-| `--allowedTools` | Limits which tools the run can use |
-| `--permission-mode dontAsk` | Limits what the run can do without a person there to approve |
+| `--tools "Read,Grep,Glob"` | Restricts which built-in tools exist for the run |
+| `--allowedTools "Bash(pnpm test)"` | Pre-approves tools so they run without a prompt. Does not remove the others |
+| `--disallowedTools "mcp__*"` | Denies tools, including MCP tools, which `--tools` does not touch |
+| `--permission-mode dontAsk` | Denies every call that would otherwise ask, since nobody is there to answer |
+| `--max-turns 20` | Stops a run that keeps going |
+| `--output-format json` | Gives a script something to parse |
+| `--bare` | Skips hooks, skills, commands, subagents, MCP servers, auto memory, and `CLAUDE.md`. Still reads settings and permission rules. Needs `ANTHROPIC_API_KEY`, not your subscription login |
+
+`claude -p` never shows the trust dialog. In a repo with a committed `.claude/settings.json`, its hooks run and its `.mcp.json` servers connect, even if you have never opened the folder. Before running `-p` on a repo you did not write, pick one:
+
+- `--setting-sources user`: ignore the repo's settings files and `.mcp.json`
+- `--bare`: skip the repo's hooks, skills, subagents, and MCP servers
+- `--settings '{"disableAllHooks": true}'`: turn hooks off for this run (setting it in your own settings is not enough; the repo's settings win)
+
+For your own repo in CI, drop `--bare` when the run needs your hooks, skills, or `CLAUDE.md`.
 
 ## Worktrees
 
-- `.worktreeinclude` copies small gitignored files, like `.env.local`, into new worktrees.
-- Avoid putting `node_modules` there. Keep the install command in `CLAUDE.md` instead.
+- `.worktreeinclude` copies small gitignored files, like `.env.local`, into new worktrees. It sits at the repo root and uses `.gitignore` syntax.
+- It copies, so keep `node_modules` out. Put the install command in `CLAUDE.md`, or link large folders with the `worktree.symlinkDirectories` setting.
 
 ```text
 .env.local
@@ -67,4 +82,4 @@ Review the change for correctness. Reply with a short list of findings, each wit
 
 ## Clearing context
 
-Run `/clear` between tasks. A focused context gives better answers and costs less.
+Run `/clear` between unrelated tasks. A focused context gives better answers and costs less.
