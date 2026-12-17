@@ -1,6 +1,12 @@
 ---
 name: react-performance
-description: Use when optimizing React component rendering, fixing Core Web Vitals (LCP, INP, CLS), reducing bundle size, diagnosing re-renders, a store update under a large tree, code splitting, memoization decisions, Server Component patterns, or profiling React apps. Covers React 19, React Compiler, useTransition, useDeferredValue, useEffectEvent, Activity, Suspense, hydration mismatches, and Next.js optimization.
+description: >
+  Use when optimizing React component rendering, fixing Core Web Vitals (LCP,
+  INP, CLS), reducing bundle size, diagnosing re-renders, a store update under
+  a large tree, code splitting, memoization decisions, Server Component
+  patterns, or profiling React apps. Covers React 19, React Compiler,
+  useTransition, useDeferredValue, useEffectEvent, Activity, Suspense,
+  hydration mismatches, and Next.js optimization.
 ---
 
 # React Performance
@@ -81,7 +87,7 @@ Before prescribing an API, inspect the app's installed React/Next versions, bund
 | Input loses focus, state resets or an animation restarts on each render | Component declared inside another component, so React remounts it | Declare it at module top level, pass props | rendering |
 | Effect tears down and re-subscribes on every render | Object, function or read-only value in its dependencies | Depend on primitives or a derived boolean; `useEffectEvent` for values only read when it fires | rendering |
 | Switching tabs loses state or remounts slowly | Hidden panel is unmounted | `<Activity mode="hidden">` | rendering |
-| Slow first interaction after load, hydration error in console | Server HTML and first client render differ | Make them match; client-only parts after hydration | server-components |
+| Slow first interaction after load, hydration error in console | Server HTML and first client render differ | Make them match; client-only parts after hydration or behind `use(browser())` (React 19.3) | server-components |
 
 ### "Layout is jumping around"
 

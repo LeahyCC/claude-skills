@@ -13,7 +13,7 @@
 
 **Target:** <= 2.5s (75th percentile)
 
-**LCP elements:** `<img>`, `<video>` poster, CSS `background-image`, block elements with text.
+**LCP elements:** `<img>`, `<image>` inside `<svg>`, `<video>` (the earlier of its poster load or first frame), an element with a CSS `background-image: url()`, and block elements with text. The `<svg>` element itself is not a candidate.
 
 ### Common Causes and Fixes
 
@@ -36,7 +36,7 @@ import heroImg from './hero.png'  // Static import: dimensions and blurDataURL a
 />
 ```
 
-Next.js 16 deprecates `priority` in favour of `preload`. The [Image docs](https://nextjs.org/docs/app/api-reference/components/image) say `loading="eager"` or `fetchPriority="high"` is enough in most cases. Use `preload` only when the fetch must start from the `<head>`, never together with `loading` or `fetchPriority`, and not when different images are LCP at different viewports. On Next.js 15 and earlier, use that version's `priority` prop. See [assets.md](./assets.md).
+Next.js 16 deprecates `priority` in favour of `preload`. The [Image docs](https://nextjs.org/docs/app/api-reference/components/image) say `loading="eager"` or `fetchPriority="high"` is enough in most cases. Use `preload` only when the fetch must start from the `<head>`. Do not set `loading` with it, and do not use it when different images are LCP at different viewports. `preload` does not raise fetch priority by itself; add `fetchPriority="high"`, which Next.js passes to both the `<img>` and the preload hint. On Next.js 15 and earlier, use that version's `priority` prop. See [assets.md](./assets.md).
 
 **Cause: Client-side data fetching delays content**
 ```tsx
@@ -286,7 +286,7 @@ This reduces the shift when the web font swaps in. It does not promise zero CLS.
 ## Measuring in Production
 
 ```tsx
-import { onLCP, onINP, onCLS } from 'web-vitals'
+import { onLCP, onINP, onCLS, type Metric } from 'web-vitals'
 
 function sendToAnalytics(metric: Metric) {
   const body = JSON.stringify({
@@ -304,3 +304,5 @@ onLCP(sendToAnalytics)
 onINP(sendToAnalytics)
 onCLS(sendToAnalytics)
 ```
+
+This is the web-vitals 5 and 6 API. `onFID` was removed in 5.0. Version 6 can also report soft navigations in a single-page app (`reportSoftNavs: true`, Chromium 151 and later; other browsers report as before); those reports carry `navigationType: 'soft-navigation'`. Source: [web-vitals README](https://github.com/GoogleChrome/web-vitals).

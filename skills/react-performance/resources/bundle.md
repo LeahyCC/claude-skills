@@ -14,15 +14,18 @@
 Before optimizing, understand what's in your bundle:
 
 ```bash
-# Next.js Turbopack (v16.1+)
+# Next.js Turbopack (v16.1+; 16.1 named it `next experimental-analyze`, still an alias)
 npx next analyze
 npx next analyze --output   # writes .next/diagnostics/analyze
+
+# v16.5+: write the report during the production build, no second compile
+npx next build --analyze
 
 # v16.4+: export a saved snapshot
 npx next analyze --output --snapshot before
 npx next analyze export --snapshot before
 
-# Next.js Webpack
+# Next.js Webpack (Next.js 17 is set to remove webpack)
 ANALYZE=true npm run build
 
 # Any React app
@@ -225,7 +228,8 @@ function Description({ markdown }: { markdown: string }) {
 
 // Or locally:
 import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer'
-// Look at the "parsed" size, not "stat" size — parsed = what the browser actually downloads
+// Look at the "parsed" size (minified code the browser parses), not "stat" (source before minifying).
+// "gzip" is closer to the bytes on the wire.
 ```
 
 ## Third-Party Script Loading
@@ -245,7 +249,8 @@ import Script from 'next/script'
   strategy="lazyOnload"  // Loads during idle time
 />
 
-// Worker strategy — runs in web worker (experimental)
+// Worker strategy: runs in a web worker. Experimental, needs
+// experimental.nextScriptWorkers, and works only in the Pages Router (pages/).
 <Script
   src="/heavy-analytics.js"
   strategy="worker"

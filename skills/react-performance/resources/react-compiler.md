@@ -18,9 +18,9 @@ React Compiler (formerly "React Forget") is a build-time tool that automatically
 ## Status
 
 - **Stable build-time optimizer**; verify compatibility, diagnostics and rollout behavior in the target app
-- **Available for React 17-18** via `react-compiler-runtime` polyfill
+- **Available for React 17-18**: set the compiler's `target` option to `'17'` or `'18'` and install `react-compiler-runtime`
 - **Native support in React 19**
-- **Next.js 16** runs `babel-plugin-react-compiler`. An SWC pass limits that plugin to files with JSX or Hooks. Set top-level `reactCompiler` (moved out of `experimental` in 16.0.0).
+- **Next.js 16** runs `babel-plugin-react-compiler`. An SWC pass limits that plugin to files with JSX or Hooks. Set top-level `reactCompiler` (moved out of `experimental` in 16.0.0). Next.js 16.4 added an experimental Rust compiler for Turbopack (`experimental.turbopackRustReactCompiler`); the Babel plugin is still the stable path.
 - **Babel plugin** for non-Next.js projects
 
 ## What It Replaces
@@ -73,7 +73,7 @@ const nextConfig: NextConfig = {
 `@vitejs/plugin-react` 6 and later dropped the inline `babel` option. Use `reactCompilerPreset()` with `@rolldown/plugin-babel`.
 
 ```bash
-npm install -D babel-plugin-react-compiler @rolldown/plugin-babel
+npm install -D babel-plugin-react-compiler @rolldown/plugin-babel @babel/core
 ```
 
 ```ts
@@ -92,6 +92,8 @@ export default defineConfig({
 })
 ```
 
+`reactCompilerPreset({ target: '18' })` targets React 17 or 18. `@vitejs/plugin-react` 6.3 also has a `compiler: true` option that runs a Rust port (`oxc-transform-react`). Its README marks it experimental.
+
 Older `@vitejs/plugin-react` (before 6) can still pass the plugin inline:
 
 ```ts
@@ -104,7 +106,7 @@ react({
 
 ## ESLint
 
-Compiler rules ship in `eslint-plugin-react-hooks`, in the `recommended-latest` preset. React's install page says to use that preset. The plugin README calls it bleeding edge.
+Compiler rules ship in `eslint-plugin-react-hooks` 7, in the `recommended` preset. The plugin README and the React Compiler 1.0 post recommend `recommended`. `recommended-latest` adds the plugin's bleeding-edge experimental rules on top (in 7.1.1, only `void-use-memo`). React's install page says the rules are in `recommended-latest`, which is true but not the only place.
 
 ```bash
 npm install -D eslint-plugin-react-hooks@latest
@@ -116,7 +118,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import { defineConfig } from 'eslint/config'
 
 export default defineConfig([
-  reactHooks.configs.flat['recommended-latest'],
+  reactHooks.configs.flat.recommended,
 ])
 ```
 
@@ -157,7 +159,7 @@ function LegacyComponent() {
 
 ## Migration Strategy
 
-1. **Turn on `recommended-latest`** — it flags components the compiler will skip. Fix them as you go.
+1. **Turn on the `recommended` lint preset.** It flags components the compiler will skip. Fix them as you go.
 2. **Enable compiler on a single route/page** to verify behavior
 3. **Roll out incrementally** — the compiler is designed for gradual adoption
 4. **Existing memo/useMemo/useCallback can stay** — removing them may subtly change behavior, so do it gradually

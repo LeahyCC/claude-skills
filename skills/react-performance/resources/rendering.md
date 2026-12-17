@@ -237,7 +237,7 @@ startTransition(async () => {
 })
 ```
 
-Transitions do not keep requests in order. If the user triggers two, the older request can finish last and overwrite the newer result. React does not cancel the older one for you. `isPending` stays true until all of them finish, and React currently batches ongoing transitions together. For ordering, use `useActionState` or a `<form>` action, which queue for you, or track the latest request and abort stale ones yourself.
+Transitions do not keep requests in order. If the user triggers two, the older request can finish last and overwrite the newer result. React does not cancel the older one for you. `isPending` stays true until all of them finish, and React currently batches ongoing transitions together. React 19.3 renders unrelated Transitions independently, so a slow one no longer holds up the others ([React 19.3](https://react.dev/blog/2026/09/09/react-19-3)). For ordering, use `useActionState` or a `<form>` action, which queue for you, or track the latest request and abort stale ones yourself.
 
 Source: [useTransition](https://react.dev/reference/react/useTransition).
 

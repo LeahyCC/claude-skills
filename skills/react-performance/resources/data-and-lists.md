@@ -27,7 +27,7 @@ For lists with 100+ items, rendering all DOM nodes is a performance killer. Virt
 npm install react-window
 ```
 
-This is the react-window 2 API (2.5.3 when checked). Version 1's `FixedSizeList`, `itemCount` and `itemSize` are gone. Check the installed major before copying.
+This is the react-window 2 API (2.5.6 when checked). Version 1's `FixedSizeList`, `itemCount` and `itemSize` are gone. Check the installed major before copying.
 
 ```tsx
 import { List, type RowComponentProps } from 'react-window'

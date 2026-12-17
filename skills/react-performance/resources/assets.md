@@ -6,7 +6,7 @@ Start with measured LCP, layout shifts and downloaded bytes. Inspect the install
 
 Reserve image space with width/height or a positioned, sized parent for fill. Static imports infer dimensions and can provide a blur placeholder for supported formats. Supply meaningful alt text, or empty alt for decoration. For responsive images, sizes must match actual rendered width; it is not automatically inferred from CSS.
 
-Next.js 16 deprecates priority in favor of preload. On older supported versions use their documented prop. A hero visible in the initial markup may need only eager loading/high fetch priority; preload is a deliberate optimization, not a requirement for every LCP candidate. Do not combine preload with loading/fetchPriority. Keep below-fold items lazy; array index zero does not establish which image is LCP.
+Next.js 16 deprecates priority in favor of preload. On older supported versions use their documented prop. A hero visible in the initial markup may need only eager loading/high fetch priority; preload is a deliberate optimization, not a requirement for every LCP candidate. Do not set loading together with preload. preload alone does not raise fetch priority; Next passes fetchPriority to both the img and the preload hint, so add fetchPriority="high" when the image must also beat other requests. Keep below-fold items lazy; array index zero does not establish which image is LCP.
 
 ```tsx
 // Next.js 16; the app supplies public/hero.jpg
