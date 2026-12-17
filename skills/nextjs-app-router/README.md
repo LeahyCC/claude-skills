@@ -18,7 +18,7 @@ Or inside Claude Code:
 
 Claude uses the description to decide relevance. Editing `app/**` or running `next build` does not itself guarantee activation. The old `metadata` trigger patterns were removed because no tool reads them. Claude Code's top-level `paths` is a separate, optional field, not used here.
 
-The skill keeps standard name/description and existing metadata for portability. It adds no Claude-only invocation control, hooks or dynamic shell execution. Other Agent Skills hosts choose their own loading/invocation rules.
+The frontmatter holds only the standard name and description, for portability. The skill adds no Claude-only invocation control, hooks or dynamic shell execution. Other Agent Skills hosts choose their own loading/invocation rules.
 
 ## Coverage and decisions
 
@@ -26,7 +26,7 @@ The skill keeps standard name/description and existing metadata for portability.
 
 Private/remote caching requires supported Cache Components configuration; these are not universal personal-data defaults. Error recovery props vary by minor. Newest docs are not proof that an older project supports an API. Examples explicitly identify application-owned DB/auth/signature dependencies.
 
-See [SOURCES.md](SOURCES.md) for scoped references, software/configuration applicability, upstream update dates, actual review dates and freshness policy. Checked sections were reviewed on **2026-10-21**, not blanket-certified. Technical examples and behavioral evaluation evidence are documented in the repository's [pilot records](../../reviews/nextjs-app-router-pilot/).
+See [SOURCES.md](SOURCES.md) for scoped references, software/configuration applicability, upstream update dates, actual review dates and freshness policy. Checked sections are not blanket-certified; SOURCES.md records when each was checked. Technical examples and behavioral evaluation evidence are documented in the repository's [pilot records](../../reviews/nextjs-app-router-pilot/).
 
 ## License
 

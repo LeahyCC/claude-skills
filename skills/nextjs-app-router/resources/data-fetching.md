@@ -30,7 +30,7 @@ export default async function PostsPage() {
 
 The type annotation is not runtime validation of an untrusted response. Use the app's schema validation at that boundary when needed.
 
-React rendering deduplicates matching GET/HEAD fetches (URL and options); don't assume this applies to POST or Route Handlers outside the React tree. For ORM work, export one module-level `cache(fn)` from React and reuse it for the same arguments during server rendering. It is request-scoped memoization, not persistent caching. Object arguments compare by identity; prefer stable primitive keys. Don't call `cache()` anew at each call site.
+Server rendering memoizes matching `GET` fetches (same URL and options); don't assume this applies to other methods or to Route Handlers, which sit outside the React tree. For ORM work, export one module-level `cache(fn)` from React and reuse it for the same arguments during server rendering. It is request-scoped memoization, not persistent caching. Object arguments compare by identity; prefer stable primitive keys. Don't call `cache()` anew at each call site.
 
 ## Parallelism and streaming
 

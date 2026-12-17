@@ -1,6 +1,7 @@
 ---
 name: nextjs-app-router
-description: Build, review, or migrate Next.js App Router applications with version-aware component boundaries, data fetching, caching, routing, and mutations. Use for App Router implementation and architecture tasks, not generic React optimization, copy-only edits, or Pages Router fixes that do not involve migration.
+description: >
+  Build, review, or migrate Next.js App Router applications with version-aware component boundaries, data fetching, caching, routing, and mutations. Use for App Router implementation and architecture tasks, not generic React optimization, copy-only edits, or Pages Router fixes that do not involve migration.
 ---
 
 # Next.js App Router
@@ -11,7 +12,7 @@ Preserve the app's supported version and configuration. Prefer server rendering 
 
 Inspect `package.json`, lockfile, route folders, `next.config.*`, and project instructions. Identify the installed Next.js/React versions, App vs Pages Router, runtime/deployment constraints, and whether Cache Components is enabled. In monorepos resolve these from the affected app. Do not upgrade packages or enable features merely to fit an example.
 
-Prefer version-matched docs bundled at `node_modules/next/dist/docs/` on Next.js 16.2+, when available. Otherwise consult official docs for the supported version. The live docs can describe a newer minor; confirm API version history and config before use. Distinguish stable APIs, experimental options, deprecations and project conventions.
+Prefer version-matched docs bundled at `node_modules/next/dist/docs/` on Next.js 16.2+, when available. From 16.3, `next dev` can keep a managed block in `AGENTS.md` that points to them (on by default from 16.5, off with `agentRules: false`); Next.js rewrites only the text between its `nextjs-agent-rules` markers, so don't hand-edit inside them. Otherwise consult official docs for the supported version. The live docs can describe a newer minor; confirm API version history and config before use. Distinguish stable APIs, experimental options, deprecations and project conventions.
 
 ## Choose the relevant resource
 

@@ -20,6 +20,7 @@ Resolve the installed version before choosing a prop:
 | Older supported App Router, including 16.0/16.1 | `reset()` clears boundary state and retries rendering; do not promise server refetch |
 | 16.2 | `unstable_retry()` added for refetch and rerender; verify that version's docs |
 | 16.3+ current docs | Stable `retry()` refetches and rerenders; `reset()` remains for clearing without refetch |
+| Component-level boundary | 16.3+ `catchError(fallback)` from `next/error` gives the fallback `error`, `retry` and `reset`; 16.2 had it as `unstable_catchError` |
 
 ```tsx
 // app/dashboard/error.tsx; Next.js 16.3+ example
@@ -45,8 +46,8 @@ Return expected errors with a stable shape for `useActionState`; validate untrus
 
 ## HTTP status and streaming
 
-`notFound()` terminates the segment and adds noindex metadata. A not-found response before streaming can carry 404; after response headers are sent it can carry 200. Calling it before a local Suspense boundary does not prove no ancestor loading boundary already streamed. Check actual direct HTTP response status/body when status is a requirement. Do not promise a 404 based on a rewrite to a route called `/not-found`.
+`notFound()` terminates the segment and adds noindex metadata. A not-found response before streaming can carry 404; after response headers are sent it can carry 200. Calling it before a local Suspense boundary does not prove no ancestor loading boundary already streamed. With Cache Components the static shell is sent with 200, so a request-time `notFound()` inside the page keeps that 200. Check actual direct HTTP response status/body when status is a requirement. Do not promise a 404 based on a rewrite to a route called `/not-found`.
 
 Test expected form errors, server failure then recovery, client render vs event errors, missing resources, root failure and production streamed status. Ensure useful content remains during loading and failure.
 
-Sources: [Error handling](https://nextjs.org/docs/app/getting-started/error-handling), [error API/version history/global error](https://nextjs.org/docs/app/api-reference/file-conventions/error), [Loading and status codes](https://nextjs.org/docs/app/api-reference/file-conventions/loading), [not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found). Scope/dates: [ledger](../SOURCES.md).
+Sources: [Error handling](https://nextjs.org/docs/app/getting-started/error-handling), [catchError](https://nextjs.org/docs/app/api-reference/functions/catchError), [error API/version history/global error](https://nextjs.org/docs/app/api-reference/file-conventions/error), [Loading and status codes](https://nextjs.org/docs/app/api-reference/file-conventions/loading), [not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found). Scope/dates: [ledger](../SOURCES.md).

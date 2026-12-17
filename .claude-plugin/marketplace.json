@@ -229,7 +229,7 @@
         "react"
       ],
       "metadata": {
-        "verified_against": "Scoped Next.js/React documentation checks; see skills/nextjs-app-router/SOURCES.md (checked 2026-10-21)",
+        "verified_against": "Scoped Next.js/React documentation checks; see skills/nextjs-app-router/SOURCES.md (checked 2026-12-17)",
         "resource_files": 10,
         "install": "npx skills add LeahyCC/claude-skills@nextjs-app-router"
       }
