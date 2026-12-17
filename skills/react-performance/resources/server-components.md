@@ -245,7 +245,21 @@ export function LocalTime({ iso }: { iso: string }) {
 
 The two-pass fix has its own cost: the component renders twice, and the content changes right after hydration. Reserve the space so the swap does not shift layout. Use it only for the parts that must differ. `suppressHydrationWarning` silences one element, one level deep, for unavoidable text such as a timestamp. React still does not patch that text.
 
-Sources: [hydrateRoot](https://react.dev/reference/react-dom/client/hydrateRoot), [React 19 release notes, hydration errors](https://react.dev/blog/2024/12/05/react-19).
+On React 19.3 and later, a Client Component that cannot render on the server can call `use(browser())` (import `browser` from `react-dom`). The server leaves the nearest `<Suspense>` fallback in the HTML, and the browser renders the component after hydration, so there is no mismatch. It must sit inside a `<Suspense>` boundary, or the server render fails. React does not report it through `onError` or `onRecoverableError`.
+
+```tsx
+'use client'
+import { use } from 'react'
+import { browser } from 'react-dom'
+
+// Render inside <Suspense fallback={<span className="inline-block min-w-20" />}>
+export function LocalTime({ iso }: { iso: string }) {
+  use(browser())
+  return <time dateTime={iso}>{new Date(iso).toLocaleTimeString()}</time>
+}
+```
+
+Sources: [hydrateRoot](https://react.dev/reference/react-dom/client/hydrateRoot), [React 19 release notes, hydration errors](https://react.dev/blog/2024/12/05/react-19), [browser](https://react.dev/reference/react-dom/browser).
 
 ## Common Mistakes
 

@@ -35,7 +35,7 @@ Color:
 
 - **actualDuration** — time spent rendering this component tree (reflects memoization savings)
 - **baseDuration** — estimated time without any memoization (worst case)
-- **If actualDuration ≈ baseDuration** → memoization is not helping, remove it
+- **If actualDuration ≈ baseDuration** → memoization is not saving work in this tree
 - **If actualDuration << baseDuration** → memoization is effective, keep it
 
 ### Programmatic Profiling
@@ -51,7 +51,8 @@ function onRender(
   startTime: number,
   commitTime: number
 ) {
-  // Send to analytics in production
+  // Profiling is off in production builds by default. To collect this
+  // in production you need React's profiling build.
   if (actualDuration > 16) {
     // Took longer than one frame (16ms at 60fps)
     console.warn(`Slow render: ${id} took ${actualDuration.toFixed(1)}ms`)
@@ -110,12 +111,12 @@ console.timeEnd('filter todos')
 
 ## web-vitals Library (Production Monitoring)
 
-```bash
-npm install web-vitals
-```
+Next.js has `useReportWebVitals` built in. Outside Next.js, install `web-vitals` and use the code in [web-vitals.md](./web-vitals.md#measuring-in-production).
+
+The hook needs a Client Component, so put it in its own file and render it from `app/layout.tsx`.
 
 ```tsx
-// app/layout.tsx — Client Component for reporting
+// app/_components/web-vitals.tsx, rendered once in app/layout.tsx
 'use client'
 
 import { useReportWebVitals } from 'next/web-vitals'
@@ -153,12 +154,15 @@ export function WebVitalsReporter() {
 
 ## Bundle Analysis
 
-### Next.js (Turbopack — v16.1+)
+### Next.js (Turbopack, v16.1+)
 
 ```bash
 npx next analyze                 # Interactive UI
-npx next analyze --output        # Writes .next/diagnostics/analyze
+npx next analyze --output        # Writes .next/diagnostics/analyze, no server
+npx next build --analyze         # v16.5+: report from the real production build
 ```
+
+Next.js 16.1 shipped the command as `next experimental-analyze`. It is now `next analyze`, and the old name still works as an alias.
 
 ### Next.js (Webpack)
 
@@ -177,6 +181,8 @@ module.exports = withBundleAnalyzer({})
 ```bash
 ANALYZE=true npm run build  # Opens treemap visualization
 ```
+
+Next.js has announced that Next.js 17 will remove webpack and keep only Turbopack. Prefer `next analyze` in new setups.
 
 ### What to Look For
 
