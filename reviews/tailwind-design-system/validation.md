@@ -1,6 +1,6 @@
 # Tailwind design system validation
 
-Run on 2026-10-26 with Node 26.12.1 on Windows, Tailwind CSS 4.3.3.
+Run on 2026-10-26 with Node 26.12.1 on Windows, Tailwind CSS 4.3.3. Run again on 2026-12-17 with Tailwind CSS 4.3.5 (see the end of this file).
 
 ## The checker
 
@@ -63,7 +63,7 @@ The first run of the checker also found a bug in itself: the starter theme's hea
 | `p-4` compiles to `calc(var(--spacing) * 4)`, so a density override of `--spacing` works | 4.3.3 |
 | `transition-discrete`, `starting:`, `contrast-more:`, `forced-colors:`, `@container-size`, `inset-s-0` exist | 4.3.3 |
 | An unregistered `text-heading` makes `twMerge` and `cn` drop the colour beside it. Registering it under `theme.text` keeps both. A `type-` prefix never collides. | tailwind-merge 3.7.0, cn 0.5.0 |
-| `cva` does not merge a `className` passed to it. tailwind-variants slot functions merge a per-call `class`. | class-variance-authority 0.7.1, tailwind-variants 3.3.1 |
+| `cva` does not merge a `className` passed to it. tailwind-variants slot functions merge a per-call `class`. | class-variance-authority 0.7.1, tailwind-variants 3.3.1 (re-run on 4.1.0 below) |
 | The shared ESLint config in enforcement.md reports raw palette, arbitrary, `dark:` colour, trailing `!`, closed-palette and conflicting classes, passes the theme's own classes and custom utilities, and does not flag `data-[state=open]:` | ESLint 10.13.0, eslint-plugin-better-tailwindcss 4.10.0, the starter theme as `entryPoint` |
 | The OKLCH conversion in check-contrast.mjs reproduces Tailwind's `blue-600` as `#155dfc` and OKLCH red as `#ff0000` | Node |
 | shadcn serves docs as markdown and `llms.txt`. tailwindcss.com does neither. | HTTP status of each URL |
@@ -73,3 +73,19 @@ The first run of the checker also found a bug in itself: the starter theme's hea
 - `npx skills add LeahyCC/claude-skills@tailwind-design-system` needs the branch on GitHub.
 - The model runs in tasks.md need Colin's approval.
 - Storybook, Chromatic and Playwright configurations in enforcement.md are from their docs, not run.
+
+## Re-run on 2026-12-17
+
+Node 26.12.1 on Windows. `TW_VERSION=4.3.5 node reviews/tailwind-design-system/checks/check-skill.mjs` passes with the same 25 checks as above, on tailwindcss 4.3.5. The checker's default version is now 4.3.5.
+
+Claims run again by hand in a scratch folder:
+
+| Claim | Run |
+| --- | --- |
+| Property-scoped colour namespaces: the same 15 theme keys in the 4.3.5 build output. `--background-color-surface` gives `bg-surface` only, `--text-color-subtle` gives `text-subtle` only, `--outline-color-strong` gives `outline-strong`. | tailwindcss 4.3.5 |
+| `p-4` is still `calc(var(--spacing) * 4)`, and `m-1` is `var(--spacing)` | tailwindcss 4.3.5 |
+| The CSS import resolver reads the `style` export condition | `@tailwindcss/node` 4.3.5 |
+| The shared ESLint config in enforcement.md reports the raw palette, arbitrary value, `dark:` colour, trailing `!`, conflicting and unknown classes (also with a `hover:` prefix), and passes the theme's own classes and `data-[state=open]:` | ESLint 10.17.0, eslint-plugin-better-tailwindcss 4.12.0, typescript-eslint, tailwindcss 4.3.5 |
+| An unregistered `text-heading` makes `twMerge` and `cn` drop the colour beside it, and registering it under `theme.text` keeps both | tailwind-merge 3.7.3, cn 0.5.2 |
+| The slot sample in components.md merges a per-call `class`. An unregistered `text-heading` is dropped inside `tv()`, a `createTV({ twMergeConfig })` from `tailwind-variants/config` keeps both, and the default entry throws on `twMergeConfig`. | tailwind-variants 4.1.0 |
+| tailwindcss.com still returns 404 for `/llms.txt` and `.md` docs pages, shadcn returns 200 | HTTP status of each URL |

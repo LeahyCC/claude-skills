@@ -73,7 +73,7 @@ export { Button, buttonVariants }
 | Library | Version checked | Pick it when |
 | --- | --- | --- |
 | `class-variance-authority` (`cva`) | 0.7.1 | The default. shadcn and most registries use it. It does not merge classes, so wrap the output in `cn`. |
-| `tailwind-variants` (`tv`) | 3.3.1 | Multi-part components. `slots` give one variant call per part, and merging is built in. `tailwind-merge` is an optional peer, so install it. |
+| `tailwind-variants` (`tv`) | 4.1.0 | Multi-part components. `slots` give one variant call per part, and merging is built in (4.0 compiled `tailwind-merge`'s rules into the package, and it is no longer a peer). Custom theme keys go through `createTV` from `tailwind-variants/config`. |
 | `cva@beta` | 1.0.0-beta.12 | Not yet. Its README: "not covered by semver". Its `cva/tools` `getSchema()` can feed variant options into Storybook controls, which is worth watching. |
 
 Rules that keep variants maintainable:
@@ -109,8 +109,8 @@ const alertVariants = cva("relative grid gap-1 rounded-lg border p-4 type-body",
 
 | Option | Version checked | Notes |
 | --- | --- | --- |
-| `tailwind-merge` 3 with `clsx` | 3.7.0 | Supports Tailwind 4.0 to 4.3. Version 2 is for Tailwind 3. |
-| `cn` package | 0.5.0 | shadcn's default since September 2026. Same output as tailwind-merge, same config shape through `cn/config`. Still before 1.0. |
+| `tailwind-merge` 3 with `clsx` | 3.7.3 | Supports Tailwind 4.0 to 4.3. Version 2 is for Tailwind 3. |
+| `cn` package | 0.5.2 | shadcn's default since September 2026. Same output as tailwind-merge, same config shape through `cn/config`. Still before 1.0. |
 
 Neither reads your `@theme`. Colours work without configuration because the colour check accepts any name. Every other custom key must be registered, or merging goes wrong in silence. With `--text-heading` defined in the theme but not registered:
 
@@ -143,7 +143,9 @@ export function cn(...inputs: ClassValue[]) {
 }
 ```
 
-With the `cn` package the same object goes to `createCn` from `cn/config`. Verified on tailwind-merge 3.7.0 and cn 0.5.0: with `text: ["heading"]` registered, `cn("text-heading text-muted-foreground")` keeps both.
+With the `cn` package the same object goes to `createCn` from `cn/config`. Verified on tailwind-merge 3.7.3 and cn 0.5.2: with `text: ["heading"]` registered, `cn("text-heading text-muted-foreground")` keeps both.
+
+`tailwind-variants` merges with its own copy of the rules, so the same trap applies inside `tv()`. Register the keys with `createTV({ twMergeConfig })` imported from `tailwind-variants/config`. The default entry throws if you pass `twMergeConfig`, so a missed import fails at definition time. Verified on 4.1.0: `tv({ base: "text-heading text-muted-foreground" })()` drops `text-heading`, and the configured `tv` keeps both.
 
 | Key in `@theme` | Register under |
 | --- | --- |

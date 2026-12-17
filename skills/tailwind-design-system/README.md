@@ -52,7 +52,7 @@ Version 0.1.0. 11 resource files.
 | Typical Tailwind skill | This skill |
 | --- | --- |
 | A utility class reference | How to build the system around the utilities: tiers, rules, releases |
-| `tailwind.config.js`, or "v4" headings over v3 code | Tailwind 4.3.3 CSS-first config throughout. Every CSS sample compiles in CI. |
+| `tailwind.config.js`, or "v4" headings over v3 code | Tailwind 4.3.5 CSS-first config throughout. Every CSS sample compiles in CI. |
 | Tokens in `@theme`, theory with no mechanics | Which tier goes in `:root`, `@theme inline` or `@theme`, and why nested themes break otherwise |
 | One app | Monorepos and many apps. The package declares its own `@source`, tested on every run. |
 | "Ensure 4.5:1" | A script that measures every pair in every theme, and a starter theme that passes it |
@@ -62,7 +62,7 @@ Version 0.1.0. 11 resource files.
 
 ## How it is checked
 
-`node reviews/tailwind-design-system/checks/check-skill.mjs` installs Tailwind 4.3.3 and:
+`node reviews/tailwind-design-system/checks/check-skill.mjs` installs Tailwind 4.3.5 and:
 
 - compiles every CSS sample, and asserts the classes each one says exist or must not exist
 - checks every class in every TSX and HTML sample against the starter theme, so samples cannot use a utility that does not exist

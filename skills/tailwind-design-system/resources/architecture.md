@@ -79,7 +79,7 @@ Better: put the `@source` in the system's own CSS. A path in `@source` is relati
 @import "@acme/ui/theme.css";
 ```
 
-Verified on Tailwind 4.3.3 with the CLI: an app that only imports the package theme generates the package's classes, through a `node_modules` link to the workspace. With the `@source` line removed, those classes disappear. The skill's CI check builds this fixture on every run, so a Tailwind release that changes the behaviour fails the check.
+Verified on Tailwind 4.3.5 with the CLI: an app that only imports the package theme generates the package's classes, through a `node_modules` link to the workspace. With the `@source` line removed, those classes disappear. The skill's CI check builds this fixture on every run, so a Tailwind release that changes the behaviour fails the check.
 
 When the system is published to npm and ships compiled JavaScript, point `@source` at what is in the tarball (`@source "../dist";`) and make sure `files` in `package.json` includes it. Class strings survive compilation. Minifiers do not rewrite string literals.
 
@@ -103,7 +103,7 @@ shadcn's monorepo template is a variant of A with one stylesheet in the UI packa
 
 ## Package exports
 
-Tailwind's CSS `@import` resolver reads the `style` export condition (verified in `@tailwindcss/node` 4.3.3). `tailwindcss` and `tw-animate-css` both ship CSS this way.
+Tailwind's CSS `@import` resolver reads the `style` export condition (verified in `@tailwindcss/node` 4.3.5). `tailwindcss` and `tw-animate-css` both ship CSS this way.
 
 <!-- json-check: parse -->
 ```json
@@ -157,12 +157,12 @@ Coexisting with an old stylesheet during migration:
 
 | Tool | Version checked | Job |
 | --- | --- | --- |
-| pnpm workspaces and catalogs | pnpm 12.15.0 | `catalog:` pins one version of `tailwindcss`, `react`, `typescript` across packages. Replaced with the real range on publish. `catalogMode: strict` refuses versions outside the catalog. |
-| Turborepo | 2.11.10 | Task graph and caching. A just-in-time UI package has no build to cache. |
-| Changesets | 3.0.3 | Versions, changelogs, publishing. See [governance.md](./governance.md#versioning). |
-| knip | 6.43.0 | Unused files, exports and dependencies per workspace |
-| syncpack | 15.3.3 | Consistent dependency ranges, and migration to catalogs |
-| publint, attw | 0.3.25, 0.18.5 | The published package resolves in every environment |
+| pnpm workspaces and catalogs | pnpm 12.29.0 | `catalog:` pins one version of `tailwindcss`, `react`, `typescript` across packages. Replaced with the real range on publish. `catalogMode: strict` saves every added dependency as `catalog:`, adds unlisted ones to the catalog, and fails when a version is outside the range of an existing entry (`prefer` warns instead). |
+| Turborepo | 2.11.17 | Task graph and caching. A just-in-time UI package has no build to cache. |
+| Changesets | 3.2.0 | Versions, changelogs, publishing. See [governance.md](./governance.md#versioning). |
+| knip | 6.56.2 | Unused files, exports and dependencies per workspace |
+| syncpack | 15.5.0 | Consistent dependency ranges, and migration to catalogs |
+| publint, attw | 0.3.25, 0.18.6 | The published package resolves in every environment |
 
 ## Editor and formatter setup in a monorepo
 
