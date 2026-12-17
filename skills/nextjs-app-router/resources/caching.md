@@ -2,7 +2,7 @@
 
 ## Establish the mode first
 
-Cache Components is opt-in in Next.js 16. Do not enable it as a routine fix for an app using the existing caching model. Inspect the exact installed docs, configuration and deployment. Current live config docs also request an explicit `partialPrefetching` choice; do not copy this newer option into an earlier minor without checking support. Cache Components requires Node.js and changes which route segment options are supported.
+Cache Components is a config flag in Next.js 16. Since 16.4 the docs recommend it and new `create-next-app` projects start with it on, and Next.js 17 is planned to make it the default. Do not enable it as a routine fix for an existing app on the older caching model. Inspect the exact installed docs, configuration and deployment. With the flag on, set `partialPrefetching` explicitly (added in 16.3): leaving it unset logs a warning, and `false` is meant only for apps that adopted Cache Components before Partial Prefetching. Do not copy that option into an earlier minor. Cache Components requires Node.js and changes which route segment options are supported.
 
 | Existing mode / need | Choice |
 | --- | --- |
@@ -12,7 +12,7 @@ Cache Components is opt-in in Next.js 16. Do not enable it as a routine fix for 
 | Cache Components on: reusable public result | `'use cache'`, optional `cacheLife`, `cacheTag` for invalidation |
 | Personal/session data, either mode | Start with authenticated request-time reads; Suspense where required |
 | Private cache deliberately needed | Confirm installed support and Cache Components; see private semantics below |
-| Durable shared cache needed | Check platform/`cacheHandlers` support for `'use cache: remote'`; measure cost/latency |
+| Durable shared cache needed | Check platform/`cacheHandlers` support for `'use cache: remote'`; measure cost/latency. From 16.5 it can reuse entries from a previous deployment when the code and dependencies are unchanged |
 
 The invalidation APIs below also work with supported tagged fetch caches when Cache Components is off; do not gate all of `next/cache` on that flag.
 
