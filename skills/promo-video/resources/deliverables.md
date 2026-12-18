@@ -16,7 +16,7 @@ renders/
   film.mp4                 1920x1080, 30 fps, the master
   film-web.mp4             the same, smaller, fast start, for the product page
   poster.jpg               1920x1080, the first frame a page shows before play
-  thumbnail.jpg            1280x720, under 2 MB, for YouTube
+  thumbnail.jpg            1280x720, for YouTube
   captions.en.srt          the on-screen words, for YouTube and the page's <track>
   producthunt/
     icon-240.png           240x240, the product's mark
@@ -47,7 +47,7 @@ ffmpeg -i $P/thumb/out/frame-00-at-0.5s.png -q:v 3 $P/renders/thumbnail.jpg
 node <skill>/scripts/qa.mjs probe $P/renders/thumbnail.jpg                        # 1280x720
 ```
 
-YouTube asks for 1280x720 (at least 640 wide), JPG, PNG or GIF, under 2 MB. Three to five words, readable at the size of a phone feed.
+YouTube recommends 3840x2160 at 16:9, with at least 640 px wide, as JPG or PNG, under 50 MB. 1280x720 is above the minimum and is what the template renders. For a larger one, raise `data-width` and `data-height` and scale the layout to match. Three to five words, readable at the size of a phone feed.
 
 ## Product Hunt
 

@@ -1,6 +1,6 @@
 # Sources
 
-Checked 2026-11-29.
+Checked 2026-12-17. The skill was written 2026-11-28 and 29.
 
 ## Taken from skill-video-studio
 
@@ -46,6 +46,21 @@ Changed on purpose:
 | Fresh end-to-end run | A subagent given only this skill, a scratch checkout of musimo main with the old recorder deleted, and take C | 1920x1080, 30 fps, 41.5 s. 8 cuts found, worst 0.3 frames off a bar. Closest view z 2.8 on 3x footage (0.93x the recorded pixels). Capture 4320x2430 at 24.8 fps. It found 14 problems in the first version of the skill, all fixed or written down (see the review tasks) |
 | Pointer under page zoom | Chrome via Playwright 1.63, page at `zoom: 3`, mouse moved to a button's centre | `mousemove` reports window pixels (1650), so an arrow inside the zoomed page lands at 4950 unless the position is divided by the zoom |
 
+## Review record, 2026-12-17
+
+| Section | Verdict | What and why | Source |
+| --- | --- | --- | --- |
+| deliverables.md, thumbnail.html: YouTube thumbnail | REVISE | Spec now recommends 3840x2160, min 640 wide, JPG or PNG, 50 MB. "GIF" and "under 2 MB" removed. 1280x720 kept as the template size, since it is above the minimum. | [YouTube Help: thumbnails](https://support.google.com/youtube/answer/72431) |
+| capture-web.md: why not Playwright's video | REVISE | "Scaled to 800 px wide" was too flat. `recordVideo` defaults to the viewport fitted into 800x800, and both it and `page.screencast.start()` (1.59, MP4 in 1.66) take `size` and `fps`. The CDP recorder stays for its footage clock and beat marks. Not retried at 4320 px. | [Screencast API](https://playwright.dev/docs/api/class-screencast), [Playwright release notes](https://playwright.dev/docs/release-notes) |
+| capture.spec.ts, CDP screencast, zoom, `deviceScaleFactor` claims | KEEP | Playwright 1.64 to 1.66 notes list nothing that changes `page.mouse`, `page.screenshot` or CDP sessions. The 1.63 measurements are not re-run on 1.66. | [Playwright release notes](https://playwright.dev/docs/release-notes), [CDP Page.startScreencast](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-startScreencast) |
+| window-capture.swift, capture-mac.md | KEEP | `SCRecordingOutput` is still macOS 15.0 and later, `SCContentFilter` 12.3 and later. | [SCRecordingOutput](https://developer.apple.com/documentation/screencapturekit/screcordingoutput), [SCContentFilter](https://developer.apple.com/documentation/screencapturekit/sccontentfilter) |
+| ffmpeg commands (libx264, crf, `-g`, `-sc_threshold`, scdet, freezedetect, crop, scale) | KEEP | Flags unchanged. Latest FFmpeg is 9.1 ("Gauss"); the commands were run on 9.1 in the checks below. | [FFmpeg download](https://ffmpeg.org/download.html#releases), [ffmpeg-filters](https://ffmpeg.org/ffmpeg-filters.html) |
+| HyperFrames pin 0.9.106 | KEEP | Latest is 0.10.46 (2026-12-15). The pinned version still installs and runs. 0.10.46 still has `render --quality`, `snapshot --at --no-end` and `measure cuts`, but no film was rendered on it, so the pin stays until one is. | npm registry, `hyperframes@0.10.46 --help` |
+| Product Hunt sizes | KEEP | Product Hunt's help centre is rendered by script and states no image sizes, so they stay in "Not claimed". | [Product Hunt help](https://help.producthunt.com) |
+| YouTube chapters, upload encoding | KEEP | Chapters: 0:00 first, three or more, 10 s minimum, unchanged. | [Video chapters](https://support.google.com/youtube/answer/9884579), [Upload encoding](https://support.google.com/youtube/answer/1722171) |
+
+Checks run 2026-12-17: frontmatter check and strict plugin validate pass. `reviews/promo-video/checks/check-scripts.mjs` was not run to the end on Windows: it needs a symlink, which is refused without elevation, and its dynamic import of a Windows path fails first. Run it on the Mac.
+
 ## Specs and docs
 
 | Source | Read | Used for |
@@ -56,7 +71,7 @@ Changed on purpose:
 | HyperFrames 0.9.106 CLI help (`render`, `snapshot`, `measure`, `beats`, `lint`, `check`) | `npx hyperframes <command> --help` | Commands and flags in render-qa.md and deliverables.md |
 | `man screencapture` (macOS 27) | `-v`, `-V`, `-R`, `-l`, `-o`, `-x`, `-C`, `-k` | capture-mac.md, the fallback recorder |
 | [Apple ScreenCaptureKit](https://developer.apple.com/documentation/screencapturekit): `SCContentFilter(desktopIndependentWindow:)`, `SCStreamConfiguration`, `SCRecordingOutput` (macOS 15) | API reference | templates/window-capture.swift |
-| [YouTube Help: Add video thumbnails](https://support.google.com/youtube/answer/72431) | image size and limits | 1280x720, at least 640 wide, JPG, PNG or GIF, under 2 MB |
+| [YouTube Help: Add video thumbnails](https://support.google.com/youtube/answer/72431) | image size and limits | Recommended 3840x2160, at least 640 wide, JPG or PNG, 50 MB. The older 1280x720, GIF and 2 MB limits are gone |
 | [YouTube Help: Video chapters](https://support.google.com/youtube/answer/9884579) | requirements | First timestamp 0:00, at least three ascending, each at least 10 s |
 | [ffmpeg filters: scdet, freezedetect](https://ffmpeg.org/ffmpeg-filters.html) | the two filters | `qa.mjs cuts`, the 3x render check |
 
