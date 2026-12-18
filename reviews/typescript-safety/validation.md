@@ -1,6 +1,6 @@
 # TypeScript safety validation
 
-Run on 2026-10-23 with Node 24.21.0. The checker was run again on 2026-11-01 with Node 26.12.1 on Windows, after the catch, hidden `any`, enum, and `type` or `interface` additions.
+Run on 2026-10-23 with Node 24.21.0. The checker was run again on 2026-11-01 with Node 26.12.1 on Windows, after the catch, hidden `any`, enum, and `type` or `interface` additions. Run again on 2026-12-17 with TS 7.1.2 (see the end of this file).
 
 ## Snippet checker
 
@@ -49,3 +49,29 @@ The 2026-11-01 run used a copy of the skill with LF line endings and `shell: tru
 ## Not run
 
 The model tasks in [tasks.md](./tasks.md). They need approval before running.
+
+## Re-run on 2026-12-17
+
+Node 26.12.1 on Windows. The checker now supports `<!-- ts-only: 7.1 -->` (major.minor) and defaults to TS 7.1.2, 7.0.2, and 6.0.3. CI sets the same three for this skill's step only, so the gotchas step keeps its own versions.
+
+```
+ts 7.1.2: 69 blocks compiled
+ts 7.0.2: 68 blocks compiled
+ts 6.0.3: 67 blocks compiled
+4 blocks skipped by marker
+All TypeScript samples pass.
+```
+
+The new 7.1-only FAIL sample in type-level.md was marked `ts-only: 7` for one run with `TS_VERSIONS=7.0.2`. The checker reported `TS2578: Unused '@ts-expect-error' directive` and exited 1, so the sample only passes because 7.1 rejects it. The marker was put back.
+
+| Claim | Run |
+| --- | --- |
+| `tsc --help` prints `target` default `es2026` and `module` unset; `tsc --init` matches the baseline | `tsc` 7.1.2 |
+| `getOrInsertComputed` fails under `target: es2025` and passes under the default `es2026`; `using` and `Temporal` fail until `esnext` | `tsc` 7.1.2 |
+| `baseUrl`, `moduleResolution: node`, `target: es5`, `outFile`, `module: amd`, `downlevelIteration`, `esModuleInterop: false`, `alwaysStrict: false` give TS5102 or TS5108; `es3` and `module: none` give TS6046; `ignoreDeprecations: "6.0"` is accepted | `tsc` 7.1.2 |
+| TS5011 with `outDir`, sources under `src/`, and no `rootDir` | `tsc` 7.1.2 |
+| `Show<A, B>` in the false branch of a distributive conditional gives TS2344 on 7.1.2 and nothing on 7.0.2 or 6.0.3. Dropping the constraint gives `{ all: 'b'; picked: 'a' }` for `Rest<'a' \| 'b', 'a'>`. | `tsc` 7.1.2, 7.0.2, 6.0.3 |
+| `require('typescript')` on 7.1.2 gives only `{ version, versionMajorMinor }`; `exports` has `./sync`, `./async`, `./fs`, `./ast`, `./wasm`, and no `unstable` path | npm pack of `typescript@7.1.2` |
+| The two aliases give `tsc` 7.1.2, `tsc6` 6.0.3, and the 6.0.3 API | npm install, `--version`, `require('typescript').version` |
+| The flat config in linting.md reports a non-exhaustive switch, an unsafe `any` assignment, an unsafe type assertion, and an untyped `.catch` parameter. Same four with `EXPERIMENTAL_backend: 'tsgo'`. | ESLint 10.17.0, typescript-eslint 8.76.0 |
+

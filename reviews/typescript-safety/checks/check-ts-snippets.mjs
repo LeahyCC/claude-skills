@@ -15,8 +15,9 @@
 //   <!-- ts-prelude ...declarations the block assumes... -->
 //   <!-- ts-check: skip, reason -->
 //   <!-- ts-only: 7 -->            only checked when the major version matches
+//   <!-- ts-only: 7.1 -->          only checked when major.minor matches
 //
-// TS_VERSIONS picks the compilers (default "7.0.2 6.0.3"). Only this skill is
+// TS_VERSIONS picks the compilers (default "7.1.2 7.0.2 6.0.3"). Only this skill is
 // scanned: the other skills' TS samples import frameworks and were never
 // written to compile alone.
 
@@ -28,7 +29,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(fileURLToPath(import.meta.url), '../../../..')
 const skill = join(root, 'skills/typescript-safety')
-const versions = (process.env.TS_VERSIONS || '7.0.2 6.0.3').split(/\s+/).filter(Boolean)
+const versions = (process.env.TS_VERSIONS || '7.1.2 7.0.2 6.0.3').split(/\s+/).filter(Boolean)
 
 function markdownFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -70,6 +71,7 @@ for (const file of markdownFiles(skill)) {
 const failures = []
 for (const version of versions) {
   const major = version.split('.')[0]
+  const minor = version.split('.').slice(0, 2).join('.')
   const work = mkdtempSync(join(tmpdir(), `ts-${version}-`))
   mkdirSync(join(work, 'src'))
   writeFileSync(join(work, 'base.json'), baselineMatch[1])
@@ -77,7 +79,7 @@ for (const version of versions) {
   // Prelude lines sit above the sample, so error lines are shifted back.
   const files = new Map()
   blocks.forEach((b, i) => {
-    if (b.only && b.only !== major) return
+    if (b.only && b.only !== major && b.only !== minor) return
     const name = `src/block${i}.ts`
     writeFileSync(join(work, name), b.prelude + b.code)
     files.set(name, { ...b, offset: b.prelude.split('\n').length - 1 })
