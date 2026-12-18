@@ -1,6 +1,31 @@
 # Sources
 
-Checked 2026-10-24.
+Checked 2026-12-17. Earlier pass: 2026-10-24.
+
+## Review record, 2026-12-17
+
+| Section | Decision | Source and date checked | Note |
+| --- | --- | --- | --- |
+| SKILL.md, Scripts line | REVISE | [Node.js previous releases](https://nodejs.org/en/about/previous-releases), 2026-12-17 | Node 18 (EOL) and Node 20 (EOL) are out of support. Minimum set to Node 22. The scripts were run on Node 26 only; Node 22 was not tested. |
+| README.md, Scripts line | REVISE | same as above, 2026-12-17 | Same change. |
+| README.md, Last verified | REVISE | this file, 2026-12-17 | |
+| resources/text-art.md, Spinners | REVISE | [sindresorhus/cli-spinners `spinners.json`](https://github.com/sindresorhus/cli-spinners/blob/main/spinners.json), 2026-12-17 | `grow` is not a key. The frames are `growVertical`. The scrolling-dots spinner is `simpleDotsScrolling`, and its frames end with a blank frame that was missing. `dots`, `line` and `circleHalves` frames match. |
+| Specs: Unicode width table | KEEP | [Unicode UCD, EastAsianWidth.txt](https://www.unicode.org/Public/UCD/latest/ucd/EastAsianWidth.txt), header `EastAsianWidth-18.0.0.txt`, date 2026-06-29, 2026-12-17 | `width.mjs` says 18.0.0 and matches. The cached [Unicode 18.0.0 versions page](https://www.unicode.org/versions/Unicode18.0.0/) still reads as beta, so final release status is not confirmed here. The table version is correct either way. |
+| Specs: UAX #11 | KEEP | [UAX #11](https://www.unicode.org/reports/tr11/), 2026-12-17 | Not re-read in full. Used only for the ambiguous-width rule. |
+| Specs: CommonMark | KEEP | [spec.commonmark.org](https://spec.commonmark.org/), 2026-12-17 | Latest is still 0.31.2 (2024-01-28). The changelog has no newer entry. |
+| Specs: GitHub diagrams | KEEP | [GitHub Docs: Creating diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams), 2026-12-17 | Page lists four syntaxes: mermaid, geojson, topojson, stl. The page is undated. |
+| Specs: WCAG 2.2 | KEEP | [WCAG 2.2](https://www.w3.org/TR/WCAG22/), 2026-12-17 | W3C Recommendation, 12 December 2024. No newer 2.x version found. |
+| Specs: WCAG non-text sentence | REVISE | [WCAG 2.2](https://www.w3.org/TR/WCAG22/), 2026-12-17 | The "This includes ASCII art" sentence was not found in the text read. It appeared only in a 2024 mailing-list quote. The claim now rests on H86, not on that sentence. |
+| Specs: H86 | KEEP | [H86](https://www.w3.org/WAI/WCAG22/Techniques/html/H86), updated 12 January 2026, 2026-12-17 | Examples 3 (`role="img"`, `aria-label`) and 4 (figure with caption and skip link) confirmed. |
+| Specs: git-commit cleanup | KEEP | [git-commit](https://git-scm.com/docs/git-commit), 2026-12-17 | Default is `strip` when the message is edited, `whitespace` otherwise. Confirmed. |
+| Specs: cppreference phase 2 | REVISE | [cppreference: translation phases](https://en.cppreference.com/w/cpp/language/translation_phases), 2026-12-17 | Phase 2 joins a backslash-ended line with the next. Comments are replaced in phase 3, so the join happens before comment removal. The earlier wording credited phase 2 with the comment step. |
+| Specs: GCC -Wcomment | KEEP | [GCC warning options](https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html), 2026-12-17 | `-Wcomment` is in the `-Wall` list (confirmed). The sentence on backslash-newline in `//` comments was not reached in the text read. It matches the GCC manual's known wording, so it stays, with this caveat. |
+| Specs: Python 3.12 | KEEP | [Python 3.12 What's New](https://docs.python.org/3/whatsnew/3.12.html), 2026-12-17 | Confirmed: invalid escapes raise `SyntaxWarning` (was `DeprecationWarning`). |
+| Prior art: cli-spinners | REVISE | as above, 2026-12-17 | Five entries still. Key names corrected (see the Spinners row above). |
+| Prior art: drawille | REVISE | [asciimoo/drawille](https://github.com/asciimoo/drawille), 2026-12-17 | Repo is live. The README does not describe a 2 by 4 grid. Its About text says "Pixel graphics in terminal with unicode braille characters", which is the only claim now cited. The dot layout is sourced to the Unicode Braille Patterns block. |
+| Prior art: webreactiva ascii-flow | KEEP | [webreactiva/skills](https://github.com/webreactiva/skills), 2026-12-17 | Repo live, `skills/engineering/ascii-flow/SKILL.md` present. |
+| Prior art: jasnell | KEEP | [jasnell/opencode-skill-ascii-art-diagrams](https://github.com/jasnell/opencode-skill-ascii-art-diagrams), 2026-12-17 | Repo live. |
+| Not taken: joonakim/glyph | KEEP | [joonakim/glyph](https://github.com/joonakim/glyph), 2026-12-17 | Still returns 404. Not cited. |
 
 ## Specs and docs
 
@@ -10,10 +35,11 @@ Checked 2026-10-24.
 | [UAX #11 East Asian Width](https://www.unicode.org/reports/tr11/), revision 46 | definitions and recommendations | Ambiguous characters are wide in East Asian contexts and narrow otherwise, and narrow when the context is unknown. Basis for "1 cell in most terminals, 2 in CJK-wide ones". |
 | [CommonMark 0.31.2](https://spec.commonmark.org/0.31.2/) | fenced code blocks, backslash escapes, tabs, setext headings, thematic breaks | Why art must be fenced, why `\` and `_` vanish outside a fence, why `---` under text makes a heading. `check.mjs` follows its fence rules. |
 | [GitHub Docs: Creating diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams) | page | GitHub renders Mermaid, GeoJSON, TopoJSON and ASCII STL in fenced blocks. Basis for the Mermaid advice. |
-| [WCAG 2.2](https://www.w3.org/TR/WCAG22/), non-text content definition | note under the definition | "This includes ASCII art... emoticons, leetspeak". So art needs a text alternative under 1.1.1. |
+| [WCAG 2.2](https://www.w3.org/TR/WCAG22/), non-text content, 1.1.1 | Recommendation (12 December 2024) | Non-text content needs a text alternative under 1.1.1. The claim that ASCII art is covered is carried by H86 below. |
 | [W3C technique H86](https://www.w3.org/WAI/WCAG22/Techniques/html/H86) | examples 3 and 4 | `role="img"` with `aria-label` on the element holding the art, or a caption before it with a skip link. |
+| [node.js previous releases](https://nodejs.org/en/about/previous-releases) | status table | Node 18 and 20 are EOL. 22 is the oldest supported line. Basis for "Node 22 or newer". |
 | [git-commit](https://git-scm.com/docs/git-commit), `--cleanup` | modes | `strip` removes `#` commentary and is the default when the message is edited. `whitespace` keeps it and is the default otherwise. `verbatim` changes nothing. |
-| [cppreference: phases of translation](https://en.cppreference.com/w/cpp/language/translation_phases) | phase 2 | A backslash at the end of a line joins the next line, before comments are removed. Reproduced with `clang++ -Wall`: the next line became part of the comment and the variable was undeclared. |
+| [cppreference: phases of translation](https://en.cppreference.com/w/cpp/language/translation_phases) | phases 2 and 3 | Phase 2 joins a line ending in a backslash with the next. Comments are replaced in phase 3, after the join. Reproduced with `clang++ -Wall`: the next line became part of the comment and the variable was undeclared. |
 | [GCC warning options](https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html), `-Wcomment` | entry | Warns on backslash-newline in a `//` comment, and `-Wall` turns it on. |
 | [Python 3.12 What's New](https://docs.python.org/3/whatsnew/3.12.html) | invalid escape sequences | Unknown escapes like `\_` raise `SyntaxWarning`, a `SyntaxError` later. Reproduced with `python3 -W error`. |
 
@@ -23,8 +49,8 @@ Checked 2026-10-24.
 | --- | --- | --- |
 | [webreactiva/skills](https://github.com/webreactiva/skills) `skills/engineering/ascii-flow/SKILL.md` | in full | The centre formula and odd box widths, boxes before connectors, spaces never tabs, one line weight per drawing. |
 | [jasnell/opencode-skill-ascii-art-diagrams](https://github.com/jasnell/opencode-skill-ascii-art-diagrams) `SKILL.md` | tools section and phase headings | The plan, draw, verify loop, and the idea of a verifier script. `check.mjs` is a new Node version with different checks. |
-| [sindresorhus/cli-spinners](https://github.com/sindresorhus/cli-spinners) `spinners.json` | 5 entries | Frames for dots, line, circle halves, grow and dots scrolling in text-art.md. |
-| [asciimoo/drawille](https://github.com/asciimoo/drawille) | README | Braille characters as a 2 by 4 pixel grid. The dot bit order in `chart.mjs` and `art.mjs` follows the Unicode Braille Patterns block. |
+| [sindresorhus/cli-spinners](https://github.com/sindresorhus/cli-spinners) `spinners.json` | 5 entries | Frames for dots, line, circleHalves, growVertical and simpleDotsScrolling in text-art.md. |
+| [asciimoo/drawille](https://github.com/asciimoo/drawille) | About text | The idea of pixel graphics in a terminal with Braille characters. The dot bit order in `chart.mjs` and `art.mjs` follows the Unicode Braille Patterns block, not this repo. |
 
 ## Not taken
 
@@ -39,3 +65,4 @@ Checked 2026-10-24.
 - Terminal behaviour (iTerm2 and GNOME Terminal ambiguous-width settings, Gmail showing plain text in a proportional font, old Windows consoles) comes from those products' settings and common use. It was not tested on every version.
 - The convention of keeping an ASCII artist's initials is community practice, not a rule from a standards body.
 - Every picture in pictures.md was drawn for this skill. The kaomoji, one-line art and hangman stages are old, unsigned folk pieces in wide use.
+- The WCAG 2.2 "ASCII art" definition sentence is not quoted from the spec here, because it was not found in the text read.

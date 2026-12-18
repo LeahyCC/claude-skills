@@ -62,7 +62,7 @@ p95 latency  ▁▂▂▃▄▃▆▆▆█  120..210ms
 
 ## Scripts
 
-Node 18 or newer, no packages.
+Node 22 or newer, no packages.
 
 | Script | Does |
 | --- | --- |
@@ -83,7 +83,7 @@ All five share [width.mjs](./scripts/width.mjs), generated from Unicode 18.0 `Ea
 
 Detail and what was not taken from each: [SOURCES.md](./SOURCES.md)
 
-Last verified: October 2026
+Last verified: December 2026
 
 ## License
 

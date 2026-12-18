@@ -376,7 +376,7 @@
         "unicode"
       ],
       "metadata": {
-        "verified_against": "Unicode 18.0 EastAsianWidth.txt and UAX #11 (cell widths), CommonMark 0.31.2 (fences and escapes), WCAG 2.2 non-text content and technique H86, git-commit cleanup modes, C++ translation phase 2, Python 3.12 escape warnings. Scoped in skills/ascii-art/SOURCES.md (checked 2026-10-24).",
+        "verified_against": "Unicode 18.0 EastAsianWidth.txt and UAX #11 (cell widths), CommonMark 0.31.2 (fences and escapes), WCAG 2.2 non-text content and technique H86, git-commit cleanup modes, C++ translation phase 2, Python 3.12 escape warnings. Scoped in skills/ascii-art/SOURCES.md (checked 2026-12-17).",
         "resource_files": 7,
         "install": "npx skills add LeahyCC/claude-skills@ascii-art"
       }

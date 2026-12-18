@@ -147,8 +147,8 @@ Frames for a terminal spinner, from the `cli-spinners` collection:
 | dots | `⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏` |
 | line | `- \ \| /` |
 | circle halves | `◐ ◓ ◑ ◒` |
-| grow | `▁ ▃ ▄ ▅ ▆ ▇ ▆ ▅ ▄ ▃` |
-| dots scrolling | `.  ` `.. ` `...` ` ..` `  .` |
+| growVertical | `▁ ▃ ▄ ▅ ▆ ▇ ▆ ▅ ▄ ▃` |
+| simpleDotsScrolling | `.  ` `.. ` `...` ` ..` `  .` `   ` |
 
 Every frame must be the same width, or the text after it jitters. Draw each frame with `\r` and no newline, about every 80 ms. Clear the line when done. Skip the spinner when the output is not a terminal (piped to a file or CI log): it fills the log with frames.
 
