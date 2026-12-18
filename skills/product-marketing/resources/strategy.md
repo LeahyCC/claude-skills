@@ -2,6 +2,16 @@
 
 > Sources: Marty Cagan / SVPG ("Transformed", "Empowered", "Inspired"), Gibson Biddle (DHM model), Ben Thompson (Aggregation Theory), Geoffrey Moore ("Crossing the Chasm"), Andrew Chen ("The Cold Start Problem")
 
+## Contents
+
+- [Strategy vs. Vision vs. Mission](#strategy-vs-vision-vs-mission)
+- [Product Strategy Document](#product-strategy-document)
+- [Competitive Analysis](#competitive-analysis)
+- [Gibson Biddle's DHM Model](#gibson-biddles-dhm-model)
+- [Strategic Moats for Software Products](#strategic-moats-for-software-products)
+- [Technology Adoption Lifecycle (Moore)](#technology-adoption-lifecycle-moore)
+- [Strategy Anti-Patterns](#strategy-anti-patterns)
+
 Product strategy answers three questions: Where are we going? How will we win? What will we NOT do? Without strategy, you have a feature factory — a team that ships outputs without outcomes.
 
 ## Strategy vs. Vision vs. Mission
@@ -151,6 +161,8 @@ Most software products have 1-2 moats. If you have zero, you're competing on exe
 Innovators → Early Adopters → [CHASM] → Early Majority → Late Majority → Laggards
    2.5%          13.5%                      34%             34%            16%
 ```
+
+The curve and these shares come from Everett Rogers' diffusion of innovations. Moore added the chasm.
 
 **The Chasm** is between early adopters (who buy vision) and early majority (who buy proven solutions). Most startups die here.
 

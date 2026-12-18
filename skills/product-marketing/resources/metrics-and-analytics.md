@@ -2,6 +2,17 @@
 
 > Sources: Amplitude ("North Star Playbook"), Dave McClure (AARRR / Pirate Metrics), Reforge (growth loops, retention analysis), David Skok / ForEntrepreneurs (SaaS unit economics), Lenny Rachitsky (retention benchmarks), Kyle Poyar / OpenView (PLG benchmarks), Nir Eyal ("Hooked")
 
+## Contents
+
+- [North Star Framework](#north-star-framework)
+- [AARRR (Pirate Metrics)](#aarrr-pirate-metrics)
+- [Retention Analysis](#retention-analysis)
+- [Unit Economics](#unit-economics)
+- [Reforge Four Fits Framework](#reforge-four-fits-framework)
+- [Growth Loops vs. Funnels](#growth-loops-vs-funnels)
+- [Experiment Analysis](#experiment-analysis)
+- [Metrics Anti-Patterns](#metrics-anti-patterns)
+
 Metrics tell you if you're winning. But most products track too many metrics and act on none of them. Start with one North Star, add 3-5 input metrics, and ignore everything else until those are healthy.
 
 ## North Star Framework
@@ -82,7 +93,7 @@ Acquisition ──→ Activation ──→ Retention ──→ Revenue ──→
 | Stage | Metric | Good Signal | Bad Signal |
 |---|---|---|---|
 | **Acquisition** | Sign-ups, installs, visits from target segment | Growing from target channels | Growing but wrong audience |
-| **Activation** | % who complete key action within [timeframe] | >25% activation in 24h | Users sign up but never use core feature |
+| **Activation** | % who complete key action within [timeframe] | Rising over time (no universal target) | Users sign up but never use core feature |
 | **Retention** | % active in week 2, week 4, week 8 | Retention curve flattens (not → 0) | Continuous decline — no sticky users |
 | **Revenue** | Conversion rate, ARPU, expansion revenue | Willing to pay without heavy sales | Only convert with discounts |
 | **Referral** | NPS, referral rate, viral coefficient | Users mention you without prompting | Need incentives for every referral |
@@ -143,10 +154,10 @@ The activation metric is the behavior most correlated with long-term retention. 
 Famous examples:
 | Product | Activation Metric | Source |
 |---|---|---|
-| Facebook (early) | 7 friends in 10 days | Chamath Palihapitiya |
-| Slack | 2000 team messages sent | Slack growth team |
-| Dropbox | 1 file saved in 1 folder on 1 device | Dropbox growth team |
-| Hubspot | Using 5 features in first month | HubSpot |
+| Facebook (early) | 7 friends in 10 days | Chamath Palihapitiya (widely repeated, no primary page checked) |
+| Slack | 2000 team messages sent | Slack growth team (widely repeated, no primary page checked) |
+| Dropbox | 1 file saved in 1 folder on 1 device | Dropbox growth team (widely repeated, no primary page checked) |
+| Hubspot | Using 5 features in first month | HubSpot (widely repeated, no primary page checked) |
 
 Once you find yours, optimize the entire onboarding to get users there as fast as possible.
 
@@ -158,12 +169,14 @@ Once you find yours, optimize the entire onboarding to get users there as fast a
 |---|---|---|---|
 | **CAC** (Customer Acquisition Cost) | Total sales & marketing spend / New customers | Varies by ACV | Skok |
 | **LTV** (Lifetime Value) | ARPA × Gross Margin / Churn, same period | LTV:CAC > 3:1 | Skok |
-| **CAC Payback** | CAC / (ARPA × Gross Margin) | < 12 months | Skok |
+| **CAC Payback** | CAC / (ARPA × Gross Margin) | < 12 months was Skok's original guideline. He now writes that ~20 months is common for healthy SaaS and above 24 is worth improving | Skok |
 | **Net Revenue Retention** | (Start MRR + Expansion - Contraction - Churn) / Start MRR | ~100% good, ~120% great (bottom-up SaaS, 12-month NRR) | Lenny Rachitsky, 2020 |
-| **Gross Margin** | (Revenue - COGS) / Revenue | > 70% for SaaS | Industry standard |
-| **Burn Multiple** | Net Burn / Net New ARR | < 2x (efficient), < 1x (excellent) | Bessemer |
+| **Gross Margin** | (Revenue - COGS) / Revenue | Skok: above 80% in most SaaS (his LTV:CAC and payback guidelines assume 80%+) | Skok |
+| **Burn Multiple** | Net Burn / Net New ARR | ~2x is reasonable early on; 3x or more is a warning sign; it should trend toward 0 | David Sacks, Craft Ventures, 2020 (inverts Bessemer's Efficiency Score) |
 
 ### LTV:CAC by Growth Stage
+
+Skok's guideline is LTV:CAC above 3. The stage ladder below is a rule of thumb, unsourced.
 
 | Stage | Acceptable LTV:CAC | Why |
 |---|---|---|
@@ -194,7 +207,7 @@ Monthly churn: 3%
 LTV = $100 × 0.80 / 0.03 = $2,667
 LTV:CAC = 3.3:1
 CAC payback = $800 / ($100 × 0.80) = 10 months ✓
-Burn multiple: 0.8x ✓
+Burn multiple: 0.8x ✓ (lower is better)
 
 Reality: Efficient growth. Sustainable path to profitability.
 ```
@@ -250,7 +263,7 @@ Ask: "If we stopped all marketing spend tomorrow, would we still grow?"
 
 ### Statistical Significance
 
-For A/B tests, don't call results early:
+For A/B tests, don't call results early. The sample sizes below are rules of thumb, unsourced. Work out the sample you need from your baseline rate and the smallest lift you care about:
 
 | Metric Type | Minimum Sample per Variant | Duration |
 |---|---|---|

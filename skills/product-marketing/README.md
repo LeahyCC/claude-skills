@@ -66,18 +66,18 @@ This skill synthesizes frameworks from 24 authoritative, primary sources:
 | Geoffrey Moore | Technology adoption lifecycle ("Crossing the Chasm", 3rd ed, 2014) |
 | John Doerr | OKRs ("Measure What Matters", 2018) |
 | Christina Wodtke | OKRs ("Radical Focus", 2nd ed, 2021) |
-| Intercom | RICE prioritization (2018) |
-| Amplitude | North Star framework ("North Star Playbook", 2019) |
+| Intercom | RICE prioritization (Jan 2018) |
+| Amplitude | North Star framework ("North Star Playbook") |
 | Dave McClure | AARRR / Pirate Metrics (2007) |
 | Ryan Singer | Shape Up (2019) |
 | Gabriel Weinberg | Traction channels, Bullseye framework (2015) |
-| David Skok | SaaS unit economics (ForEntrepreneurs, 2010–2026) |
+| David Skok | SaaS unit economics (ForEntrepreneurs) |
 | Patrick Campbell | SaaS pricing strategy (ProfitWell, 2016–2023) |
 | Donald Miller | StoryBrand ("Building a StoryBrand", 2017) |
 | Lenny Rachitsky | Retention and net revenue retention benchmarks (newsletter issue 29, June 2020) |
 | Kyle Poyar | PLG conversion benchmarks, with Lenny Rachitsky (2023) |
 | Wes Bush | Product-led growth ("Product-Led Growth", 2019) |
-| Bessemer Venture Partners | Burn multiple, on the unit-economics table |
+| David Sacks (Craft Ventures) | Burn multiple ("The Burn Multiple", 2020) |
 | Van Westendorp | Price sensitivity meter, the four questions in Go-to-Market |
 
-Scoped review: 2026-10-21. See [REVIEW.md](REVIEW.md) for the changed sections, source dates and checks. This date does not certify the entire skill.
+Source checks and dates: see [SOURCES.md](SOURCES.md).
