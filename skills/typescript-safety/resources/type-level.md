@@ -165,7 +165,26 @@ type D = ToArray<string | number> // string[] | number[]
 type W = ToArrayWhole<string | number> // (string | number)[]
 ```
 
-TS 7.1 (in beta) rejects a type that matches only the original type parameter once that parameter has been distributed. The error says the type is only assignable to the non-distributed form. Check the 7.1 notes before upgrading code with many conditional types.
+Inside a branch, a distributed type parameter stands for one union member, not the whole union. TS 7.1 checks constraints against that. Before 7.1 the FAIL below compiled, and `Show` got a `B` that did not fit its `A`.
+
+FAIL on 7.1. `B extends A` held for the whole `A`, not for the one member left in the false branch:
+
+<!-- ts-only: 7.1 -->
+```ts
+type Show<A, B extends A> = { all: A; picked: B }
+
+// @ts-expect-error Type 'B' does not satisfy the constraint 'A'. Only assignable to the non-distributed 'A' (TS2344).
+type Rest<A, B extends A> = A extends B ? never : Show<A, B>
+```
+
+PASS. Drop the constraint that no longer holds, or add a conditional check in the branch, as the 7.1 notes suggest:
+
+```ts
+type Show<A, B> = { all: A; picked: B }
+type Rest<A, B extends A> = A extends B ? never : Show<A, B>
+
+type R = Rest<'a' | 'b', 'a'> // { all: 'b'; picked: 'a' }
+```
 
 ## Template literal types
 

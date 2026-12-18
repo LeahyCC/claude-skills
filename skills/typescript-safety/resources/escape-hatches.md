@@ -77,7 +77,7 @@ greet('Ada')
 
 ## any nobody wrote
 
-Some `any` comes from the standard library or the compiler, not from your code. A grep for `any` does not find it. Each of these was checked on 7.0.2 and 6.0.3:
+Some `any` comes from the standard library or the compiler, not from your code. A grep for `any` does not find it. Each of these was checked on 7.1.2, 7.0.2, and 6.0.3:
 
 | Source | Gives `any` because | Where it is covered |
 | --- | --- | --- |

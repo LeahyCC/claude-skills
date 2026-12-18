@@ -1,6 +1,6 @@
 # Upgrading to TS 6 and 7
 
-TS 6.0 (March 2026) is the last compiler written in TypeScript. TS 7.0 (July 2026) is the Go compiler, installed as plain `typescript`. Code that compiles cleanly on 6.0, with no `ignoreDeprecations` and with `stableTypeOrdering` on, should type-check the same on 7.0. The 7.0 announcement lists the exceptions: template literal inference (below), and in `.js` files a value is not a type, `@enum` and `@class` are dropped, a bare `?` is dropped, postfix `!` is dropped, and Closure `function()` types are dropped. So the upgrade is two steps, and the work is all in the first.
+TS 6.0 (March 2026) is the last compiler written in TypeScript. TS 7.0 (July 2026) is the Go compiler, installed as plain `typescript`. 7.1 (December 2026) is the current release. Code that compiles cleanly on 6.0, with no `ignoreDeprecations` and with `stableTypeOrdering` on, should type-check the same on 7.0. The 7.0 announcement lists the exceptions: template literal inference (below), and in `.js` files a value is not a type, `@enum` and `@class` are dropped, a bare `?` is dropped, postfix `!` is dropped, and Closure `function()` types are dropped. So the upgrade is two steps, and the work is all in the first.
 
 Sources are in [SOURCES.md](../SOURCES.md).
 
@@ -10,7 +10,7 @@ Sources are in [SOURCES.md](../SOURCES.md).
 - Removed options
 - Removed syntax
 - Type changes
-- What 7.0 does not do yet
+- The compiler API and editor plugins on 7.x
 - Checklist
 
 ## The path
@@ -33,7 +33,7 @@ Each of these is an error on TS 7, with TS5102 (option removed) or TS5108 (value
 
 | Option | Use instead |
 | --- | --- |
-| `target: es5` | `es2015` or later. On 7.0, `es5` is TS5108 and `es3` is TS6046 (not a known value). Transpile further with another tool if you must. |
+| `target: es5` | `es2015` or later. On 7.0 and 7.1, `es5` is TS5108 and `es3` is TS6046 (not a known value). Transpile further with another tool if you must. |
 | `downlevelIteration` | Delete. It only affected ES5 output. |
 | `moduleResolution: node` (or `node10`) | `bundler`, and keep `module: commonjs` if that is what you emit. `nodenext` when the code runs on Node. See [config.md](./config.md). |
 | `moduleResolution: classic` | Same as above |
@@ -66,16 +66,17 @@ The `module` keyword fix can be done by search and replace on unquoted names: `m
 | 6.0 | Functions and object-literal methods that never read `this` are no longer contextually sensitive | Generic calls with method syntax now infer type parameters regardless of property order (see [generics.md](./generics.md)) |
 | 6.0 | Stricter checks on function expressions passed to generic calls | Callback-heavy generic APIs |
 | 7.0 | Template literal `infer` splits by Unicode code point, not by UTF-16 unit | Type-level string helpers. Example in [type-level.md](./type-level.md). |
-| 7.1 (beta) | A type that matches only the original type parameter is rejected once that parameter has been distributed. The error says it is only assignable to the non-distributed form. | Libraries with many conditional types |
+| 7.1 | A type that matches only the original type parameter is rejected once that parameter has been distributed (TS2344, "only assignable to the non-distributed"). Example in [type-level.md](./type-level.md). | Libraries with many conditional types |
+| 7.1 | The DOM types were regenerated. The 7.1 notes warn this may change type-checking results. | Browser code |
 
-## What 7.0 does not do yet
+## The compiler API and editor plugins on 7.x
 
 | Gap | Workaround |
 | --- | --- |
-| `import 'typescript'` is only the version file. 7.0.2 ships `typescript/unstable/sync`, `async`, `fs`, and `ast`. The 7.1 beta moves those to `typescript/sync` and the same siblings. | Tools that still `import 'typescript'` (typescript-eslint 8.72) need TS 6 through `@typescript/typescript6` |
-| No language service plugins. The 7.1 beta adds content mappers (`contentMappers` in tsconfig, and `tsc --runExternalCode`) for Vue, Svelte, Astro, and MDX. The beta post's sample `@vue/content-mapper` was not on npm. Angular is not in that list. | Keep TS 6 in the editor until the framework package you use ships a mapper |
+| `import 'typescript'` is only the version file, on 7.0 and 7.1. 7.0.2 shipped its API at `typescript/unstable/sync` (and `async`, `fs`, `ast`). 7.1 moves it to `typescript/sync`, `typescript/async`, `typescript/fs`, and `typescript/ast`, and the `unstable` paths are gone. | Tools that still `import 'typescript'` (typescript-eslint 8.76 by default) need TS 6 through `@typescript/typescript6` |
+| No language service plugins. 7.1 adds content mappers (`contentMappers` in tsconfig, and `tsc --runExternalCode` to let them run). Mappers are on npm for Vue, Svelte, Astro, MDX, Ember, and CSS Modules, all below 1.0 (Vue's only as an alpha). The 7.1 notes name no Angular mapper. | Use the mapper if you accept a pre-release. Otherwise keep TS 6 in the editor. |
 
-`tsc` on 7.0 still writes `.js`, `.d.ts`, and source maps. Checked on 7.0.2 with `module: nodenext` and `declaration: true`.
+`tsc` on 7.x still writes `.js`, `.d.ts`, and source maps. Checked on 7.0.2 with `module: nodenext` and `declaration: true`.
 
 ## Checklist
 

@@ -14,20 +14,20 @@ Sources are in [SOURCES.md](../SOURCES.md).
 
 ## TS 7 and typescript-eslint
 
-typescript-eslint 8.x supports TypeScript `>=4.8.4 <6.1.0`. It loads `import 'typescript'`. On TS 7 that import is only the version file. 7.0.2 ships an unstable API at `typescript/unstable/sync` (and `async`, `fs`, `ast`). The 7.1 beta moves those to `typescript/sync` and the same names. typescript-eslint 8.72 does not use them. Until a release supports 7.x, install both: TS 7 for `tsc`, and TS 6 under the `typescript` name for the linter.
+typescript-eslint 8.x supports TypeScript `>=4.8.4 <6.1.0`. By default it loads `import 'typescript'`. On TS 7 that import is only the version file. 7.1 has its API at `typescript/sync` (and `async`, `fs`, `ast`). Until a release supports 7.x, install both: TS 7 for `tsc`, and TS 6 under the `typescript` name for the linter.
 
 ```json
 {
   "devDependencies": {
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "@typescript/native": "npm:typescript@^7.0.2"
+    "@typescript/native": "npm:typescript@^7.1.2"
   }
 }
 ```
 
-With these two aliases, `tsc` runs 7.0, `tsc6` runs 6.0, and `import 'typescript'` loads the 6.0 API that typescript-eslint uses. Code that compiles cleanly on 6.0 with `stableTypeOrdering` on and no `ignoreDeprecations` type-checks the same on 7.0, apart from the exceptions in [upgrade-6-to-7.md](./upgrade-6-to-7.md), so the linter and `tsc` agree on ordinary TypeScript. The linter runs 6.0 without that flag, so a rare result that depends on union order can differ between the two. Editor support for Vue, Svelte, Astro, and MDX is the 7.1 beta's content mappers, and the sample `@vue/content-mapper` was not on npm. Angular is not in that list. Those editors still need TS 6.
+With these two aliases, `tsc` runs 7.1, `tsc6` runs 6.0, and `import 'typescript'` loads the 6.0 API that typescript-eslint uses. Code that compiles cleanly on 6.0 with `stableTypeOrdering` on and no `ignoreDeprecations` type-checks the same on 7.x, apart from the exceptions in [upgrade-6-to-7.md](./upgrade-6-to-7.md), so the linter and `tsc` agree on ordinary TypeScript. The linter runs 6.0 without that flag, so a rare result that depends on union order can differ between the two. Editor support for Vue, Svelte, Astro, and similar files on 7.1 comes from content mappers, which are still pre-release (see [upgrade-6-to-7.md](./upgrade-6-to-7.md)).
 
-Check the typescript-eslint dependency versions page before relying on this. Support for 7.1 was in progress in October 2026.
+typescript-eslint 8.73 added an opt-in native backend, `parserOptions.projectService: { EXPERIMENTAL_backend: 'tsgo' }`. It reads types from TS 7.1 installed as `@typescript/native`, the alias above, and still needs TS 6 next to it. It does not support `allowDefaultProject`, `extraFileExtensions`, or the legacy `project` option yet, and its docs call it experimental. Keep the default backend in CI until that changes. Check the typescript-eslint dependency versions page before relying on any of this.
 
 ## Which config
 
@@ -65,7 +65,7 @@ Typed linting needs `parserOptions.projectService`, which reads the nearest tsco
 
 Start with `recommendedTypeChecked`. Swap in `strictTypeChecked` once the project is clean.
 
-The same shape was run with `strictTypeChecked` on ESLint 10.13, typescript-eslint 8.72, and the TS 6/7 aliases above.
+The sample below was run on ESLint 10.17, typescript-eslint 8.76, and the TS 6/7 aliases above, once with the default backend and once with `EXPERIMENTAL_backend: 'tsgo'`. Both reported the same problems.
 
 ```js
 // eslint.config.mjs
