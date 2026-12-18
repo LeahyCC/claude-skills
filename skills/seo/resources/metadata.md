@@ -1,5 +1,16 @@
 # Metadata
 
+## Contents
+
+- [Setup: Root Layout](#setup-root-layout)
+- [Static Metadata (Simple Pages)](#static-metadata-simple-pages)
+- [Dynamic Metadata (Data-Driven Pages)](#dynamic-metadata-data-driven-pages)
+- [Client Component Pages](#client-component-pages)
+- [Noindex Pages](#noindex-pages)
+- [Canonical URLs](#canonical-urls)
+- [File-Based Metadata](#file-based-metadata)
+- [Common Mistakes](#common-mistakes)
+
 ## Setup: Root Layout
 
 Every Next.js app should configure metadata in the root layout:
@@ -9,7 +20,7 @@ Every Next.js app should configure metadata in the root layout:
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://example.com'),  // REQUIRED for URL resolution
+  metadataBase: new URL('https://example.com'),  // Base for relative URLs in metadata fields
   title: {
     default: 'My App — Tagline',     // Fallback for pages without title
     template: '%s | My App',          // Template for child pages
@@ -180,13 +191,18 @@ Prevent duplicate content issues when the same page is accessible at multiple UR
 export const metadata: Metadata = {
   alternates: {
     canonical: '/products/widget',  // Resolved against metadataBase
+    // Every version lists itself and all the others, and the same set goes on each version.
+    // Next resolves these against metadataBase. Google needs fully qualified URLs in the output.
     languages: {
       'en-US': '/en-us/products/widget',
       'es-ES': '/es/productos/widget',
+      'x-default': '/en-us/products/widget',  // Fallback for any other language
     },
   },
 }
 ```
+
+Alternates that do not link back to each other are ignored. See [Sitemap with i18n](./crawlability.md#sitemap-with-i18n) for the rules on language codes.
 
 ### When to Set Canonical
 
@@ -237,16 +253,19 @@ export const metadata: Metadata = {
   description: 'A very long description that goes on and on and includes every possible keyword...',
 }
 
-// WRONG — missing metadataBase (OG image URLs won't resolve)
-// If metadataBase is not set, relative paths like '/og.png' won't have a host
+// WRONG: missing metadataBase
+// Relative URL fields stay relative, and social images fall back to a default origin with a build warning.
+// Absolute URLs ignore metadataBase. Set it once in the root layout.
 
 // WRONG — no data memoization (fetches data twice)
-export async function generateMetadata({ params }) {
-  const data = await fetchData(params.id)  // Fetch 1
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const data = await fetchData(id)  // Fetch 1
   return { title: data.title }
 }
-export default async function Page({ params }) {
-  const data = await fetchData(params.id)  // Fetch 2 (duplicate!)
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const data = await fetchData(id)  // Fetch 2 (duplicate unless fetchData uses fetch() or cache())
   return <div>{data.title}</div>
 }
 

@@ -4,6 +4,17 @@ Structured data helps Google understand page content and enables rich results (e
 
 **Format:** Google recommends **JSON-LD** over Microdata or RDFa.
 
+## Contents
+
+- [Adding JSON-LD to Next.js](#adding-json-ld-to-nextjs)
+- [Organization + WebSite (Home Page)](#organization--website-home-page)
+- [Product](#product)
+- [Article / Blog Post](#article--blog-post)
+- [BreadcrumbList](#breadcrumblist)
+- [LocalBusiness](#localbusiness)
+- [FAQPage](#faqpage)
+- [Testing Structured Data](#testing-structured-data)
+
 ## Adding JSON-LD to Next.js
 
 ```tsx
@@ -12,11 +23,16 @@ function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{
+        // JSON.stringify does not escape "<", so a value holding "</script>" would break out of the tag.
+        __html: JSON.stringify(data).replace(/</g, '\u003c'),
+      }}
     />
   )
 }
 ```
+
+The Next.js JSON-LD guide recommends this escape. Titles and descriptions can hold user input, so render every block through this component.
 
 ## Organization + WebSite (Home Page)
 
@@ -194,7 +210,7 @@ const localBusinessData = {
 
 ## FAQPage
 
-> Google stopped showing FAQ rich results on May 7, 2026. HowTo rich results ended on September 13, 2023. Leaving this markup in place does not cause a penalty, and it does not produce a rich result.
+> Google stopped showing FAQ rich results on May 7, 2026, and removed the FAQ documentation in June 2026. HowTo rich results ended in September 2023. Leaving this markup in place does not cause a penalty, and it does not produce a rich result.
 
 ```tsx
 const faqData = {
@@ -234,6 +250,6 @@ const data = {
   <span itemProp="name">Widget</span>
 </div>
 
-// RIGHT — JSON-LD in a script tag
-<script type="application/ld+json">{JSON.stringify(data)}</script>
+// RIGHT: JSON-LD through the escaping component above
+<JsonLd data={data} />
 ```

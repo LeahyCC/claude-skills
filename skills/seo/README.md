@@ -16,12 +16,7 @@ Or inside Claude Code:
 
 ## What It Does
 
-When you edit layout or page files, this skill auto-activates and provides SEO implementation guidance with production Next.js code. It covers both traditional search engines (Google) and AI search engines (ChatGPT, Perplexity, Google AI Overviews).
-
-**Auto-triggers on:**
-- Layout/page files: `src/app/**/layout.tsx`, `src/app/**/page.tsx`
-- SEO files: `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`
-- Build/analysis: `next build`, `lighthouse`
+Claude loads this skill when a request involves search metadata, sitemaps, robots.txt, structured data, OG images, llms.txt or Core Web Vitals in a Next.js app. It gives SEO implementation guidance with production Next.js code. It covers both traditional search engines (Google) and AI search engines (ChatGPT, Perplexity, Google AI Overviews).
 
 ## What's Different
 
@@ -49,9 +44,10 @@ Every existing SEO skill tells you what's wrong. This one generates the code to 
 - [Google Structured Data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data)
 - [Next.js Metadata API](https://nextjs.org/docs/app/api-reference/functions/generate-metadata)
 - [Web Vitals Specification](https://web.dev/articles/vitals)
+- [Google Search Central updates](https://developers.google.com/search/updates)
 - [llmstxt.org](https://llmstxt.org/)
 
-Earlier targeted review: October 2026. [Scoped performance follow-up](SOURCES.md) checked 2026-10-21; other sections are not newly certified by that date.
+Every section was last checked on 2026-12-17. Per-section results and sources are in [SOURCES.md](SOURCES.md).
 
 ## License
 

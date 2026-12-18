@@ -2,6 +2,14 @@
 
 Core Web Vitals are used by Google's ranking systems. Scores are judged at the 75th percentile of real users. A good score does not guarantee a higher rank.
 
+## Contents
+
+- [Thresholds](#thresholds)
+- [LCP Fixes (Most Common SEO Issue)](#lcp-fixes-most-common-seo-issue)
+- [CLS Fixes](#cls-fixes)
+- [INP Fixes](#inp-fixes)
+- [Monitoring](#monitoring)
+
 ## Thresholds
 
 | Metric | Good | Needs Improvement | Poor |

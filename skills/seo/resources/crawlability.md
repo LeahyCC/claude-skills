@@ -1,5 +1,12 @@
 # Crawlability — Sitemaps & Robots
 
+## Contents
+
+- [robots.ts](#robotsts)
+- [sitemap.ts](#sitemapts)
+- [Internal Linking](#internal-linking)
+- [URL Structure](#url-structure)
+
 ## robots.ts
 
 Controls which URLs a crawler may fetch. It does not keep a page out of Google. Use `robots: { index: false }` for that, and do not Disallow the same URL. A disallowed URL can still appear, and Google cannot see a noindex tag it was not allowed to crawl.
@@ -30,7 +37,7 @@ export default function robots(): MetadataRoute.Robots {
       { userAgent: 'ClaudeBot', allow: '/' },
       {
         userAgent: 'Google-Extended',
-        allow: '/', // Gemini training and grounding. Not Google Search or AI Overviews.
+        allow: '/', // Training and grounding in Google AI products outside Search. Not Search, AI Overviews or AI Mode.
       },
     ],
     sitemap: 'https://example.com/sitemap.xml',
@@ -46,7 +53,7 @@ export default function robots(): MetadataRoute.Robots {
 | `GPTBot` | OpenAI | Training. Independent of search. |
 | `ChatGPT-User` | OpenAI | User-triggered fetch. Does not decide Search inclusion. robots.txt may not apply. |
 | `Googlebot` | Google | Search, including AI Overviews |
-| `Google-Extended` | Google | Gemini training and grounding. Does not affect Google Search or AI Overviews. |
+| `Google-Extended` | Google | Standalone robots.txt token, no user agent string. Controls training and grounding in Google generative AI products outside Search. Does not affect Search inclusion or ranking. |
 | `Claude-SearchBot` | Anthropic | Claude search index |
 | `ClaudeBot` | Anthropic | Training |
 | `Claude-User` | Anthropic | User-triggered fetch |
@@ -55,6 +62,8 @@ export default function robots(): MetadataRoute.Robots {
 | `CCBot` | Common Crawl | Open dataset (used by many AI systems) |
 
 **Search and training are separate rules.** Allow `OAI-SearchBot`, `Claude-SearchBot`, and `PerplexityBot` if you want citations. Disallow `GPTBot`, `ClaudeBot`, or `Google-Extended` on its own if you want out of training. `ChatGPT-User` and `Perplexity-User` are user fetches, and robots.txt may not apply to them.
+
+**AI Overviews and AI Mode are not controlled by `Google-Extended`.** A page appears there only if it is indexed and eligible to show with a snippet, so `nosnippet`, `max-snippet` and `data-nosnippet` limit it. The Search generative AI control in Search Console is the opt-out for grounding in those features. Sources: [Google-Extended](https://developers.google.com/crawling/docs/google-extended), [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
 
 ## sitemap.ts
 
@@ -149,22 +158,28 @@ export default async function sitemap(props: {
 
 ### Sitemap with i18n
 
+Google needs every language version to list itself and all the others, so the set of alternates is identical on every version's entry. A sitemap entry that lists only the other languages is incomplete, and if two pages do not point at each other the tags are ignored.
+
 ```tsx
+const aboutAlternates = {
+  languages: {
+    en: 'https://example.com/about',
+    es: 'https://example.com/es/about',
+    fr: 'https://example.com/fr/about',
+    'x-default': 'https://example.com/about', // Fallback for any other language
+  },
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: 'https://example.com/about',
-      lastModified: '2025-11-12',
-      alternates: {
-        languages: {
-          es: 'https://example.com/es/about',
-          fr: 'https://example.com/fr/about',
-        },
-      },
-    },
+    { url: 'https://example.com/about', lastModified: '2025-11-12', alternates: aboutAlternates },
+    { url: 'https://example.com/es/about', lastModified: '2025-11-12', alternates: aboutAlternates },
+    { url: 'https://example.com/fr/about', lastModified: '2025-11-12', alternates: aboutAlternates },
   ]
 }
 ```
+
+Values are an ISO 639-1 language code with an optional ISO 3166-1 Alpha 2 region (`en`, `en-GB`). A bare country code or a code such as `es-419` is not supported. URLs must be fully qualified (`https://...`). HTML `<link>` tags, a `Link` header and a sitemap are equivalent to Google, so pick one. Google does not use hreflang or the `lang` attribute to detect a page's language. Source: [Localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions).
 
 ## Internal Linking
 

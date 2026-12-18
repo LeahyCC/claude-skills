@@ -1,6 +1,7 @@
 ---
 name: seo
-description: Use when adding metadata, creating sitemaps, generating robots.txt, implementing structured data (JSON-LD), optimizing for search engines, building OG images, creating llms.txt for AI search engines, or fixing SEO issues in Next.js applications. Covers Google's official guidance, GEO (Generative Engine Optimization), Core Web Vitals, and common SEO myths.
+description: >
+  Production Next.js App Router code for search and AI-search visibility: metadata and generateMetadata, sitemap.ts, robots.ts with AI crawler rules, JSON-LD structured data, OG images, llms.txt, GEO (Generative Engine Optimization), Core Web Vitals, and Google's own answers to common SEO myths. Use when adding metadata, creating sitemaps, generating robots.txt, implementing structured data, building OG images, writing llms.txt, or fixing SEO issues in Next.js applications.
 ---
 
 # SEO — Search & AI Engine Optimization
@@ -8,6 +9,15 @@ description: Use when adding metadata, creating sitemaps, generating robots.txt,
 Production-ready SEO patterns for Next.js applications. Covers traditional SEO (Google), GEO (AI search engines), and implementation with actual code — not just recommendations.
 
 **This skill generates code, not audits.** Every pattern includes production-ready Next.js App Router examples you can use directly.
+
+## Contents
+
+- [Architecture Overview](#architecture-overview)
+- [Quick Reference](#quick-reference)
+- [Decision Matrix](#decision-matrix)
+- [SEO Anti-Myths (Google's Actual Guidance)](#seo-anti-myths-googles-actual-guidance)
+- [What Google Actually Cares About](#what-google-actually-cares-about)
+- [When Reviewing Code](#when-reviewing-code)
 
 ## Architecture Overview
 
