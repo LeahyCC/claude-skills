@@ -16,7 +16,7 @@ Or inside Claude Code:
 
 ## What It Does
 
-Auto-triggers when you edit component files (`.tsx`, `.jsx`) or content/i18n files (`.ts`, `.json`). Provides decision matrices, FAIL/PASS JSX examples, and copy templates for every common UI text pattern.
+Claude loads it when you ask to write or review UI text, such as buttons, errors, empty states, or confirmations. Provides decision matrices, FAIL/PASS JSX examples, and copy templates for every common UI text pattern.
 
 **Two modes:**
 - **Greenfield** — voice definition worksheet, copy templates, architecture setup
@@ -40,13 +40,11 @@ Auto-triggers when you edit component files (`.tsx`, `.jsx`) or content/i18n fil
 Composite of 6 authoritative sources (cross-referenced for consensus):
 
 - [Nielsen Norman Group](https://www.nngroup.com/topic/writing-web/) — UX writing research, 3 C's framework, error message guidelines
-- [GOV.UK Content Design](https://www.gov.uk/guidance/content-design/writing-for-gov-uk) — Plain English rules, reading level targets
+- [GOV.UK Content Design](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/) — Plain language, frontloading
 - [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/writing) — Voice/tone, component-level copy
 - [Microsoft Writing Style Guide](https://learn.microsoft.com/en-us/style-guide/welcome/) — Brand voice, top 10 tips
 - [Shopify Polaris](https://shopify.dev/docs/apps/design/content/voice-and-tone) — Voice and tone, grade 7 reading level. The error message page now lives in the [Polaris repo](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
 - [Atlassian Design System](https://atlassian.design/foundations/content/voice-tone) — Message design, severity types
-
-Last verified: October 2026
 
 ## License
 

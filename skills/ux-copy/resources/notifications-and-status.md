@@ -1,5 +1,17 @@
 # Notifications and Status Messages
 
+## Contents
+
+- [Notification Type Decision Matrix](#notification-type-decision-matrix)
+- [Copy by Severity](#copy-by-severity)
+- [Severity and Visual Design](#severity-and-visual-design)
+- [Actionable Notifications](#actionable-notifications)
+- [Auto-Dismiss Rules](#auto-dismiss-rules)
+- [Notification Copy Patterns](#notification-copy-patterns)
+- [Greenfield Checklist](#greenfield-checklist)
+- [Mature Codebase Checklist](#mature-codebase-checklist)
+- [Sources](#sources)
+
 Verified against: Nielsen Norman Group, Atlassian Design System, Shopify Polaris, Carbon Design System
 
 ## Notification Type Decision Matrix

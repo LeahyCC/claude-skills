@@ -1,9 +1,19 @@
 ---
 name: ux-copy
-description: Use when writing or reviewing UI text — buttons, error messages, empty states, onboarding, confirmation dialogs, notifications, tooltips, labels, and any user-facing copy in React/Next.js components. Covers voice and tone calibration, microcopy patterns, copy auditing, and refactoring existing copy for consistency and clarity.
+description: >
+  Use when writing or reviewing UI text — buttons, error messages, empty states, onboarding, confirmation dialogs, notifications, tooltips, labels, and any user-facing copy in React/Next.js components. Covers voice and tone calibration, microcopy patterns, copy auditing, and refactoring existing copy for consistency and clarity.
 ---
 
 # UX Copy — UI Text That Works
+
+## Contents
+
+- [Architecture Overview](#architecture-overview)
+- [Quick Reference](#quick-reference)
+- [Decision Matrix: "What Should This Say?"](#decision-matrix-what-should-this-say)
+- [Core Principles](#core-principles)
+- [Anti-Patterns Checklist](#anti-patterns-checklist)
+- [When Reviewing Code](#when-reviewing-code)
 
 Production-ready UX copy patterns for React and Next.js applications. Every pattern includes real JSX examples — not just advice, but copy you can use directly in components.
 
@@ -92,7 +102,7 @@ Production-ready UX copy patterns for React and Next.js applications. Every patt
              (errors → serious end, onboarding → flexible end)
 ```
 
-Source: Nielsen Norman Group — 3 C's framework (Clarity > Concision > Character, in that priority order)
+Source: NN/g — [The 3 C's of Informational Microcopy](https://www.nngroup.com/articles/3-cs-microcopy/) (clarity is the primary task of informative microcopy, then concision, then character)
 
 ## Core Principles
 
@@ -102,7 +112,7 @@ These 8 rules show up across the major UX writing guides. The guides do not agre
 
 Use "buy" not "purchase." Use "start" not "initiate." Use "end" not "terminate." This applies even to formal/enterprise products — plain is not casual, it's clear.
 
-Source: GOV.UK aims at a reading age of 9 for public content. Polaris aims at a 7th-grade reading level for merchant admin. Pick the target for the product. Microsoft: simpler is better.
+Source: [GOV.UK, Use clear language](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/) (many readers struggle unless language is kept simple). Polaris aims at a 7th-grade reading level for merchant admin. Pick the target for the product. Microsoft: simpler is better.
 
 ### 2. Say what happened. Don't blame.
 
@@ -136,7 +146,7 @@ Put the action first. People scan the start of a line.
 <p>Verify your email to access your dashboard.</p>
 ```
 
-Source: GOV.UK (inverted pyramid)
+Source: [GOV.UK, Create a clear structure](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/) (frontload, inverted pyramid)
 
 ### 4. One idea per copy unit
 
@@ -179,7 +189,7 @@ Your product's voice (personality) stays the same everywhere. Tone (emotional re
 | Onboarding | → Warm, encouraging | Most room for personality |
 | Loading / waiting | → Calm, informative | Reduce anxiety |
 
-Source: Apple HIG ("voice is constant; tone adapts"), Microsoft, Atlassian
+Source: Apple HIG, Writing (set the app's voice, then vary tone by situation), Microsoft, Atlassian
 
 ### 7. One entity = one term
 

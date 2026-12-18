@@ -1,5 +1,17 @@
 # Confirmation and Destructive Actions
 
+## Contents
+
+- [The "Are You Sure?" Anti-Pattern](#the-are-you-sure-anti-pattern)
+- [The Confirmation Dialog Formula](#the-confirmation-dialog-formula)
+- [The Escalation Ladder](#the-escalation-ladder)
+- [Destructive Button Styling](#destructive-button-styling)
+- ["Leave Without Saving" Pattern](#leave-without-saving-pattern)
+- [Common Patterns](#common-patterns)
+- [Greenfield Checklist](#greenfield-checklist)
+- [Mature Codebase Checklist](#mature-codebase-checklist)
+- [Sources](#sources)
+
 Verified against: Nielsen Norman Group, Apple HIG, Shopify Polaris, Atlassian Design System
 
 ## The "Are You Sure?" Anti-Pattern
@@ -253,7 +265,7 @@ A special case: the user tries to navigate away with unsaved changes.
 1. Categorize every destructive action by severity tier (1, 2, or 3)
 2. Write specific dialog titles for each Tier 2 and Tier 3 action
 3. Write consequence descriptions for non-obvious destructive actions
-4. Name every button (never Yes/No/OK)
+4. Name every button (never Yes/No/OK on a confirmation; Apple HIG allows OK only in purely informational alerts)
 5. Implement undo via toast for all Tier 1 actions
 6. Reserve red button styling for the confirmation step only
 

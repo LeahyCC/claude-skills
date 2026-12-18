@@ -1,5 +1,15 @@
 # Voice and Tone
 
+## Contents
+
+- [Key Distinction: Voice vs. Tone](#key-distinction-voice-vs-tone)
+- [Greenfield: Define Your Voice](#greenfield-define-your-voice)
+- [The Tone Spectrum Map](#the-tone-spectrum-map)
+- [Mature Codebase: Infer Existing Voice](#mature-codebase-infer-existing-voice)
+- [Voice Definition in Code](#voice-definition-in-code)
+- [Common Mistakes](#common-mistakes)
+- [Sources](#sources)
+
 Verified against: Nielsen Norman Group, Apple Human Interface Guidelines, Microsoft Writing Style Guide, Atlassian Design System, Shopify Polaris
 
 ## Key Distinction: Voice vs. Tone
@@ -235,9 +245,9 @@ export const terms = {
 
 ## Sources
 
-- Nielsen Norman Group — 3 C's framework (Clarity > Concision > Character)
+- Nielsen Norman Group — 3 C's framework (Clarity > Concision > Character), [The 3 C's of Informational Microcopy](https://www.nngroup.com/articles/3-cs-microcopy/)
 - Apple Human Interface Guidelines — [Writing](https://developer.apple.com/design/human-interface-guidelines/writing)
 - Microsoft Writing Style Guide — [Brand voice](https://learn.microsoft.com/en-us/style-guide/brand-voice-above-all-simple-human)
 - Atlassian Design System — [Voice and tone](https://atlassian.design/foundations/content/voice-tone)
 - Shopify Polaris — [Voice and tone](https://shopify.dev/docs/apps/design/content/voice-and-tone)
-- GOV.UK — [Content design](https://www.gov.uk/guidance/content-design/writing-for-gov-uk)
+- GOV.UK — [Writing guidelines](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/)
