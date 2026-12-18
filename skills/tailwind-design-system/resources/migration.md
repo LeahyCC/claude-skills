@@ -34,7 +34,7 @@ The tool needs Node 20 or later. Tailwind's docs: "We recommend running the upgr
 | Check the browser floor: Safari 16.4, Chrome 111, Firefox 128 | v4 depends on cascade layers, `@property` and `color-mix()`. Since 4.1 sites still render in older browsers, but are designed for these. If you must support older ones, Tailwind says to stay on v3.4, which is still maintained (`v3-lts`). |
 | Remove Sass, Less and Stylus from Tailwind files | v4 is "not designed to be used with CSS preprocessors". Tailwind is the preprocessor. |
 | Plan for CSS modules and `<style>` blocks | Each needs `@reference` to see the theme, or plain `var()` |
-| Pick the build integration | `@tailwindcss/vite` for Vite, `@tailwindcss/postcss` for Next.js and other PostCSS setups, `@tailwindcss/webpack` (4.2+) for webpack and Rspack, `@tailwindcss/cli` otherwise. `postcss-import` and `autoprefixer` are no longer needed. |
+| Pick the build integration | `@tailwindcss/vite` for Vite, `@tailwindcss/postcss` for Next.js and other PostCSS setups (4.3.4 added `@tailwindcss/turbopack`, a Turbopack loader, but Tailwind's Next.js guide still uses PostCSS), `@tailwindcss/webpack` (4.2+) for webpack and Rspack, `@tailwindcss/cli` otherwise. `postcss-import` and `autoprefixer` are no longer needed. |
 
 ## Renames and behaviour changes
 

@@ -32,7 +32,7 @@ Close the namespaces in the theme (`--color-*: initial`, `--text-*: initial`, `-
 
 ## Lint
 
-Use one Tailwind lint plugin. `eslint-plugin-better-tailwindcss` (checked at 4.10.0) has the rules a system needs: unknown classes, conflicts, and a restricted-class rule with autofix. It also runs under Oxlint and has a `cwd` setting for monorepos. `eslint-plugin-tailwindcss` 4.x also supports v4 now, with `no-arbitrary-value` and `no-custom-classname`. Do not run both.
+Use one Tailwind lint plugin. `eslint-plugin-better-tailwindcss` (checked at 4.12.0) has the rules a system needs: unknown classes, conflicts, and a restricted-class rule with autofix. It also runs under Oxlint and has a `cwd` setting for monorepos. `eslint-plugin-tailwindcss` 4.x also supports v4 now, with `no-arbitrary-value` and `no-custom-classname`. Do not run both.
 
 ```js
 // packages/eslint-config/tailwind.js: every app extends this
@@ -95,7 +95,7 @@ export default defineConfig([tailwind({ entryPoint: "app/globals.css", cwd: impo
 | `no-restricted-classes` with `fix` | Migration: an autofix can rewrite `text-green-700` to `text-success` across a codebase. Old token names after a rename go here too. |
 | `enforce-consistent-class-order`, `enforce-consistent-line-wrapping` off | Both are on in `recommended`. Leave order and wrapping to `prettier-plugin-tailwindcss`. Turn them on only in a repo without it. |
 
-Verified with ESLint 10.13.0 and the plugin at 4.10.0, using the starter theme as the entry point: the theme's own classes, `type-label`, `focus-ring` and the `data-open:` variant pass; `text-gray-700`, `bg-blue-500`, `w-[320px]`, `dark:bg-card`, `mt-2!` and `px-2 px-4` are each reported as errors; `data-[state=open]:` is not mistaken for an arbitrary value. TSX files need a parser that reads JSX, such as `typescript-eslint`'s.
+Verified with ESLint 10.17.0, Tailwind 4.3.5 and the plugin at 4.12.0, using the starter theme as the entry point: the theme's own classes, `type-label`, `focus-ring` and the `data-open:` variant pass; `text-gray-700`, `bg-blue-500`, `w-[320px]`, `dark:bg-card`, `mt-2!` and `px-2 px-4` are each reported as errors; `data-[state=open]:` is not mistaken for an arbitrary value. TSX files need a parser that reads JSX, such as `typescript-eslint`'s.
 
 Scope the strict rules. The design system package itself may need arbitrary values inside primitives. Apps should not. Apply the restricted patterns to `apps/**` and to product packages, and relax them for `packages/ui/**` with a comment saying why.
 
@@ -130,9 +130,9 @@ Tokens change many components at once. Screenshots per story are how you see wha
 
 | Tool | Version checked | Notes |
 | --- | --- | --- |
-| Storybook | 10.6.4 | `addon-essentials` stopped at 8.6. Do not list it in a v10 `main.ts`, though some addon docs still do. |
-| Chromatic | CLI 18.13.3 | TurboSnap snapshots only stories affected by a change, but any file imported by `preview.ts` triggers all stories. The theme CSS is imported there, so a token change re-snapshots everything. That is correct, and it is the cost to plan for. |
-| Playwright `toHaveScreenshot` | 1.64.1 | Self-hosted. Generate baselines in the same environment CI uses, because fonts and rendering differ by OS. |
+| Storybook | 11.0.7 | Needs Node 22.12 or later. `addon-essentials` stopped at 8.6. Do not list it in a v10 or v11 `main.ts`, though some addon docs still do. |
+| Chromatic | CLI 19.0.1 | TurboSnap, on by default since 19.0.0, snapshots only stories affected by a change, but any file imported by `preview.ts` triggers all stories. The theme CSS is imported there, so a token change re-snapshots everything. That is correct, and it is the cost to plan for. |
+| Playwright `toHaveScreenshot` | 1.66.0 | Self-hosted. Generate baselines in the same environment CI uses, because fonts and rendering differ by OS. |
 
 Render every story in every theme that ships. With `@storybook/addon-themes`, `withThemeByDataAttribute({ themes: { light: "light", dark: "dark" }, defaultTheme: "light", attributeName: "data-theme" })` matches the starter theme's dark variant. Add a brand axis the same way.
 

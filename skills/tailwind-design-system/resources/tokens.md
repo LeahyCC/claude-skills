@@ -122,7 +122,7 @@ A namespace reset removes Tailwind's defaults for that namespace. After it, only
 | `--breakpoint-*`, `--container-*` | Usually not | The defaults are sensible. Close them only if design owns a different set. |
 | `--*` | Rarely | Removes everything, including easing and animation defaults. Only for a system that defines every namespace. |
 
-Verified behaviour on 4.3.3: after `--color-*: initial`, `bg-blue-500` and `text-gray-700` do not compile, and `bg-transparent`, `text-current`, `bg-white` (when redefined) do.
+Verified behaviour on 4.3.5: after `--color-*: initial`, `bg-blue-500` and `text-gray-700` do not compile, and `bg-transparent`, `text-current`, `bg-white` (when redefined) do.
 
 ## Naming
 
@@ -152,7 +152,7 @@ Write the role of every token down once, in a table with "controls" and "used by
 
 ## Property-scoped colours
 
-Undocumented, and real in Tailwind 4.3.3. Each colour utility reads a property-specific namespace before `--color-*`. A colour declared in `--background-color-*` produces only `bg-*`. One in `--text-color-*` produces only `text-*`.
+Undocumented, and real in Tailwind 4.3.5. Each colour utility reads a property-specific namespace before `--color-*`. A colour declared in `--background-color-*` produces only `bg-*`. One in `--text-color-*` produces only `text-*`.
 
 <!-- css-expect: bg-surface text-subtle border-strong -->
 <!-- css-reject: text-surface bg-subtle -->
@@ -164,7 +164,7 @@ Undocumented, and real in Tailwind 4.3.3. Each colour utility reads a property-s
 }
 ```
 
-The namespaces in the 4.3.3 source: `--background-color`, `--text-color`, `--border-color`, `--outline-color`, `--ring-color`, `--ring-offset-color`, `--box-shadow-color`, `--drop-shadow-color`, `--text-shadow-color`, `--text-decoration-color`, `--accent-color`, `--caret-color`, `--placeholder-color`, `--fill`, `--stroke`.
+The namespaces in the 4.3.5 source: `--background-color`, `--text-color`, `--border-color`, `--outline-color`, `--ring-color`, `--ring-offset-color`, `--box-shadow-color`, `--drop-shadow-color`, `--text-shadow-color`, `--text-decoration-color`, `--accent-color`, `--caret-color`, `--placeholder-color`, `--fill`, `--stroke`.
 
 This makes `text-surface`, a text colour meant for a background, impossible to write. That is a real gain in a system with many surface and text roles. The cost is that it is not in the docs and could change in any release. If you use it, the CI class check in [enforcement.md](./enforcement.md) catches a release that drops it, because the classes stop compiling. Note that `border-color` does not feed `outline-*`, so a focus colour needs `--outline-color-*` as well.
 

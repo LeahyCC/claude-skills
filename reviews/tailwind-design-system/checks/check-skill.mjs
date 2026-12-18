@@ -2,7 +2,7 @@
 //
 //   node reviews/tailwind-design-system/checks/check-skill.mjs
 //
-//   1. Every ```css block compiles with Tailwind (TW_VERSION, default 4.3.3).
+//   1. Every ```css block compiles with Tailwind (TW_VERSION, default 4.3.5).
 //      A block without `@import "tailwindcss"` gets it prepended.
 //      Markers in HTML comments just above a block:
 //        <!-- css-check: skip, reason -->
@@ -32,7 +32,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = join(fileURLToPath(import.meta.url), '../../../..')
 const skill = join(root, 'skills/tailwind-design-system')
 const fixtures = join(root, 'reviews/tailwind-design-system/fixtures')
-const version = process.env.TW_VERSION || '4.3.3'
+const version = process.env.TW_VERSION || '4.3.5'
 const script = (name) => join(skill, 'scripts', name)
 
 let failures = 0

@@ -15,7 +15,7 @@ Contents:
 
 ## Versioning
 
-Semver, with Changesets (checked at 3.0.3, now the `latest` line). Each PR that changes a package adds a changeset describing the change for consumers. The release PR collects them into versions and changelogs.
+Semver, with Changesets (checked at 3.2.0, the `latest` line). Each PR that changes a package adds a changeset describing the change for consumers. The release PR collects them into versions and changelogs.
 
 | Strategy | Changesets option | Use when |
 | --- | --- | --- |

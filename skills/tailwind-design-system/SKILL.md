@@ -18,7 +18,7 @@ description: >
 
 # Tailwind design system
 
-How to build a design system on Tailwind CSS v4 that many teams and many apps can use for years: one place to change a value, themes that swap at runtime, components that carry their own accessibility, and machines that stop drift. Checked against Tailwind 4.3.3. If `inspect.mjs` shows a newer version, check its changelog before relying on version-specific notes here.
+How to build a design system on Tailwind CSS v4 that many teams and many apps can use for years: one place to change a value, themes that swap at runtime, components that carry their own accessibility, and machines that stop drift. Checked against Tailwind 4.3.5. If `inspect.mjs` shows a newer version, check its changelog before relying on version-specific notes here.
 
 **The system is the tokens and the rules, not the components.** Components are the easy part to copy. What makes a system hold at scale is a closed set of semantic tokens, and lint and CI that make going around them harder than using them.
 
