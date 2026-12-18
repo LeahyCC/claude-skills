@@ -101,6 +101,7 @@ Without it, use `array<vec4f, 2>`, or wrap the element: `struct F { @size(16) v:
 | `uniform` | read | all |
 | `storage` | `read` (default) or `read_write` | `read_write` is not allowed in a vertex shader |
 | `handle` | textures and samplers | all |
+| `immediate` | read | all. Needs the `immediate_address_space` extension. See [pipelines.md](./pipelines.md). |
 
 Atomics live only in `workgroup` variables or `read_write` storage.
 
@@ -160,11 +161,11 @@ An override without a default must be given a value, or pipeline creation fails.
 | Kind | How you turn it on | Example |
 | --- | --- | --- |
 | Device feature | `requiredFeatures` on the device, then `enable` in the shader | `shader-f16` and `enable f16;`, `subgroups` and `enable subgroups;` |
-| Language extension | Nothing to enable. Check `navigator.gpu.wgslLanguageFeatures`. `requires x;` documents it. | `uniform_buffer_standard_layout`, `pointer_composite_access` |
+| Language extension | Nothing to enable. Check `navigator.gpu.wgslLanguageFeatures`. `requires x;` documents it. | `uniform_buffer_standard_layout`, `linear_indexing`, `immediate_address_space` |
 
 `enable` lines must come before every declaration. A shader that enables a feature the device was not created with fails to compile.
 
-Subgroups shipped in Chrome 134. Treat them as optional everywhere else.
+Subgroups shipped in Chrome 134 and Safari 27.3. Treat them as optional: request `subgroups` only when the adapter has it.
 
 ## Precision and limits
 

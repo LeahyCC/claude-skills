@@ -25,6 +25,7 @@ Open `chrome://gpu` and look for "WebGPU: Hardware accelerated". "Software only"
 | `chrome://flags/#force-high-performance-gpu` | Windows only. Force the discrete GPU. |
 | `chrome://flags/#enable-vulkan` | Needed for WebGPU on Linux where it is not on by default |
 | `chrome://flags/#enable-webgpu-developer-features` | Full-precision timestamps and extra adapter info. Local profiling only. |
+| `chrome://flags/#force-webgpu-adapter` | Runs WebGPU on the OpenGL ES backend, to test compatibility mode on a desktop. Android, Linux, and Windows. |
 
 ## Read the first error
 
@@ -49,7 +50,7 @@ Every push needs a matching pop inside the same encoder or pass. A mismatch is a
 
 | Tool | What it shows | Where |
 | --- | --- | --- |
-| WebGPU Inspector (community, by Brendan Duncan) | Live objects, frame capture, buffer and texture contents, shader editing, record and replay | Browser extension for Chrome, Edge, Firefox Nightly |
+| WebGPU Inspector (community, by Brendan Duncan) | Live objects, frame capture, buffer and texture contents, shader editing, record and replay | Browser extension for Chrome, Edge, and Firefox. Safari Technology Preview is a work in progress. |
 | Xcode Metal capture | The Metal commands Safari or Chrome issued | macOS |
 | PIX | The Direct3D 12 commands Chrome issued | Windows |
 | RenderDoc | The Vulkan commands | Linux, Android |
@@ -58,7 +59,7 @@ Native captures show the browser's translated commands, not your WebGPU calls. S
 
 ## Check WGSL before the browser does
 
-`naga`, from the wgpu project, validates WGSL from the command line. It is a different compiler from Chrome's Tint and Safari's, so a pass is a strong signal, not a guarantee. naga 30.0.1 accepted a `textureSample` inside a branch on per-pixel data that Dawn rejected for uniformity. Use naga for syntax and types, and compile on a real device for the rest.
+`naga`, from the wgpu project, validates WGSL from the command line. It is a different compiler from Chrome's Tint and Safari's, so a pass is a strong signal, not a guarantee. naga 31.0.1 still accepts a `textureSample` inside a branch on per-pixel data that Dawn rejected for uniformity. Use naga for syntax and types, and compile on a real device for the rest.
 
 ```bash
 cargo install naga-cli
@@ -139,6 +140,8 @@ A change to WebGPU code is reported with the level it reached:
 | Ran on the target devices | It works where users are |
 
 Do not say "works" for code that only reached the first row.
+
+TypeScript 6 and 7 ship part of WebGPU in `lib.dom`: the interfaces, but not the `GPUBufferUsage` or `GPUTextureUsage` constants, and not newer methods like `setImmediates`. Keep `@webgpu/types` in `compilerOptions.types` and set `skipLibCheck: true`, or the two sets of declarations clash.
 
 ## Checklist
 

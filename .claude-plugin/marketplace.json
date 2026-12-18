@@ -76,7 +76,7 @@
         "web-development"
       ],
       "metadata": {
-        "verified_against": "WebGPU and WGSL editor's drafts (21 October 2026), MDN browser-compat-data 8.1.7, the gpuweb implementation status wiki, and Chrome, Firefox and WebKit release notes. Examples run on Dawn. Scoped in skills/webgpu/SOURCES.md (checked 2026-10-22).",
+        "verified_against": "WebGPU and WGSL editor's drafts (17 December 2026), MDN browser-compat-data 8.1.14, the gpuweb implementation status wiki, and Chrome, Firefox and WebKit release notes. Examples run on Dawn. Scoped in skills/webgpu/SOURCES.md (checked 2026-12-17).",
         "resource_files": 10,
         "install": "npx skills add LeahyCC/claude-skills@webgpu"
       }

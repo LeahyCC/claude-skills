@@ -31,7 +31,7 @@ context.configure({
 | --- | --- | --- |
 | `format` | required | `bgra8unorm`, `rgba8unorm`, or `rgba16float`. Use `getPreferredCanvasFormat()`. Another choice can cost an extra copy. |
 | `alphaMode` | `'opaque'` | Use `'premultiplied'` to show the page through. Your shader must then output premultiplied color. |
-| `colorSpace` | `'srgb'` | `'display-p3'` for wide gamut |
+| `colorSpace` | `'srgb'` | `'display-p3'` for wide gamut. Chrome 155 also takes `'srgb-linear'` and `'display-p3-linear'`. |
 | `toneMapping` | `{ mode: 'standard' }` | `'extended'` with `rgba16float` for HDR |
 | `usage` | `RENDER_ATTACHMENT` | Add `STORAGE_BINDING` to write from compute. `rgba8unorm` allows it. `bgra8unorm`, which `getPreferredCanvasFormat()` often returns, needs the `bgra8unorm-storage` feature. |
 
