@@ -1,13 +1,24 @@
 # Sources
 
-Checked 2026-10-24. When a file changes, update its row here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
+Checked 2026-12-17. When a file changes, update its row here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
 
 ## Versions
 
 | Package | Version checked | How |
 | --- | --- | --- |
-| `eslint` | docs for v9/v10 flat config | eslint.org rule pages, checked 2026-10-24 |
-| `typescript-eslint` | v8 rule docs | typescript-eslint.io, `no-magic-numbers` rule page |
+| `eslint` | v10.17.0 docs (v10 is current, v9.39.5 still listed) | eslint.org rule pages, checked 2026-12-17 |
+| `typescript-eslint` | v8 rule docs | typescript-eslint.io rule pages, checked 2026-12-17 |
+
+## Review record, 2026-12-17
+
+| Section | Verdict | What and why | Source |
+| --- | --- | --- | --- |
+| magic-numbers.md, magic-strings.md, naming.md, functions.md, nesting-and-conditionals.md, comments-and-dead-code.md | KEEP | Book and Sonar sources, no version claims. | Claim homes below |
+| linting.md: `no-magic-numbers` options | REVISE | Core rule is frozen, not deprecated. TS extension rule needs the core rule off. All options default to false. Added `ignoreClassFieldInitialValues`. | [no-magic-numbers](https://eslint.org/docs/latest/rules/no-magic-numbers), [ts-eslint no-magic-numbers](https://typescript-eslint.io/rules/no-magic-numbers) |
+| linting.md: companion rules | KEEP, ADD | Rule names and the `max` option still valid. Added ESLint defaults (complexity 20, max-depth 4, max-lines-per-function 50, max-params 3) and the deprecated `maximum` option. | [complexity](https://eslint.org/docs/latest/rules/complexity), [max-depth](https://eslint.org/docs/latest/rules/max-depth), [max-lines-per-function](https://eslint.org/docs/latest/rules/max-lines-per-function), [max-params](https://eslint.org/docs/latest/rules/max-params), [no-warning-comments](https://eslint.org/docs/latest/rules/no-warning-comments) |
+| linting.md: `no-unused-vars` | KEEP, ADD | In the typescript-eslint `recommended` preset. | [no-unused-vars](https://typescript-eslint.io/rules/no-unused-vars) |
+| linting.md: other ecosystems | REVISE, KEEP | Added Biome rule names. `clippy::unreadable_literal` kept: it is a real lint in the `pedantic` group, "long literal without underscores" (digit grouping), `pre 1.29.0`. Wording now says it checks digit separators, not naming. StyleCop / Roslyn line kept, not re-checked. | [Biome rules](https://biomejs.dev/linter/rules/), [Clippy source, literals/mod.rs](https://github.com/rust-lang/rust-clippy/blob/master/clippy_lints/src/literals/mod.rs), checked 2026-12-17 |
+| ESLint releases | KEEP | v10.13.0 to v10.17.0 (Oct to Dec 2026) change none of the rules named. | [ESLint releases](https://github.com/eslint/eslint/releases) |
 
 ## By file
 
@@ -41,5 +52,5 @@ Note on authority: no primary standard mandates naming constants — this is con
 
 | Check | Result |
 | --- | --- |
-| 5 FAIL cases flagged, 7 PASS cases clean, 68 links checked | Pass, 2026-10-24 |
+| 5 FAIL cases flagged, 7 PASS cases clean, 70 links checked | Pass, 2026-12-17 |
 | Detector flags `performance.now() + 180_000` and passes a named constant | Confirmed by direct import, 2026-10-24 |
