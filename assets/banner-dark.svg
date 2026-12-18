@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-label="claude-skills: skills for coding agents, checked against the source">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0f14"/><stop offset="1" stop-color="#141b24"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1c2530" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1280" height="420" rx="16" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="16" fill="url(#grid)" opacity="0.55"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="64" y="150" fill="#e6edf3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="56" font-weight="700">claude-skills</text>
+    <rect x="64" y="172" width="96" height="5" rx="2.5" fill="#e8875f"/>
+    <text x="64" y="226" fill="#e6edf3" font-size="27" font-weight="600">Skills for coding agents,</text>
+    <text x="64" y="262" fill="#e6edf3" font-size="27" font-weight="600">checked against the source.</text>
+    <text x="64" y="310" fill="#8b98a5" font-size="18">Every claim dated. Examples run in CI.</text>
+    <text x="64" y="336" fill="#8b98a5" font-size="18">Markdown only. Nothing to install but the skill.</text>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15">
+    <rect x="680" y="96" width="552" height="250" rx="12" fill="#0f141a" stroke="#2a3542"/>
+    <circle cx="704" cy="120" r="6" fill="#ff7b72" opacity="0.8"/><circle cx="724" cy="120" r="6" fill="#e8875f" opacity="0.8"/><circle cx="744" cy="120" r="6" fill="#56d364" opacity="0.8"/>
+    <text x="712" y="158" fill="#8b98a5">$ re-check all 20 skills against the docs</text>
+    <text x="712" y="196" fill="#ff7b72">x</text><text x="736" y="196" fill="#e6edf3">Next.js</text><text x="852" y="196" fill="#8b98a5">OG image rule was backwards</text>
+    <text x="712" y="230" fill="#ff7b72">x</text><text x="736" y="230" fill="#e6edf3">WCAG</text><text x="852" y="230" fill="#8b98a5">2.2.1 exception that does not exist</text>
+    <text x="712" y="264" fill="#ff7b72">x</text><text x="736" y="264" fill="#e6edf3">hreflang</text><text x="852" y="264" fill="#8b98a5">example Google would ignore</text>
+    <text x="712" y="298" fill="#ff7b72">x</text><text x="736" y="298" fill="#e6edf3">WebGPU</text><text x="852" y="298" fill="#8b98a5">check passed on zero shaders</text>
+    <text x="712" y="322" fill="#56d364">ok</text><text x="736" y="322" fill="#e6edf3">fixed, sourced and merged</text>
+  </g>
+</svg>
