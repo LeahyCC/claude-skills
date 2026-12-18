@@ -50,7 +50,7 @@ Why these settings, option by option:
 
 Known limits, stated honestly: the rule cannot see that `86400000` "everyone knows", cannot judge whether a name is true, and will flag a one-off literal in a formula that a human would pass. Inline-disable those one at a time with the reason on the same line (`// eslint-disable-next-line ... -- 24 * 60 expansion of MS_PER_DAY for the wire format`), never with a file-level disable. Type-aware tuning and `no-magic-numbers` interplay with const assertions are in typescript-eslint's rule docs, linked from [SOURCES.md](../SOURCES.md).
 
-Other ecosystems, same shape: Biome has `noMagicNumbers`; SonarSource rule S109 ("Magic numbers should not be used") covers Java, C#, Python and more. The concept ports; the exemption list must be re-expressed in each tool's options.
+Other ecosystems, same shape: Biome has `noMagicNumbers`; SonarSource rule S109 ("Magic numbers should not be used") covers Java, C#, Python and more; `clippy::unreadable_literal` (pedantic) in Rust, which flags long literals without digit separators, so it checks how a number reads, not whether it is named, and naming is still done with a const; StyleCop / Roslyn analyzers in .NET. The concept ports; the exemption list must be re-expressed in each tool's options.
 
 ## Companion rules
 
