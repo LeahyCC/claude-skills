@@ -191,13 +191,18 @@ Prevent duplicate content issues when the same page is accessible at multiple UR
 export const metadata: Metadata = {
   alternates: {
     canonical: '/products/widget',  // Resolved against metadataBase
+    // Every version lists itself and all the others, and the same set goes on each version.
+    // Next resolves these against metadataBase. Google needs fully qualified URLs in the output.
     languages: {
       'en-US': '/en-us/products/widget',
       'es-ES': '/es/productos/widget',
+      'x-default': '/en-us/products/widget',  // Fallback for any other language
     },
   },
 }
 ```
+
+Alternates that do not link back to each other are ignored. See [Sitemap with i18n](./crawlability.md#sitemap-with-i18n) for the rules on language codes.
 
 ### When to Set Canonical
 

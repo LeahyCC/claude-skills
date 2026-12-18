@@ -158,22 +158,28 @@ export default async function sitemap(props: {
 
 ### Sitemap with i18n
 
+Google needs every language version to list itself and all the others, so the set of alternates is identical on every version's entry. A sitemap entry that lists only the other languages is incomplete, and if two pages do not point at each other the tags are ignored.
+
 ```tsx
+const aboutAlternates = {
+  languages: {
+    en: 'https://example.com/about',
+    es: 'https://example.com/es/about',
+    fr: 'https://example.com/fr/about',
+    'x-default': 'https://example.com/about', // Fallback for any other language
+  },
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    {
-      url: 'https://example.com/about',
-      lastModified: '2025-11-12',
-      alternates: {
-        languages: {
-          es: 'https://example.com/es/about',
-          fr: 'https://example.com/fr/about',
-        },
-      },
-    },
+    { url: 'https://example.com/about', lastModified: '2025-11-12', alternates: aboutAlternates },
+    { url: 'https://example.com/es/about', lastModified: '2025-11-12', alternates: aboutAlternates },
+    { url: 'https://example.com/fr/about', lastModified: '2025-11-12', alternates: aboutAlternates },
   ]
 }
 ```
+
+Values are an ISO 639-1 language code with an optional ISO 3166-1 Alpha 2 region (`en`, `en-GB`). A bare country code or a code such as `es-419` is not supported. URLs must be fully qualified (`https://...`). HTML `<link>` tags, a `Link` header and a sitemap are equivalent to Google, so pick one. Google does not use hreflang or the `lang` attribute to detect a page's language. Source: [Localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions).
 
 ## Internal Linking
 
