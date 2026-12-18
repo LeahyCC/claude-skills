@@ -2,6 +2,15 @@
 
 GEO is about making your content citable by AI search engines (ChatGPT, Perplexity, Google AI Overviews, Claude). It's distinct from traditional SEO — ranking on a search page vs. being cited in an AI response.
 
+## Contents
+
+- [How AI Search Engines Work](#how-ai-search-engines-work)
+- [llms.txt](#llmstxt)
+- [Content Structure for AI Citation](#content-structure-for-ai-citation)
+- [Robots.txt for GEO](#robotstxt-for-geo)
+- [Structured Data for GEO](#structured-data-for-geo)
+- [Monitoring AI Citations](#monitoring-ai-citations)
+
 ## How AI Search Engines Work
 
 ```
@@ -25,7 +34,9 @@ Citation (link to sources used)
 
 ## llms.txt
 
-A proposal for helping some AI tools understand your site. Google Search does not use `llms.txt`, including AI Overviews and AI Mode. Do not treat the file as a ranking or citation requirement.
+A proposal ([llmstxt.org](https://llmstxt.org)) for helping some AI tools understand your site. Google Search does not use `llms.txt`, including AI Overviews and AI Mode, and the file neither helps nor hurts visibility there. Do not treat it as a ranking or citation requirement. Keep one only if another tool you care about reads it.
+
+The proposal requires only an H1 with the site name. A blockquote summary, free text, and H2 sections holding `[name](url): notes` link lists follow, in that order.
 
 ```markdown
 # Carzilly
@@ -43,7 +54,7 @@ A proposal for helping some AI tools understand your site. Google Search does no
 - [FAQ](https://carzilly.com/faq): Frequently asked questions about buying and selling
 - [Blog](https://carzilly.com/blog): Car buying guides and market insights
 
-## Optional
+## More
 
 - [Terms](https://carzilly.com/terms): Terms of service
 - [Privacy](https://carzilly.com/privacy): Privacy policy
@@ -81,7 +92,7 @@ export async function GET() {
 
 ### llms-full.txt
 
-An expanded version with more detail for AI systems that want deeper context:
+The proposal does not define this file. It is a convention some documentation sites follow, with the full text in one place:
 
 ```tsx
 // app/llms-full.txt/route.ts
@@ -164,13 +175,13 @@ The default `robots.ts` is in [Crawlability](./crawlability.md): search crawlers
 // Training opt-out. Not the default. See crawlability.md.
 { userAgent: 'GPTBot', disallow: '/' },
 { userAgent: 'ClaudeBot', disallow: '/' },
-{ userAgent: 'Google-Extended', disallow: '/' },
+{ userAgent: 'Google-Extended', disallow: '/' }, // Not AI Overviews or AI Mode. See crawlability.md.
 { userAgent: 'CCBot', disallow: '/' },
 ```
 
 ## Structured Data for GEO
 
-AI engines heavily use structured data to understand content:
+Google says structured data is not required for its generative AI features. Visible, plain content comes first. Markup still helps other systems and classic results:
 
 ```tsx
 // Not a Google rich result as of May 2026. Visible Q&A on the page is the useful part.
@@ -206,9 +217,9 @@ const orgData = {
 
 ## Monitoring AI Citations
 
-Currently no standard analytics exist, but you can track:
+Search Console has had generative AI reporting since December 2026: clicks and CTR in the generative AI performance reports, and AI query groups in the Insights report. See [Google's AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). Other engines have no standard analytics, but you can track:
 
 1. **Referrer headers** from AI search engines
-2. **Traffic from** `chat.openai.com`, `perplexity.ai`, `gemini.google.com`
+2. **Traffic from** `chatgpt.com`, `perplexity.ai`, `gemini.google.com`
 3. **Brand mentions** via Google Alerts and social listening
 4. **Manual testing** — search for your topics in ChatGPT, Perplexity, and Google AI Overview

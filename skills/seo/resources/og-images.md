@@ -2,6 +2,14 @@
 
 Open Graph images appear when your page is shared on social media, messaging apps, and search results. They significantly impact click-through rates.
 
+## Contents
+
+- [Static OG Images (File-Based)](#static-og-images-file-based)
+- [Dynamic OG Images (Generated)](#dynamic-og-images-generated)
+- [OG Image via Metadata Export](#og-image-via-metadata-export)
+- [Image Specifications](#image-specifications)
+- [Testing](#testing)
+
 ## Static OG Images (File-Based)
 
 Place image files in your route directory:
@@ -15,12 +23,14 @@ app/
 │       └── opengraph-image.png  → Per-route override
 ```
 
-Next.js automatically generates the correct `<meta>` tags:
+Next.js automatically generates the correct `<meta>` tags: `og:image`, plus `og:image:type`, `og:image:width` and `og:image:height`, and `og:image:alt` when you export `alt`.
 ```html
 <meta property="og:image" content="https://example.com/opengraph-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 ```
+
+Files over 8 MB (`opengraph-image`) or 5 MB (`twitter-image`) fail the build. An `openGraph.images` field in a page's metadata overrides the file. Generated images are not allowed in catch-all segments.
 
 ## Dynamic OG Images (Generated)
 
@@ -69,6 +79,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   )
 }
 ```
+
+`ImageResponse` supports flexbox and a subset of CSS. `display: grid` does not work. The whole bundle (JSX, CSS, fonts, images) is limited to 500 KB, and fonts must be ttf, otf or woff.
 
 ### Product / Listing OG Image
 
