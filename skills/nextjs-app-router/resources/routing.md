@@ -23,7 +23,7 @@ export default async function Page({ params }: {
 
 For Cache Components routes without `generateStaticParams`, put the params-dependent work under Suspense rather than awaiting unknown params above the boundary. Don't copy route segment exports between cache modes: `dynamicParams` is unsupported with Cache Components in the current migration docs. Outside that mode, `dynamicParams = false` limits routes to generated params. If you define `generateStaticParams` with Cache Components, follow its requirement for at least one real representative param; don't routinely fabricate a placeholder that weakens build validation. Outside this mode an empty array can be intentional for runtime ISR.
 
-Use `Link` for ordinary internal navigation; use `next/navigation` client hooks for programmatic interaction. Do not pass unsanitized URLs to router push/replace. Preserve query strings deliberately. Prefetch and loading behavior vary with static/dynamic routes and enabled features; don't add manual prefetch to every link.
+Use `Link` for ordinary internal navigation; use `next/navigation` client hooks for programmatic interaction. Do not pass unsanitized URLs to router push/replace, or to a `Link` `href`: before 16.5.2 and 15.5.31 the App Router prefetch could load and run attacker script from an attacker-influenced `href` with no click ([GHSA-v7pf-f7p7-pj9g](https://github.com/vercel/next.js/security/advisories/GHSA-v7pf-f7p7-pj9g)). Check such values against the app's own routes. Preserve query strings deliberately. Prefetch and loading behavior vary with static/dynamic routes and enabled features; don't add manual prefetch to every link.
 
 ## Parallel and intercepting routes
 

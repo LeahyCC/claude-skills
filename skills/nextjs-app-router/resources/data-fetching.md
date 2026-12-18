@@ -9,7 +9,7 @@
 | UI mutation | Authorized Server Action when it fits |
 | HTTP API, webhook, download, browser fetch endpoint | Route Handler |
 
-Don't fetch your own Route Handler from a Server Component merely to reach the same DB. An existing external service/API boundary may still be appropriate. Server Actions are not a general parallel read API.
+Don't fetch your own Route Handler from a Server Component merely to reach the same DB. An existing external service/API boundary may still be appropriate. Server Actions are not a general parallel read API. A Route Handler that returns a fetched upstream `Response` unchanged could, before 16.4.5 and 15.5.29 on a self-hosted app behind an HTTP/1.1 proxy, desync responses between clients ([GHSA-pc58-hwjq-p385](https://github.com/vercel/next.js/security/advisories/GHSA-pc58-hwjq-p385)). Prefer building a new response from the fields you need.
 
 ## Fetch and memoization
 

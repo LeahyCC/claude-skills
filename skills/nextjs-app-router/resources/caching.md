@@ -18,6 +18,8 @@ The invalidation APIs below also work with supported tagged fetch caches when Ca
 
 A missing fetch cache option does not guarantee a request-time page: static route prerender can still produce cached HTML. Check the route's rendering mode and build output. Fetch cache tags alone don't opt the request into caching.
 
+Two cache-key bugs were fixed in 16.4.5. Before it, binary arguments (`Uint8Array`, `Blob`) to a `'use cache'` function could produce the same key for different values and share results across users ([GHSA-rhh4-g77r-r9qj](https://github.com/vercel/next.js/security/advisories/GHSA-rhh4-g77r-r9qj)). And on 16.4 with `next start`, Cache Components on and Partial Prefetching off, one request could poison the fallback shell a family of routes shares, for example with a persistent 404 ([GHSA-vvgp-ww4w-46vf](https://github.com/vercel/next.js/security/advisories/GHSA-vvgp-ww4w-46vf)). On older patches, pass stable primitive keys and set `partialPrefetching` deliberately.
+
 ## Shared Cache Components example
 
 Requires `cacheComponents: true`. In this illustrative data module the DB helper is application-owned. Category is part of the function arguments and therefore the cache key. Do not read `cookies()`/`headers()` inside shared `'use cache'`; pass approved non-secret values from an authorized boundary or keep the data uncached. Arguments and captured values affect keys; audit cross-user isolation before sharing personal results.
