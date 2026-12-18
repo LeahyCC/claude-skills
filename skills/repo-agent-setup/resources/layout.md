@@ -29,7 +29,9 @@ Most repos need only `CLAUDE.md` at first. Add the rest as needs show up.
 | Location | Applies to | Committed? |
 | --- | --- | --- |
 | `repo/.claude/` | That repo | Mostly yes |
-| `~/.claude/` | All your projects on your machine | No, it is yours |
+| `~/.claude/` (`CLAUDE.md`, and `rules/` for personal rules) | All your projects on your machine | No, it is yours |
+
+If `CLAUDE_CONFIG_DIR` is set, instruction files in `~/.claude` can stop loading from v2.1.347. Add `@~/.claude/CLAUDE.md` to `$CLAUDE_CONFIG_DIR/CLAUDE.md`, and link `$CLAUDE_CONFIG_DIR/rules` to `~/.claude/rules`.
 
 ## Personal files
 

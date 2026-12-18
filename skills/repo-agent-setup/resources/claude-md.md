@@ -51,6 +51,7 @@ Wrap thrown errors with `toAppError()` from `src/lib/errors.ts`. Older files thr
 
 - Generated files tend to repeat what the code already says. A study of context files (Gloaguen et al., 2026) found model-written ones raised cost without raising success.
 - `CLAUDE_CODE_NEW_INIT=1` makes `/init` ask what to set up (CLAUDE.md, skills, hooks) and show a proposal before writing anything.
+- Block-level HTML comments (`<!-- maintainer notes -->`) are stripped before the file reaches Claude, so notes for people cost no context. Comments inside code blocks stay.
 - Stay under 200 lines. That is a ceiling, not a target: many good files are under 60.
 - Grow it from failures. When Claude gets something wrong twice, add one line. When the cause is fixed in code, remove the line.
 
@@ -85,4 +86,4 @@ A sketch of the sections a short `CLAUDE.md` tends to need. Replace every placeh
 - `/context all` in a new session lists every instruction file that loaded, under **Memory files**.
 - `/memory` opens them for editing.
 - `/doctor` suggests cuts for lines Claude can work out from the code.
-- `/doctor prompt-audit` flags lines written for older models, references to files that no longer exist, and files that contradict each other. It proposes edits and changes nothing until you say so.
+- `/doctor prompt-audit` flags lines written for older models, references to files that no longer exist, and files that contradict each other. It proposes edits and changes nothing until you say so. Needs v2.1.283 or later.
