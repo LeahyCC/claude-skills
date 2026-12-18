@@ -70,7 +70,8 @@ It does not include injection payloads, jailbreaks, worm steps, or malware. It d
 - OWASP Top 10 for LLM Applications 2026
 - OWASP Top 10 for Agentic Applications 2026
 - OWASP Cheat Sheet Series: LLM Prompt Injection Prevention, AI Agent Security
-- [The Injection, week 43 of 2026](https://theinjection.dev/week/2026-w43/)
-- [Microsoft on LiteLLM 1.107.0](https://www.microsoft.com/en-us/security/blog/2026/10/23/inside-the-litellm-1-107-0-supply-chain-compromise-credential-theft-through-python-startup-hooks/) (23 October 2026)
-- [The Register on Tensorlake SDK 0.5.144](https://www.theregister.com/security/2026/10/08/shai-hulud-worm-makes-jump-to-ai-infrastructure-with-tensorlake-compromise/5302054) (8 October 2026)
-- [The New Stack on OpenAI's self-replicating injection research](https://thenewstack.io/openai-self-replicating-injections/) (28 September 2026)
+- [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices)
+- [Claude Code security](https://code.claude.com/docs/en/security)
+- [LiteLLM incident post](https://docs.litellm.ai/blog/security-incident-oct-21-2026) and [Microsoft on LiteLLM 1.107.0](https://www.microsoft.com/en-us/security/blog/2026/10/23/inside-the-litellm-1-107-0-supply-chain-compromise-credential-theft-through-python-startup-hooks/) (October 2026)
+- [Socket](https://socket.dev/blog/tensorlake-compromise) and [SafeDep](https://safedep.io/tensorlake-npm-compromise-mini-shai-hulud/) on Tensorlake SDK 0.5.144 (8 October 2026)
+- [The Injection, week 43 of 2026](https://theinjection.dev/week/2026-w43/), as an index
