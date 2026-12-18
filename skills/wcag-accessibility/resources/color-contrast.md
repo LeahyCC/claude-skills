@@ -2,17 +2,26 @@
 
 WCAG Success Criteria: 1.4.3 (AA), 1.4.6 (AAA), 1.4.11 (Non-text Contrast)
 
+## Contents
+
+- [Ratio Requirements](#ratio-requirements)
+- [Calculating Contrast](#calculating-contrast)
+- [Common Failures and Fixes](#common-failures-and-fixes)
+- [Design System Recommendations](#design-system-recommendations)
+- [Exceptions](#exceptions)
+- [Auditing a Codebase](#auditing-a-codebase)
+
 ## Ratio Requirements
 
 | Content Type                 | AA    | AAA   |
 | ---------------------------- | ----- | ----- |
-| Normal text (under 18pt / 24px, or bold under 14pt / 18.5px) | 4.5:1 | 7:1   |
-| Large text (18pt / 24px and up, or bold 14pt / 18.5px and up) | 3:1   | 4.5:1 |
+| Normal text (under 18pt / 24px, or bold under 14pt / 18.67px) | 4.5:1 | 7:1   |
+| Large text (18pt / 24px and up, or bold 14pt / 18.67px and up) | 3:1   | 4.5:1 |
 | UI components and graphics   | 3:1   | N/A   |
 | Disabled elements            | None  | None  |
 | Logos and decorative images  | None  | None  |
 
-Large text in WCAG 1.4.3 is a point size. 18pt renders as 24px, and bold 14pt renders as about 18.5px. Regular text at 18px is normal text.
+Large text in WCAG 1.4.3 is a point size. 18pt renders as 24px, and bold 14pt renders as about 18.67px. Regular text at 18px is normal text.
 
 ## Calculating Contrast
 
@@ -28,7 +37,7 @@ Where L1 is the lighter color's luminance and L2 is the darker's.
 
 - **Browser DevTools**: Chrome/Firefox inspect → color picker shows ratio
 - **Figma**: Stark or A11y plugins
-- **CLI**: `npx wcag-contrast <fg> <bg>`
+- **Automated**: the axe `color-contrast` rule (see [Testing and Auditing](./testing-and-auditing.md)). It cannot measure text over images or gradients, so check those by hand.
 - **Online**: WebAIM Contrast Checker (webaim.org/resources/contrastchecker)
 - **VS Code**: Color Highlight extension shows ratios
 
@@ -79,6 +88,8 @@ Placeholder text is NOT exempt from contrast requirements. WCAG treats it as reg
 <input className="placeholder:text-muted-foreground" />
 ```
 
+Tailwind v4 changed the default. Placeholder text is now the current text color at 50% opacity, where v3 used gray-400. Near-black text at 50% over white measures about 3.7:1, so an input with no `placeholder:` class can fail 1.4.3 as soon as you upgrade. Set the color on every input component.
+
 ### Colored Backgrounds
 
 When using colored backgrounds, verify both states:
@@ -101,8 +112,8 @@ Dark mode introduces different contrast challenges:
 
 ```tsx
 // Verify BOTH themes
-// Light: oklch(0.556 0.01 260) on white = ~5.2:1 ✓
-// Dark:  oklch(0.708 0.008 260) on oklch(0.145 ...) = ~5.8:1 ✓
+// Light: oklch(0.556 0.01 260) on white = ~4.7:1 ✓
+// Dark:  oklch(0.708 0.008 260) on oklch(0.145 0 0) = ~7.6:1 ✓
 <p className="text-muted-foreground">Safe in both themes</p>
 ```
 

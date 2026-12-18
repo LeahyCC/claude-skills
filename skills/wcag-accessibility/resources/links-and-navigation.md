@@ -2,6 +2,15 @@
 
 WCAG Success Criteria: 1.4.1 (Use of Color), 2.4.4 (Link Purpose in Context), 2.4.5 (Multiple Ways), 2.5.3 (Label in Name), 3.2.1 (On Focus), 3.2.2 (On Input), 3.2.3 (Consistent Navigation), 3.2.4 (Consistent Identification), 3.2.6 (Consistent Help) [NEW 2.2]
 
+## Contents
+
+- [Use of Color (1.4.1)](#use-of-color-141)
+- [Link Purpose (2.4.4)](#link-purpose-244)
+- [Multiple Ways to Find Pages (2.4.5)](#multiple-ways-to-find-pages-245)
+- [Label in Name (2.5.3)](#label-in-name-253)
+- [Predictable Behavior (3.2.1 - 3.2.4)](#predictable-behavior-321---324)
+- [Consistent Help (3.2.6) [NEW in WCAG 2.2]](#consistent-help-326-new-in-wcag-22)
+
 ## Use of Color (1.4.1)
 
 Color must never be the **only** way to convey information:
@@ -12,7 +21,7 @@ Color must never be the **only** way to convey information:
 <span className="text-red-500">Inactive</span>
 
 // PASS — color + text/icon
-<span className="text-green-600">
+<span className="text-green-700">
   <CheckCircle className="mr-1 inline size-4" aria-hidden="true" />
   Active
 </span>
@@ -23,12 +32,12 @@ Color must never be the **only** way to convey information:
 
 // FAIL — links only distinguished by color
 <p>
-  Visit our <a href="/about" className="text-blue-500">about page</a> for details.
+  Visit our <a href="/about" className="text-blue-700">about page</a> for details.
 </p>
 
 // PASS — links distinguished by color + underline
 <p>
-  Visit our <a href="/about" className="text-blue-500 underline">about page</a> for details.
+  Visit our <a href="/about" className="text-blue-700 underline">about page</a> for details.
 </p>
 
 // FAIL — form errors only by red border
@@ -44,6 +53,8 @@ Color must never be the **only** way to convey information:
 // FAIL — chart uses only color for data series
 // PASS — chart uses color + patterns + labels
 ```
+
+Text color in these examples is also measured, because a pass on 1.4.1 does not excuse a fail on 1.4.3. On white, Tailwind v4 `green-700` is 4.9:1, `red-600` 4.8:1, and `blue-700` 6.8:1. `green-600` is only 3.2:1 and `blue-500` 3.8:1, so neither is safe for body text.
 
 ### Link Distinguishability
 
