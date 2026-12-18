@@ -1,5 +1,14 @@
 # Auditing and Refactoring
 
+## Contents
+
+- [When to Audit](#when-to-audit)
+- [The Audit Workflow](#the-audit-workflow)
+- [The 3 C's Audit Test](#the-3-cs-audit-test)
+- [Measuring Improvement](#measuring-improvement)
+- [Copy Architecture for Scale](#copy-architecture-for-scale)
+- [Sources](#sources)
+
 How to systematically find and fix copy problems in an existing codebase.
 
 Verified against: Nielsen Norman Group (content inventory methodology), GOV.UK (post-publication checking), Microsoft Writing Style Guide
@@ -250,6 +259,6 @@ export const messages = {
 ## Sources
 
 - Nielsen Norman Group — [Content Inventory and Audit](https://www.nngroup.com/articles/content-audits/)
-- Nielsen Norman Group — [Brevity Techniques](https://www.nngroup.com/articles/ux-writing-concise/)
-- GOV.UK — [Content design: post-publication](https://www.gov.uk/guidance/content-design/writing-for-gov-uk)
+- Nielsen Norman Group — [The 3 C's of Informational Microcopy](https://www.nngroup.com/articles/3-cs-microcopy/)
+- GOV.UK — [Writing guidelines](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/)
 - Microsoft Writing Style Guide — [Top 10 tips](https://learn.microsoft.com/en-us/style-guide/top-10-tips-style-voice)

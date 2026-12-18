@@ -1,5 +1,17 @@
 # Errors and Validation
 
+## Contents
+
+- [The Error Message Formula](#the-error-message-formula)
+- [Three Error Categories](#three-error-categories)
+- [Inline Validation Timing](#inline-validation-timing)
+- [Words to Ban from Error Messages](#words-to-ban-from-error-messages)
+- [Tone in Error States](#tone-in-error-states)
+- [Error Message Anatomy (Component Structure)](#error-message-anatomy-component-structure)
+- [Greenfield Checklist](#greenfield-checklist)
+- [Mature Codebase Checklist](#mature-codebase-checklist)
+- [Sources](#sources)
+
 Verified against: Nielsen Norman Group (13 error message guidelines), Shopify Polaris (error message patterns), Apple HIG, GOV.UK, Microsoft Writing Style Guide
 
 ## The Error Message Formula
@@ -142,7 +154,7 @@ User tabs to next field → (blur triggers validation → "This email needs an @
 User goes back to fix → (each keystroke revalidates → error disappears when fixed)
 ```
 
-Source: NN/g — "Never show errors while the user is still actively typing in a field for the first time"
+Source: NN/g, Errors in Forms ("avoid showing an error until the user has finished with the field and moved to the next field")
 
 ### Timing by Field Type
 
@@ -246,6 +258,7 @@ Key accessibility requirements:
 - Use `aria-describedby` to connect the field to its error message
 - Put `role="alert"` on one error summary, not on each field message. Both on the same text gets read twice.
 - Never rely on color alone — include an icon or prefix text
+- Name the field and say what is wrong in text (WCAG 2.2 SC 3.3.1 Error Identification). Suggest the fix when you know it (SC 3.3.3 Error Suggestion). Give every field a visible label (SC 3.3.2 Labels or Instructions). See [Understanding WCAG 2.2](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html)
 
 ## Greenfield Checklist
 

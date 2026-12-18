@@ -1,5 +1,17 @@
 # Microcopy
 
+## Contents
+
+- [Buttons](#buttons)
+- [Labels](#labels)
+- [Placeholders](#placeholders)
+- [Tooltips](#tooltips)
+- [Toggles and Switches](#toggles-and-switches)
+- [Select / Dropdown](#select-dropdown)
+- [Breadcrumbs and Navigation](#breadcrumbs-and-navigation)
+- [Greenfield Checklist](#greenfield-checklist)
+- [Mature Codebase Checklist](#mature-codebase-checklist)
+
 Verified against: Nielsen Norman Group, Apple HIG, Microsoft Writing Style Guide, Shopify Polaris, Atlassian Design System, GOV.UK Content Design
 
 ## Buttons
@@ -118,7 +130,7 @@ Use sentence case for labels (capitalize first word only). Title Case Looks Like
 <Label>Date of birth</Label>
 ```
 
-Source: Microsoft ("when in doubt, don't capitalize"), Atlassian ("sentence case for ALL titles, headings, menu items, labels, and buttons")
+Source: Microsoft (sentence-style capitalization most of the time), Atlassian ("sentence case for ALL titles, headings, menu items, labels, and buttons")
 
 ### Optional vs. Required Fields
 
@@ -272,7 +284,7 @@ The label describes what happens when the toggle is on. Users infer the off stat
 </div>
 ```
 
-Source: Apple HIG ("describe what the setting does when turned on; people can infer the opposite")
+Source: Apple HIG, Toggles (a toggle switches between two opposing states, and a label names what it controls)
 
 ## Select / Dropdown
 

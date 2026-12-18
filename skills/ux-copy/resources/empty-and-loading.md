@@ -1,5 +1,14 @@
 # Empty and Loading States
 
+## Contents
+
+- [Five Types of Empty States](#five-types-of-empty-states)
+- [Empty State Copy Matrix](#empty-state-copy-matrix)
+- [Loading States](#loading-states)
+- [Greenfield Checklist](#greenfield-checklist)
+- [Mature Codebase Checklist](#mature-codebase-checklist)
+- [Sources](#sources)
+
 Verified against: Nielsen Norman Group, Apple HIG, Shopify Polaris, Atlassian Design System
 
 ## Five Types of Empty States

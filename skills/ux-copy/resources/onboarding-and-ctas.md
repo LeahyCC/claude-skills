@@ -1,5 +1,16 @@
 # Onboarding and CTAs
 
+## Contents
+
+- [CTA Button Labels](#cta-button-labels)
+- [Landing Page CTAs](#landing-page-ctas)
+- [Sign-Up and Login Copy](#sign-up-and-login-copy)
+- [Progressive Disclosure in Onboarding](#progressive-disclosure-in-onboarding)
+- [Feature Discovery](#feature-discovery)
+- [Greenfield Checklist](#greenfield-checklist)
+- [Mature Codebase Checklist](#mature-codebase-checklist)
+- [Sources](#sources)
+
 Verified against: Nielsen Norman Group, Apple HIG, Shopify Polaris, Atlassian Design System
 
 ## CTA Button Labels
