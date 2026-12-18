@@ -1,5 +1,18 @@
 # Measure
 
+## Contents
+
+- [Lab and field](#lab-and-field)
+- [What to report for a gesture](#what-to-report-for-a-gesture)
+- [One interaction](#one-interaction)
+- [Harness](#harness)
+- [Memory](#memory)
+- [Worked example](#worked-example)
+- [A long frame](#a-long-frame)
+- [Flicker](#flicker)
+- [Name the work](#name-the-work)
+- [Smallest sampler](#smallest-sampler)
+
 Record the moment a person feels, in a way you can run again. DevTools explains a trace. A quoted before and after comes from the harness below, with DevTools closed. Opening DevTools changes the cost.
 
 Thresholds for this skill live here.
@@ -8,8 +21,8 @@ Thresholds for this skill live here.
 | --- | --- | --- |
 | One frame at 60 Hz | about 16.7 ms | Smoothness of a gesture |
 | Long task | over 50 ms on the main thread | Responsiveness. Blocking time is the part past 50 ms. |
-| Long animation frame | render update past 50 ms | Field diagnosis. Includes style and layout, and names scripts over 5 ms. Chrome 123+. |
-| INP | 200 ms or under is good | Interaction to the next paint, worst case in the field (p98) |
+| Long animation frame | render update past 50 ms | Field diagnosis. Includes style and layout, and names scripts over 5 ms. Chrome and Edge 123+ only. |
+| INP | 200 ms or under is good | Interaction to the next paint. A page view reports its longest interaction, minus one outlier per 50 interactions. The score is the 75th percentile of page views. |
 
 INP has three phases: input delay (the main thread was busy), processing (your handler), presentation (style, layout, paint). Fix the phase you measured. A worker does nothing for a presentation delay. One click or one key splits into those three numbers below. A pan stays on frame gaps.
 
@@ -44,7 +57,7 @@ State the sampler's own time. A sampler that does real work is part of the numbe
 
 ## One interaction
 
-A pan is frame gaps. One click or one key is an Event Timing entry: input delay, processing, and presentation as separate numbers. Source: the Event Timing editor's draft, 13 October 2026.
+A pan is frame gaps. One click or one key is an Event Timing entry: input delay, processing, and presentation as separate numbers. Source: the Event Timing editor's draft. The API is in Chrome, Edge, Firefox, and Safari 26.2 and later (Baseline since December 2025), so this measurement is not Chromium only.
 
 Drive it through the browser's input path (the test runner's mouse or keyboard). `dispatchEvent` is not trusted, and the spec ignores it. `pointermove` and `wheel` are not entries, so a pan is not this measurement. The keystroke script stays in [typing.md](./typing.md). The grid script stays in [grids.md](./grids.md). A burst stays in [streams.md](./streams.md). Audio and video stay in [audio-video.md](./audio-video.md).
 
@@ -118,7 +131,7 @@ The JS heap is one store. After you move pixels into blobs or decoded bitmaps, t
 | Renderer resident set | Blobs, decoded bitmaps, the whole process | Read it from outside the page (`ps`, or the browser's process list). The page can flatter itself. |
 | `performance.measureUserAgentSpecificMemory` | A real breakdown | Needs cross-origin isolation. One reading can take from under a second to many seconds. Useless as a live readout. |
 
-`performance.memory` on Chromium main, fetched 2026-10-22 (`memory_info.cc`, `window_performance.cc`, `content_switches.cc`). `--enable-precise-memory-info` is still that switch, and it still skips both the buckets and the cache. MDN, 21 August 2026: Chromium only.
+`performance.memory` on Chromium main, fetched 2026-10-22 (`memory_info.cc`, `window_performance.cc`, `content_switches.cc`). `--enable-precise-memory-info` is still that switch, and it still skips both the buckets and the cache. MDN marks it deprecated and non-standard, Chromium only.
 
 | Process | Reading |
 | --- | --- |

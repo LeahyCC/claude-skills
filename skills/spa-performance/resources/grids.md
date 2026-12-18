@@ -2,6 +2,19 @@
 
 Status: written
 
+## Contents
+
+- [Owns](#owns)
+- [Does not own](#does-not-own)
+- [Scan](#scan)
+- [The window](#the-window)
+- [Buffer](#buffer)
+- [Variable row height](#variable-row-height)
+- [The editor overlay](#the-editor-overlay)
+- [Past the browser's max height](#past-the-browsers-max-height)
+- [Canvas cells](#canvas-cells)
+- [Formula worker](#formula-worker)
+
 Sheets, admin tables, timelines. A row window still mounts every column in that row. The window is two axes.
 
 ## Owns
@@ -55,7 +68,7 @@ The spacer is the element the scrollbar measures. Its height is the sum of body 
 
 `scrollTop` is a pixel offset into the spacer. The row under it is the row whose prefix sum contains that pixel. `scrollLeft` is the same lookup on column widths. The prefix sums come from the height cache and the column widths below.
 
-AG Grid (36.2.0) renders the rows and columns in the viewport and drops the rest. Their illustration: 1,000 records and 20 columns, with 50 rows and 10 columns on screen, mounts those 500 cells. Column count is still the cost after the rows are windowed.
+AG Grid (37.0.0) renders the rows and columns in the viewport and drops the rest. Their illustration: 1,000 records and 20 columns, with 50 rows and 10 columns on screen, mounts those 500 cells. Column count is still the cost after the rows are windowed.
 
 Pinned columns sit on the left or right edge and do not scroll away. Pinned rows sit above or below the body. Both are the frozen bands in the diagram.
 
@@ -69,7 +82,7 @@ AG Grid's default `rowBuffer` is 10 rows before the first visible row and 10 aft
 
 `rowBuffer` of 0 is their switch for no pad. On a slow machine the next rows are not mounted when they enter the viewport, and the user sees a blank band.
 
-AG Grid does not add a column buffer. They say horizontal scrolling costs less CPU than vertical. That is their grid. If a horizontal fling shows a hole, the column pad is the same pixel measurement.
+AG Grid pads columns too, but in pixels, not a count: it renders the columns within 200px either side of the visible set, so a fast horizontal scroll shows fewer blank gaps. That is their grid. If a horizontal fling shows a hole, widen that pad.
 
 A buffer that is the size of the sheet mounts the sheet. The usual cause is a container height that is wrong: 0, or the document instead of the pane, so the "viewport" is huge and the pad adds more. Cap the number of mounted rows. Shrink the pad first. AG Grid will not render more than 500 rows unless `suppressMaxRenderedRowRestriction` is set. Their 500 is a crash guard for a bad height. It is not a canvas cutoff and not a buffer size. Pick the cap from the cell count you measured.
 
@@ -153,7 +166,7 @@ A canvas cell cannot host an input. Glide Data Grid draws the cell and sets `all
 
 MDN's `max-height` and `overflow` pages (checked 2026-10-22) do not state an engine limit on element size. `max-height` is an author constraint. The rule against hardcoding a cap is in [draw-less.md](./draw-less.md).
 
-AG Grid 36.2.0 says the limit is not published and differs by browser and version. They test the DOM when the grid starts and log `RowContainerHeightService: maxDivHeight`. Their reading on Chrome v118 was 32,000,000 px. That reading is not the cap you ship.
+AG Grid 37.0.0 says the limit is not published and differs by browser and version. They test the DOM when the grid starts and log `RowContainerHeightService: maxDivHeight`. Their reading on Chrome v118 was 32,000,000 px. That reading is not the cap you ship.
 
 Measure once, in the document, in the browser you ship. Read the probe, not a wrapper. A parent with a max height would make the test lie.
 
@@ -245,7 +258,7 @@ The worker is the one in [off-thread.md](./off-thread.md): reuse it, and do not 
 
 The engine and its dependency graph live in the worker. The first message can be the sheet. A keystroke sends the block that changed, not a copy of every cell.
 
-HyperFormula 3.5.0 stores that graph and recalculates the cells a change reaches. `setCellContents` takes the top-left address and the block, and returns the cells whose values changed (address and new value). That returned list is the paint. `batch` and `suspendEvaluation` / `resumeEvaluation` fold several edits into one pass.
+HyperFormula 4.0.0 stores that graph and recalculates the cells a change reaches. `setCellContents` takes the top-left address and the block, and returns the cells whose values changed (address and new value). That returned list is the paint. `batch` and `suspendEvaluation` / `resumeEvaluation` fold several edits into one pass. Version 4.0.0 replaced the GPLv3 license with a proprietary one, and the `gpl-v3` key no longer works. 3.x stays GPLv3. Check the license before you ship it in a worker.
 
 ```ts
 type DirtyBlock = {

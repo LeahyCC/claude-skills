@@ -31,7 +31,7 @@ getGeometry(shape: Shape) {
 - What is on screen, and when you plan the next pass: [draw-less.md](./draw-less.md).
 - Quote numbers from a production build with the host's dev overlays and your own panel closed. Say so if you didn't.
 
-## tldraw, fetched 2026-10-22
+## tldraw
 
 The SDK docs describe the current behavior. Re-read them before treating a default as permanent.
 

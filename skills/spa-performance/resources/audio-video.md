@@ -2,6 +2,17 @@
 
 Status: written
 
+## Contents
+
+- [Owns](#owns)
+- [Does not own](#does-not-own)
+- [Already settled](#already-settled)
+- [Support](#support)
+- [Clock](#clock)
+- [How many frames, and closing them](#how-many-frames-and-closing-them)
+- [What still cannot run on a worker](#what-still-cannot-run-on-a-worker)
+- [Lab](#lab)
+
 A frame budget does not apply here. The deadline is the device clock. [off-thread.md](./off-thread.md) routes here when the work is sound or encoded media. Do not put a live audio callback on the main thread or in a normal worker.
 
 ## Owns
@@ -26,7 +37,7 @@ Confirm the interface is present, then confirm the codec config with `isConfigSu
 
 ## Support
 
-Interface presence, from MDN browser-compat-data fetched 2026-10-22. This is not a codec matrix. Edge mirrors Chrome in that snapshot. Safari iOS is recorded as a mirror of desktop Safari, not as its own test.
+Interface presence, from MDN browser-compat-data. This is not a codec matrix. Edge mirrors Chrome in that snapshot. Safari iOS is recorded as a mirror of desktop Safari, not as its own test.
 
 | Interface | Chrome | Firefox | Safari |
 | --- | --- | --- | --- |
@@ -39,16 +50,17 @@ Interface presence, from MDN browser-compat-data fetched 2026-10-22. This is not
 | `HTMLVideoElement.requestVideoFrameCallback()` | 83 | 132 | 15.4 |
 | `MediaStreamTrackProcessor` | 94, partial | no | 18 |
 | `MediaStreamTrackGenerator` | 94 | no | no |
+| `VideoTrackGenerator` | no | no | 18 |
 
 WebCodecs codecs are a secure context. `isSecureContext` is false on a `file:` URL, so a check there fails closed.
 
-`AudioWorkletProcessor.process` on MDN, fetched the same day, still says blocks are always 128 frames and that a change is only planned. The Web Audio editor's draft (9 September 2026) already allows another size, and Chrome 153 ships the hint. The spec wins. Read the output array's `length` inside `process()`. `renderQuantumSize` is 0 until a `"hardware"` context has started, then the UA fills it in. Firefox and Safari do not expose the attribute, so on those browsers the block is still the default 128.
+`AudioWorkletProcessor.process` on MDN still says blocks are always 128 frames and that a change is only planned. The Web Audio editor's draft already allows another size, and Chrome 153 ships the hint. The spec wins. Read the output array's `length` inside `process()`. `renderQuantumSize` is 0 until a `"hardware"` context has started, then the UA fills it in. Firefox and Safari do not expose the attribute, so on those browsers the block is still the default 128.
 
-Chrome's partial `MediaStreamTrackProcessor` is the reverse of the mediacapture-transform draft (fetched 2026-10-22): the IDL says `DedicatedWorker` only, with no working-group agreement on also exposing it to `Window`. BCD's note says Chrome exposes it on `Window` instead of the worker. The spec's path is a `MediaStreamTrackHandle` (window or worker, transferable) and a processor constructed in the worker. Feature-detect the constructor in the worker before depending on it. There is also no agreement that a processor for an audio track should exist. Audio stays on the worklet.
+Chrome's partial `MediaStreamTrackProcessor` is the reverse of the mediacapture-transform draft: the IDL says `DedicatedWorker` only, with no working-group agreement on also exposing it to `Window`. BCD's note says Chrome exposes it on `Window` instead of the worker. The spec's path is a `MediaStreamTrackHandle` (window or worker, transferable) and a processor constructed in the worker. Feature-detect the constructor in the worker before depending on it. There is also no agreement that a processor for an audio track should exist. Audio stays on the worklet.
 
-`MediaStreamTrackGenerator` has no spec URL in BCD. Do not build a portable pipeline on it. The draft's generator is `VideoTrackGenerator`, dedicated worker only.
+`MediaStreamTrackGenerator` has no spec URL in BCD. Do not build a portable pipeline on it. The draft's generator is `VideoTrackGenerator`, dedicated worker only. Safari 18 ships that one and Chrome does not, so neither generator is portable yet. Safari Technology Preview also has `MediaStreamTrackHandle`.
 
-Codec strings have to be fully specified (`"avc1.4d0034"`, not `"h264"`). MDN's WebCodecs overview (page updated 2026-08-12) says hardware encoders are still uneven. Ask `VideoEncoder.isConfigSupported()` and `VideoDecoder.isConfigSupported()` (and the audio pair) with the config you will actually use. Publish that result. Do not copy a codec table out of a blog.
+Codec strings have to be fully specified (`"avc1.4d0034"`, not `"h264"`). MDN's WebCodecs overview (page updated 2026-08-12) says hardware encoders are still uneven. Chrome 158 on Windows moved hardware encoding to Direct3D 12 and added 10-bit HEVC and AV1 plus 4:4:4 and 4:2:2 profiles on supported GPUs. Availability depends on the GPU. Ask `VideoEncoder.isConfigSupported()` and `VideoDecoder.isConfigSupported()` (and the audio pair) with the config you will actually use. Publish that result. Do not copy a codec table out of a blog.
 
 ```ts
 export async function videoConfigWorks(
@@ -134,7 +146,7 @@ export function cancelDecode(decoder: VideoDecoder, held: VideoFrame[]): void {
 
 ## What still cannot run on a worker
 
-Checked against the IDL each spec exposed on 2026-10-22.
+Checked against the IDL each spec exposes.
 
 | Object | Where it actually runs |
 | --- | --- |

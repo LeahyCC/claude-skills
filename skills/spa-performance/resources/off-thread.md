@@ -1,5 +1,13 @@
 # Off the main thread
 
+## Contents
+
+- [Support](#support)
+- [Yield](#yield)
+- [Worker](#worker)
+- [OffscreenCanvas](#offscreencanvas)
+- [WebGPU](#webgpu)
+
 The main thread paints, lays out, and takes input. Anything else can leave, after [draw-less.md](./draw-less.md) has removed the work that should not happen at all.
 
 | Cost | Where it runs |
@@ -18,7 +26,7 @@ Worker startup is real. Keep a worker and reuse it. Do not put the first keystro
 
 ## Support
 
-MDN browser-compat-data 8.1.7, fetched 2026-10-22. Chrome on Android and Firefox on Android match desktop. Safari on iOS matches Safari.
+From MDN browser-compat-data. Chrome on Android and Firefox on Android match desktop. Safari on iOS matches Safari. Safari 27 still has no `scheduler.yield()`.
 
 | API | Chrome | Edge | Firefox | Safari |
 | --- | --- | --- | --- | --- |
