@@ -27,10 +27,10 @@ Keep the async layer thin. Fetch in the page, pass plain data down, and put the 
 
 ## Async Server Components
 
-The [Next.js Vitest guide](https://nextjs.org/docs/app/guides/testing/vitest) says Vitest does not support `async` Server Components and recommends E2E tests for them. With React 19.3 and RTL 16, rendering one as JSX inside `Suspense` does not throw and logs nothing. The fallback just stays on screen, so a `findBy` for the real content times out with no hint why:
+The [Next.js Vitest guide](https://nextjs.org/docs/app/guides/testing/vitest) says Vitest does not support `async` Server Components and recommends E2E tests for them. With React 19.3 and RTL 16, rendering one as JSX inside `Suspense` does not throw and does not fail the test. React only logs two `console.error` lines (`is an async Client Component` and `A component suspended inside an act scope`), which are easy to miss in a long run. The fallback stays on screen, so a `findBy` for the real content times out with no hint why:
 
 ```tsx
-// FAIL: stuck on "Loading" forever, no error
+// FAIL: stuck on "Loading" forever, no thrown error
 render(
   <Suspense fallback={<p>Loading</p>}>
     <OrdersPage />

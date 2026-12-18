@@ -18,16 +18,16 @@ const skill = join(root, 'skills/react-testing')
 
 // Keep in step with the versions named in skills/react-testing/SOURCES.md.
 const stack = {
-  vitest: '5.0.5',
-  '@vitejs/plugin-react': '6.1.2',
-  jsdom: '30.1.3',
+  vitest: '5.1.2',
+  '@vitejs/plugin-react': '6.3.1',
+  jsdom: '31.3.0',
   react: '19.3.1',
   'react-dom': '19.3.1',
   '@testing-library/react': '16.3.3',
   '@testing-library/dom': '10.4.2',
-  '@testing-library/user-event': '14.6.8',
-  '@testing-library/jest-dom': '7.0.1',
-  msw: '3.0.3',
+  '@testing-library/user-event': '14.6.15',
+  '@testing-library/jest-dom': '8.0.0',
+  msw: '3.0.11',
 }
 
 function markdownFiles(dir) {

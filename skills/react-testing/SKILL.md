@@ -2,7 +2,7 @@
 name: react-testing
 description: >
   Writes and reviews React component tests with Vitest 5, React Testing
-  Library 16, user-event 14, jest-dom 7, and MSW 3: query priority and
+  Library 16, user-event 14, jest-dom 8, and MSW 3: query priority and
   accessible names, asserting absence, user-event setup, findBy and waitFor
   rules, act warnings, the Vitest fake-timer hang, cleanup without globals,
   jsdom gaps, custom renders with providers, renderHook, MSW handlers and
@@ -68,10 +68,10 @@ writing or fixing a test
 | An absence check can never fail | `expect(queryBy...).toBeDefined()`: `null` is defined | [queries.md](./resources/queries.md#asserting-absence) |
 | Assertion runs before the click finished, at random | Missing `await` on a user-event call | [user-events.md](./resources/user-events.md#one-setup-per-test) |
 | Click handler fires twice, or a request is sent repeatedly | Side effect inside a `waitFor` callback, which retries | [async.md](./resources/async.md#waitfor-rules) |
-| `TypeError: window.matchMedia is not a function` | jsdom has no `matchMedia`, `ResizeObserver`, `IntersectionObserver`, `scrollIntoView`, or `dialog.showModal` | [setup.md](./resources/setup.md#what-jsdom-does-not-have) |
+| `TypeError: window.matchMedia is not a function` (or `ResizeObserver`, `scrollIntoView`, `showModal`) | jsdom has no `ResizeObserver`, `IntersectionObserver`, `scrollIntoView`, or `dialog.showModal`, and no `matchMedia` before 31.1 | [setup.md](./resources/setup.md#what-jsdom-does-not-have) |
 | Unhandled requests reach the real network after upgrading MSW | MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame` and ignores the old name | [network-and-mocks.md](./resources/network-and-mocks.md#msw-3-for-the-network) |
 | `vi.mock` factory says a variable is not defined | `vi.mock` is hoisted above the file's declarations; use `vi.hoisted` | [network-and-mocks.md](./resources/network-and-mocks.md#module-mocks-with-vimock) |
-| Async page stays on its `Suspense` fallback, no error | RTL cannot render async Server Components; await the function or use E2E | [server-components.md](./resources/server-components.md#async-server-components) |
+| Async page stays on its `Suspense` fallback, nothing throws | RTL cannot render async Server Components; await the function or use E2E | [server-components.md](./resources/server-components.md#async-server-components) |
 | `An update to X inside a test was not wrapped in act(...)` | A promise or timer settled after the test stopped waiting | [async.md](./resources/async.md#act-warnings) |
 
 ## Review checklist

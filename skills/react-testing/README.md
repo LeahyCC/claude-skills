@@ -1,6 +1,6 @@
 # react-testing
 
-React component tests with Vitest 5, React Testing Library 16, user-event 14, jest-dom 7, and MSW 3. Queries a user would use, events a user would make, waits that do not flake, mocks only at the edges, and what Server Components can and cannot do under RTL.
+React component tests with Vitest 5, React Testing Library 16, user-event 14, jest-dom 8, and MSW 3. Queries a user would use, events a user would make, waits that do not flake, mocks only at the edges, and what Server Components can and cannot do under RTL.
 
 Generic false-green test review stays in [gotchas](../gotchas/). What accessible markup should be stays in [wcag-accessibility](../wcag-accessibility/). Render speed stays in [react-performance](../react-performance/).
 
@@ -41,7 +41,7 @@ Version 0.1.0. 6 resource files.
 | "Use fake timers with `advanceTimers`" | Under Vitest that still hangs. Use `shouldAdvanceTime: true` too, and restore timers in `afterEach`. |
 | "RTL cleans up automatically" | Only with a global `afterEach`. Vitest's default config has none, so call `cleanup` in the setup file. |
 | "Mock `fetch`" | Mock the server with MSW, fail on unhandled requests, and test the error path. |
-| "Vitest can't test async Server Components" | It renders the fallback forever with no error. Await the component function for one layer, E2E for the rest. |
+| "Vitest can't test async Server Components" | It shows the fallback forever and the test does not fail. Await the component function for one layer, E2E for the rest. |
 
 Checked sources are in [SOURCES.md](./SOURCES.md).
 
