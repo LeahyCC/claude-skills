@@ -30,12 +30,12 @@ Version 0.2.0. Ten resources and one script.
 | [errors-and-device-loss.md](./resources/errors-and-device-loss.md) | How errors arrive, error scopes, labels, pipeline errors, device loss and recovery |
 | [buffers-and-textures.md](./resources/buffers-and-textures.md) | Upload paths, usage flags, alignment, dynamic offsets, mapping and readback, textures, mipmaps, zeroed memory, destroy |
 | [wgsl.md](./resources/wgsl.md) | Memory layout, the vec3 trap, uniform layout, address spaces, uniformity, overrides, extensions, precision, untrusted shaders |
-| [pipelines.md](./resources/pipelines.md) | Async creation, explicit layouts, bind group frequency, instancing, render bundles |
-| [render-basics.md](./resources/render-basics.md) | Coordinates and WebGL porting, vertex layouts, depth, culling, blending, MSAA, video frames |
+| [pipelines.md](./resources/pipelines.md) | Async creation, explicit layouts, bind group frequency, instancing, immediates, render bundles |
+| [render-basics.md](./resources/render-basics.md) | Coordinates and WebGL porting, vertex layouts, depth, culling, blending, MSAA, transient attachments, video frames |
 | [canvas.md](./resources/canvas.md) | Configure, one texture per frame, device-pixel sizing, React with Strict Mode, workers |
 | [compute.md](./resources/compute.md) | Workgroups, built-ins, limits, bounds checks, large dispatches, workgroup memory, barriers, atomics |
 | [profiling.md](./resources/profiling.md) | Which clock answers what, timestamp queries, quantization, reading the numbers |
-| [debugging-and-testing.md](./resources/debugging-and-testing.md) | `chrome://gpu`, debug markers, capture tools, naga, tests in Node with Dawn, headless Chrome, how far code was checked |
+| [debugging-and-testing.md](./resources/debugging-and-testing.md) | `chrome://gpu`, debug markers, capture tools, naga, tests in Node with Dawn, headless Chrome, TypeScript types, how far code was checked |
 | [scripts/wgsl-layout.mjs](./scripts/wgsl-layout.mjs) | Prints offset, size, and padding for every struct in a WGSL file, and flags uniform-layout errors. No dependencies. |
 
 10 resource files, 1 script.

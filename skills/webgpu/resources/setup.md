@@ -19,12 +19,12 @@ Sources are in [SOURCES.md](../SOURCES.md).
 | --- | --- | --- |
 | Chrome, Edge | 113 on Windows, macOS, ChromeOS | Linux: Intel Gen12 and newer from 144, NVIDIA on Wayland (driver 535.183.01 and newer) from 147, others behind a flag. Windows on ARM64 behind a flag. |
 | Chrome Android | 121 | Android 12 and newer on ARM, Qualcomm, and Intel GPUs. Imagination GPUs on Android 16 from 139. Samsung Xclipse not yet. |
-| Firefox | 141 on Windows | macOS from 147 (Apple silicon on Tahoe from 145). No Linux or Android release yet. |
+| Firefox | 141 on Windows | Apple silicon Macs from 147 (on macOS Tahoe from 145). Not on Intel Macs, Linux, or Android yet: Nightly or a flag only. |
 | Safari macOS, iOS, iPadOS, visionOS | 26 | |
 
 Workers have `navigator.gpu` in the same versions. Firefox leaves it out of service workers. `OffscreenCanvas.getContext('webgpu')` matches, but compat data still marks Firefox as Windows only for it. Test before you rely on that on a Mac.
 
-"Since" is the browser version. A user on that version can still get no adapter, for example on an old GPU or a blocklisted driver. Feature detection, not a version check, decides.
+"Since" is the browser version. A user on that version can still get no adapter, for example on an old GPU, a blocklisted driver, or an Android WebView whose app turned web graphics off. Feature detection, not a version check, decides.
 
 ## Detect, then fall back
 
@@ -103,7 +103,7 @@ The spec gives no fallback. Pick one by what you built:
 
 `featureLevel: 'compatibility'` reaches GPUs that only run OpenGL ES 3.1. Chrome shipped it in 146 on Android. ChromeOS on OpenGL ES 3.1 and Windows on Direct3D 11 are being explored. Firefox and Safari do not support it, and a browser that cannot enforce it gives you a core adapter instead.
 
-Limits are lower. `maxTextureDimension2D` is 4096, `maxComputeInvocationsPerWorkgroup` is 128, `maxUniformBufferBindingSize` is 16384, and the vertex stage has no storage buffers. If your shaders fit, request it and check `adapter.features.has('core-features-and-limits')` to know which you got.
+Limits are lower. `maxTextureDimension2D` is 4096, `maxComputeInvocationsPerWorkgroup` is 128, `maxUniformBufferBindingSize` is 16384, and the vertex stage has no storage buffers. If your shaders fit, request it and check `adapter.features.has('core-features-and-limits')` to know which you got. To test the compatibility path on a desktop, Chrome's `chrome://flags/#force-webgpu-adapter` runs WebGPU on OpenGL ES (see [debugging-and-testing.md](./debugging-and-testing.md)).
 
 ## Device
 

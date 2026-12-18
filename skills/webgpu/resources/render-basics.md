@@ -165,6 +165,30 @@ The MSAA texture, the pipeline, and the depth texture must all use the same samp
 
 `alphaToCoverageEnabled: true` in the multisample state gives soft edges to cut-out foliage without sorting. The first color target must have an alpha channel and a blendable format.
 
+### Transient attachments
+
+A texture that only lives inside one pass, like the MSAA color above or a depth buffer nothing reads later, can add `TRANSIENT_ATTACHMENT`. Tiled mobile GPUs can then keep it in tile memory and never write it out. Chrome shipped it in 146 and Firefox in 157, so detect it.
+
+```ts
+// Hint only. Browsers without the flag get a normal render attachment.
+const transient = 'TRANSIENT_ATTACHMENT' in GPUTextureUsage ? GPUTextureUsage.TRANSIENT_ATTACHMENT : 0
+
+const msaa = device.createTexture({
+  label: 'msaa.color',
+  size: [canvas.width, canvas.height],
+  format: canvasFormat,
+  sampleCount: 4,
+  usage: GPUTextureUsage.RENDER_ATTACHMENT | transient,
+})
+```
+
+| Rule | Spec says |
+| --- | --- |
+| Usage | Exactly `TRANSIENT_ATTACHMENT \| RENDER_ATTACHMENT`, nothing else |
+| Shape | 2D, one mip level, one layer, empty `viewFormats` |
+| In the pass | `loadOp: 'clear'` and `storeOp: 'discard'`, for depth and stencil too |
+| Never | A `resolveTarget`, or the canvas `usage` |
+
 ## Video frames
 
 `device.importExternalTexture({ source: video })` wraps a video frame without a copy. The shader reads it as `texture_external`, with `textureSampleBaseClampToEdge`.
@@ -208,4 +232,5 @@ When to decode on a worker and how to keep audio in sync are in the `spa-perform
 - [ ] Culling is on for closed meshes, and winding is checked
 - [ ] Blend state matches the canvas `alphaMode`
 - [ ] MSAA texture, pipeline, and depth texture share one sample count
+- [ ] Pass-only textures add `TRANSIENT_ATTACHMENT` when the browser has it, and are cleared and discarded
 - [ ] Video external textures and their bind groups are made each frame

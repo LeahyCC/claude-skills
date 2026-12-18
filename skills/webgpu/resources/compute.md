@@ -34,13 +34,17 @@ dispatchWorkgroups(4, 1, 1)          @workgroup_size(64)
 | `local_invocation_index` | `u32` | Same, flattened |
 | `workgroup_id` | `vec3u` | Which workgroup |
 | `num_workgroups` | `vec3u` | The dispatch size |
+| `global_invocation_index` | `u32` | Position in the whole grid, flattened. Needs the `linear_indexing` language extension. |
+| `workgroup_index` | `u32` | Which workgroup, flattened. Same extension. |
+
+`linear_indexing` shipped in Chrome 147. Check `navigator.gpu.wgslLanguageFeatures.has('linear_indexing')` before using its built-ins, and keep the `vec3u` path for other browsers. naga 31 does not parse them yet.
 
 ## Default limits
 
 | Limit | Default |
 | --- | --- |
 | `maxComputeInvocationsPerWorkgroup` | 256 (128 in compatibility mode) |
-| `maxComputeWorkgroupSizeX`, `Y` | 256 |
+| `maxComputeWorkgroupSizeX`, `Y` | 256 (128 in compatibility mode) |
 | `maxComputeWorkgroupSizeZ` | 64 |
 | `maxComputeWorkgroupsPerDimension` | 65535 |
 | `maxComputeWorkgroupStorageSize` | 16384 bytes |
@@ -101,6 +105,8 @@ pass.dispatchWorkgroups(x, y)
 // num is @builtin(num_workgroups). Then bounds-check i as before.
 let i = id.x + id.y * num.x * WG;
 ```
+
+Where `linear_indexing` is available, `@builtin(global_invocation_index)` is this same flat index, computed for you.
 
 ## Sharing inside a workgroup
 

@@ -10,6 +10,7 @@ The binding-frequency convention is from Brandon Jones's bind group guide. He is
 - Create pipelines async
 - Explicit layouts
 - Group by how often it changes
+- Immediates for small per-draw data
 - Render bundles
 - Checklist
 
@@ -93,7 +94,7 @@ const [mesh, outline] = await Promise.all([
 | --- | --- | --- |
 | `@group(0)` | Camera, time, viewport | Once per frame or pass |
 | `@group(1)` | Material: textures, sampler, material params | When the material changes |
-| `@group(2)` | Per object: transform | Every draw, or one buffer with a dynamic offset |
+| `@group(2)` | Per object: transform | Every draw, or one buffer with a dynamic offset. Immediates can replace this group. |
 
 `maxBindGroups` defaults to 4. A `setBindGroup` call leaves lower groups alone, so sorting draws by material means group 1 changes rarely.
 
@@ -116,6 +117,46 @@ fn vs(@location(0) pos: vec3f, @builtin(instance_index) i: u32) -> @builtin(posi
 pass.drawIndexed(indexCount, objectCount)
 ```
 
+## Immediates for small per-draw data
+
+Immediates pass a few bytes straight from the pass to the shader, with no buffer and no bind group. The default budget is 64 bytes (`maxImmediateSize`), which is one `mat4x4f`. Chrome shipped them in 149. Check `navigator.gpu.wgslLanguageFeatures.has('immediate_address_space')` and keep the dynamic-offset path for browsers without it.
+
+<!-- wgsl-prelude
+struct Frame { viewProj: mat4x4f }
+@group(0) @binding(0) var<uniform> frame: Frame;
+-->
+```wgsl
+struct ObjectData { model: mat4x4f }
+var<immediate> object: ObjectData; // no @group or @binding
+
+@vertex
+fn vs(@location(0) pos: vec3f) -> @builtin(position) vec4f {
+  return frame.viewProj * object.model * vec4f(pos, 1.0);
+}
+```
+
+```ts
+const layout = device.createPipelineLayout({
+  bindGroupLayouts: [frameLayout, materialLayout],
+  immediateSize: 64, // multiple of 4, at most device.limits.maxImmediateSize
+})
+
+// In the pass, after setPipeline:
+for (const obj of objects) {
+  pass.setImmediates(0, obj.model) // a Float32Array of 16
+  pass.drawIndexed(obj.indexCount)
+}
+```
+
+| Rule | What breaks it |
+| --- | --- |
+| Every byte the shader reads was set in this pass | A draw with unset bytes fails validation. Values survive `setPipeline`, but `executeBundles` clears them. |
+| Offset and data size are multiples of 4 | A bad size throws `OperationError`. A bad offset is a validation error. |
+| One immediate variable per entry point, with no arrays in it | Shader creation fails |
+| The layout's `immediateSize` is at least the shader's immediate variable | Pipeline creation fails. With `layout: 'auto'` the size is read from the shader. |
+
+`setImmediates` exists on render passes, compute passes, and render bundle encoders.
+
 ## Render bundles
 
 A `GPURenderBundle` records draw commands once and replays them with `executeBundles`. Use it for a static part of the scene drawn the same way every frame. It saves the JavaScript cost of the calls. It does not make the GPU faster.
@@ -127,3 +168,4 @@ A `GPURenderBundle` records draw commands once and replays them with `executeBun
 - [ ] Bind groups shared across pipelines come from an explicit layout
 - [ ] Groups are ordered from least to most frequently changed
 - [ ] Many copies of one mesh are one instanced draw
+- [ ] Immediates are used only after detecting `immediate_address_space`, with a fallback path

@@ -33,7 +33,9 @@ let skipped = 0
 const failures = []
 
 for (const file of markdownFiles(join(root, 'skills'))) {
-  const text = readFileSync(file, 'utf8')
+  // A Windows checkout with core.autocrlf has CRLF endings, which the \n-only
+  // pattern below would never match. Normalize so the check cannot pass on zero blocks.
+  const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
   // An optional HTML comment, blank lines, then the wgsl block.
   const block = /(?:<!--\s*(wgsl-prelude\n[\s\S]*?|wgsl-check:[^\n]*?)\s*-->\n\s*)?```wgsl\n([\s\S]*?)```/g
   for (const m of text.matchAll(block)) {
@@ -65,4 +67,8 @@ for (const file of markdownFiles(join(root, 'skills'))) {
 }
 
 console.log(`\n${checked} compiled, ${skipped} skipped, ${failures.length} failed`)
+if (checked === 0) {
+  console.error('No wgsl blocks found. The pattern or the docs changed, so this run proves nothing.')
+  process.exit(1)
+}
 process.exit(failures.length ? 1 : 0)
