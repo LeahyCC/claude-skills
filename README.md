@@ -8,7 +8,6 @@
 <p align="center">
   <a href="https://github.com/LeahyCC/claude-skills/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/LeahyCC/claude-skills/validate.yml?branch=main&label=checks" alt="Checks" /></a>
   <a href="#skills"><img src="https://img.shields.io/badge/skills-20-e8875f" alt="20 skills" /></a>
-  <a href="https://skills.sh/leahycc/claude-skills"><img src="https://skills.sh/b/LeahyCC/claude-skills" alt="skills.sh" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
 </p>
 
@@ -58,14 +57,14 @@ curl -sL https://raw.githubusercontent.com/LeahyCC/claude-skills/main/.claude/co
 
 Docs change after a model has learned them. In December 2026 I re-read every skill here against its current sources, and some of it was wrong:
 
-| Skill | What it said | What the source says | Fix |
+| Area | What the skill said | What the source says | Fix |
 | --- | --- | --- | --- |
-| nextjs-app-router | An `opengraph-image` file beats the page's metadata | The page's own `openGraph.images` wins | [#51](https://github.com/LeahyCC/claude-skills/pull/51) |
-| wcag-accessibility | 2.2.1 Timing Adjustable has a security exception | It has three exceptions. Security is not one | [#62](https://github.com/LeahyCC/claude-skills/pull/62) |
-| seo | An hreflang example listing only the other languages | Every version must list itself and all the others, or Google ignores the tags | [#56](https://github.com/LeahyCC/claude-skills/pull/56) |
-| react-performance | Use the `recommended-latest` lint preset for the React Compiler | `recommended` has the compiler rules. `-latest` adds experimental ones | [#52](https://github.com/LeahyCC/claude-skills/pull/52) |
-| typescript-safety | TS 7.1 is in beta | 7.1.2 shipped the day of the review | [#54](https://github.com/LeahyCC/claude-skills/pull/54) |
-| webgpu | Its WGSL check passed | On Windows it found zero shaders and passed anyway. It now fails on zero | [#58](https://github.com/LeahyCC/claude-skills/pull/58) |
+| Next.js | An `opengraph-image` file beats the page's metadata | The page's own `openGraph.images` wins | [#51](https://github.com/LeahyCC/claude-skills/pull/51) |
+| WCAG | 2.2.1 Timing Adjustable has a security exception | It has three exceptions. Security is not one | [#62](https://github.com/LeahyCC/claude-skills/pull/62) |
+| SEO | An hreflang example listing only the other languages | Every version must list itself and all the others, or Google ignores the tags | [#56](https://github.com/LeahyCC/claude-skills/pull/56) |
+| React | Use the `recommended-latest` lint preset for the React Compiler | `recommended` has the compiler rules. `-latest` adds experimental ones | [#52](https://github.com/LeahyCC/claude-skills/pull/52) |
+| TypeScript | TS 7.1 is in beta | 7.1.2 shipped the day of the review | [#54](https://github.com/LeahyCC/claude-skills/pull/54) |
+| WebGPU | Its WGSL check passed | On Windows it found zero shaders and passed anyway. It now fails on zero | [#58](https://github.com/LeahyCC/claude-skills/pull/58) |
 
 That review took 22 pull requests ([#51](https://github.com/LeahyCC/claude-skills/pull/51) to [#72](https://github.com/LeahyCC/claude-skills/pull/72)). Each skill's `SOURCES.md` lists what was checked, against which page, on which date.
 
@@ -125,11 +124,11 @@ That review took 22 pull requests ([#51](https://github.com/LeahyCC/claude-skill
 
 ```mermaid
 flowchart LR
-  A[Official spec,<br/>docs, releases] --> B[Skill text<br/>cites the source]
-  B --> C[SOURCES.md<br/>dated per section]
-  B --> D[CI compiles and<br/>runs the examples]
-  C --> E[Re-check when<br/>a release lands]
-  E --> B
+  A[A release or<br/>spec changes] --> B[Re-read the<br/>official page]
+  B --> C[Fix the skill,<br/>cite the page]
+  C --> D[Date it in<br/>SOURCES.md]
+  D --> E[CI runs<br/>the examples]
+  E --> F[Merged]
 ```
 
 Each claim links the page it came from. A blog post only fills a gap when no official source covers it.

@@ -21,6 +21,6 @@
     <text x="712" y="230" fill="#cf222e">x</text><text x="736" y="230" fill="#1f2328">WCAG</text><text x="852" y="230" fill="#59636e">2.2.1 exception that does not exist</text>
     <text x="712" y="264" fill="#cf222e">x</text><text x="736" y="264" fill="#1f2328">hreflang</text><text x="852" y="264" fill="#59636e">example Google would ignore</text>
     <text x="712" y="298" fill="#cf222e">x</text><text x="736" y="298" fill="#1f2328">WebGPU</text><text x="852" y="298" fill="#59636e">check passed on zero shaders</text>
-    <text x="712" y="322" fill="#1a7f37">ok</text><text x="736" y="322" fill="#1f2328">fixed, sourced and merged</text>
+    <text x="712" y="334" fill="#1a7f37">ok</text><text x="736" y="334" fill="#1f2328">fixed, sourced and merged</text>
   </g>
 </svg>
