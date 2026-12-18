@@ -57,7 +57,7 @@ Simon Willison's lethal trifecta, adopted by OWASP LLM01:2026, is the pre-deploy
 
 High-impact exploitation needs all three. Remove one. The usual removal is (3): the call that reads the untrusted page has no send, pay, delete, or webhook tool. A later call can send, and that call does not see the page.
 
-OWASP also cites Meta's Rule of Two (2025) and the CISA / Five Eyes endorsement of it: untrusted input, sensitive data, and state change. A feature with all three needs a per-action human approval whose record lives outside the transcript. A feature with two of the three needs an explicit residual-risk note in the design.
+OWASP mitigation 8 also sets Meta's Rule of Two (2025) as a floor, and says NIST AI 100-2 E2025 and the CISA, FBI, NSA, and ACSC OT guidance endorse it: untrusted input, sensitive data, and state change. A feature with all three needs a per-action human approval whose record lives outside the transcript. A feature with two of the three needs an explicit residual-risk note in the design.
 
 ## Separate the Call That Reads from the Call That Acts
 
@@ -156,10 +156,10 @@ These are the patterns to design against. Details and links are in the [incident
 | Pattern | What happened, in short | Control on this page |
 |---------|-------------------------|----------------------|
 | Trusted-surface indirect injection | Text in an issue, ticket, or package README, read by an agent that holds the user's credentials | No elevated tool on the call that reads attacker-writable text |
-| Zero-click mail and documents | A message the user did not have to open still reached a workspace model (EchoLeak, cited by OWASP ASI01 and LLM01) | Inbound mail is data. The reader has no exfiltration tool |
-| Fetched pages on abandoned domains | Agent search results pointed at domains nobody owned (AIR Security, 23 Oct 2026) | A search hit is untrusted data, including the HTML the user never sees |
+| Zero-click mail and documents | A message the user did not have to open still reached a workspace model (EchoLeak, Microsoft 365 Copilot, CVE-2025-32711; OWASP LLM01 scenario 7) | Inbound mail is data. The reader has no exfiltration tool |
+| Fetched pages on abandoned domains | 36 sites returned to agents sat on domains nobody owned (AIR Security, 23 Oct 2026) | A search hit is untrusted data, including the HTML the user never sees |
 | Hidden page text | Reader-invisible instruction blocks on public help pages (Redact, 19 Oct 2026) | Index the text you fetched, not the text the browser painted |
-| Self-copying instructions | Research finding: injections that ask the model to repeat themselves into mail, files, or comments (OpenAI, published 28 Sep 2026) | The model has no free-form send or commit tool |
+| Self-copying instructions | Research finding: injections that ask the model to repeat themselves into mail, files, or comments (OpenAI, as reported 28 Sep 2026) | The model has no free-form send or commit tool |
 
 Do not add a corpus of sample injections to the repo to "test the prompt." OWASP LLM01:2026 mitigation 11: static payloads understate adaptive attackers. Test the architecture: given a hostile document, which tools exist, and which credentials do they carry?
 
@@ -179,6 +179,6 @@ Do not add a corpus of sample injections to the repo to "test the prompt." OWASP
 
 - OWASP Top 10 for LLM Applications 2026, LLM01:2026 Prompt Injection, including the lethal trifecta (Willison, 2025) and Rule of Two (Meta AI, 2025)
 - OWASP Top 10 for Agentic Applications 2026, ASI01 Agent Goal Hijack
-- OWASP LLM Prompt Injection Prevention Cheat Sheet. Where it conflicts with LLM01:2026, follow LLM01:2026
-- Invariant Labs (2025) and General Analysis (2025), as cited in OWASP LLM01 scenario 9
-- EchoLeak, as cited in OWASP ASI01 and LLM01 scenario 7 (Aim Security / Reddy & Gujral, 2025)
+- OWASP LLM Prompt Injection Prevention Cheat Sheet. Where it conflicts with LLM01:2026, follow LLM01:2026. It now says input screening and text labels are not a security boundary
+- Invariant Labs (2025, [GitHub MCP Exploited](https://invariantlabs.ai/blog/mcp-github-vulnerability)) and General Analysis (2025), as cited in OWASP LLM01 scenario 9
+- EchoLeak, as cited in OWASP LLM01 scenario 7 (Reddy and Gujral, 2025, [arXiv 2509.10540](https://arxiv.org/abs/2509.10540))

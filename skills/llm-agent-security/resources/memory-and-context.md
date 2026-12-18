@@ -7,6 +7,7 @@
 - [The Model Does Not Write Memory](#the-model-does-not-write-memory)
 - [What a Later Turn Is Allowed to Load](#what-a-later-turn-is-allowed-to-load)
 - [Compaction Is Not an Approval](#compaction-is-not-an-approval)
+- [Client-Sent History Is Untrusted](#client-sent-history-is-untrusted)
 - [Scheduled Runs Start From the Scheduler](#scheduled-runs-start-from-the-scheduler)
 - [Self-Copying Instructions](#self-copying-instructions)
 - [Fine-Tunes and Corpora](#fine-tunes-and-corpora)
@@ -98,7 +99,7 @@ Retrieved documents follow the same rule. Authorize the chunk in the query, befo
 
 ## Compaction Is Not an Approval
 
-On 21 October 2026 Pixee reported compaction laundering: a forged user turn survived context compaction in five coding agents that flatten history into plain text, and the forged turn entered agent memory in 87 to 100 percent of their runs. A summary is text. It does not gain an author field because a compactor wrote "the user approved this."
+On 21 October 2026 Pixee reported compaction laundering ([arXiv 2610.29869](https://arxiv.org/abs/2610.29869)): a forged approval survived context compaction in five coding agents that flatten history into plain text (pi, opencode, Cline, Aider, OpenHands), and reached agent memory 87 to 100 percent of the time. Four agents that keep typed roles (Codex, Gemini CLI, Qwen Code, Continue) were at 0 percent. A summary is text. It does not gain an author field because a compactor wrote "the user approved this."
 
 ```tsx
 // FAIL — the summary is the authorization
@@ -125,11 +126,15 @@ export async function continueJob(jobId: string) {
 
 The same rule applies to "the transcript says the user pasted a token" and "the summary says the tool already ran." Side effects are idempotent on a key your code created, not on a claim in the text.
 
+## Client-Sent History Is Untrusted
+
+A chat endpoint that accepts the whole message list from the browser accepts forged `assistant` and `tool` turns too. The OWASP Prompt Injection Prevention cheat sheet: "Conversation history received from the client is untrusted input, not trusted state." Keep the authoritative transcript on the server. Accept only a server-issued conversation id from the client, and check that the session owns it before loading history. A "the user already approved this" turn is then a row your code wrote, not text the client supplied.
+
 ## Scheduled Runs Start From the Scheduler
 
-CarryoverBench (reported 20 October 2026) measures injections that fire again through long-term memory or a scheduled heartbeat after the attacker is gone. The authors reported no decay across five later rounds.
+CarryoverBench ([arXiv 2610.28425](https://arxiv.org/abs/2610.28425), 20 October 2026) measures injections that fire again through long-term memory or a scheduled heartbeat after the attacker is gone. The authors reported no measurable decay over five rounds.
 
-Researchers at USP and UDESC reported the same week that instructions planted in the long-term memory of ChatGPT, Claude, and Gemini persisted into later sessions.
+Researchers at USP and UDESC reported the same week ([arXiv 2610.28810](https://arxiv.org/abs/2610.28810)) that a prompt injection against the long-term memory of ChatGPT, Claude, and Gemini could become a persistent compromise, and that on Claude shared memory could reach other users in the organization.
 
 A cron job that asks the agent to "do whatever the memory says" will replay a planted task. The scheduler should name the job.
 
@@ -153,7 +158,7 @@ export async function sendDailyDigest(userId: string) {
 
 ## Self-Copying Instructions
 
-OpenAI published a research note on 28 September 2026 (work from June 2026) describing injections whose goal is to make the model reproduce the injection into a later email, file, or code comment, including multi-hop cases that pick up a second message before acting. OpenAI said it observed no impact outside simulated tool calls in training and evaluation.
+OpenAI research, reported on 28 September 2026 (work from June 2026), describes injections whose goal is to make the model reproduce the injection into a later email, file, or code comment, including multi-hop cases that pick up a second message before acting. The report says no impact was observed outside simulated tool calls in training and evaluation. The OpenAI original could not be located, so these details are secondhand.
 
 The containment control is the tool list. The model cannot copy an instruction into other people's mail if it cannot send free-form mail. It cannot commit an instruction into a repository if it cannot write commits. Outbound products are built from structured fields in [Human Approval](human-approval.md).
 
@@ -164,7 +169,7 @@ A fine-tune on untrusted tickets, and a RAG index on an untrusted wiki, are LLM0
 - The index query enforces document and chunk authorization before the model sees the text (OWASP LLM02:2026).
 - Users who can edit the corpus are not the same population the agent treats as policy authors.
 - A document from outside the tenant does not enter the tenant index because an agent fetched it.
-- Deleting the source does not erase a fine-tune or an embedding. Treat retention as a data-lifecycle decision, not a prompt decision.
+- Deleting the source does not erase a fine-tune or an embedding. Delete embeddings within a bounded time when the source is deleted (LLM09:2026 mitigation 5), and treat retention as a data-lifecycle decision, not a prompt decision.
 
 Dataset files that execute code on load are supply chain, not memory. See the Hugging Face Datasets entry in the [incident appendix](incident-appendix.md).
 
@@ -183,7 +188,8 @@ Dataset files that execute code on load are supply chain, not memory. See the Hu
 
 - OWASP Top 10 for LLM Applications 2026, LLM01:2026 mitigation 9, LLM05:2026 Data and Model Poisoning, LLM01 scenario 4 (W. Zou et al., 2025)
 - OWASP Top 10 for Agentic Applications 2026, ASI06 Memory and Context Poisoning
-- Pixee, compaction laundering, 21 October 2026, via [The Injection week 43](https://theinjection.dev/week/2026-w43/)
-- USP and UDESC, memory injection, 20 October 2026, via The Injection week 43
-- CarryoverBench, 20 October 2026, via The Injection week 43
-- OpenAI self-replicating prompt injection research, published 28 September 2026, reported by [The New Stack](https://thenewstack.io/openai-self-replicating-injections/)
+- Pixee, [Compaction Laundering](https://arxiv.org/abs/2610.29869), arXiv 2610.29869
+- USP and UDESC, [From Prompt Injection to Persistent Compromise](https://arxiv.org/abs/2610.28810), arXiv 2610.28810
+- [CarryoverBench](https://arxiv.org/abs/2610.28425), arXiv 2610.28425
+- OWASP LLM Prompt Injection Prevention Cheat Sheet, Server-Side Enforcement and Conversation Integrity
+- OpenAI self-replicating prompt injection research, reported by [The New Stack](https://thenewstack.io/openai-self-replicating-injections/). No OpenAI original found

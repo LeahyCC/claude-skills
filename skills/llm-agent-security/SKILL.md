@@ -29,9 +29,9 @@ Use this skill when a change lets a model see untrusted content, or lets an agen
 - [Review Checklist](#review-checklist)
 - [What This Skill Does Not Contain](#what-this-skill-does-not-contain)
 
-Where a cheat sheet still describes a delimiter, a filter, or a second model call as the defense, follow the 2026 Top 10. Those controls are partial. OWASP LLM01:2026 states that prompt injection is intrinsic: a model does not separate instructions from data, and no reliable prevention exists today (consistent with NIST 2025, NCSC 2025, and Debenedetti et al., 2025). Design the system so a bypassed instruction boundary cannot move credentials, data, or side effects.
+The AI Agent Security cheat sheet still lists delimiters, content filters, and a separate LLM call as defenses. The Prompt Injection Prevention cheat sheet now says input screening and text labels are not a security boundary. Where either treats those controls as the defense, follow the 2026 Top 10. They are partial. OWASP LLM01:2026 states that prompt injection is intrinsic: a model does not separate instructions from data, and no reliable prevention exists today (consistent with NIST 2025, NCSC 2025, and Debenedetti et al., 2025). Design the system so a bypassed instruction boundary cannot move credentials, data, or side effects.
 
-The 2026 LLM list renumbered several 2025 entries. Excessive Agency is LLM03:2026 (it was LLM06:2025). Supply Chain is LLM04:2026. Improper Output Handling is LLM10:2026. The Agentic Top 10 PDF still cites the 2025 numbers in places. This skill uses the 2026 ids.
+The 2026 LLM list renumbered several 2025 entries. Excessive Agency is LLM03:2026 (it was LLM06:2025). Supply Chain is LLM04:2026. Improper Output Handling is LLM10:2026. The Agentic Top 10 pages still cite 2025 numbers in places (ASI02 names LLM06:2025 Excessive Agency, ASI04 names LLM03:2025 Supply Chain). This skill uses the 2026 ids.
 
 HTTP authentication, SSRF allowlists, CSP, and the Next.js AI SDK tool handler stay in [api-security](../api-security/SKILL.md). The signed approval on that handler is [AI Tools](../api-security/resources/ai-tools.md). This skill is the rest of the boundary: what enters the prompt, memory, compaction, install-time packages, MCP identity, and output sinks.
 

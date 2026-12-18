@@ -186,7 +186,7 @@
         "web-development"
       ],
       "metadata": {
-        "verified_against": "OWASP Top 10 for LLM Applications 2026, OWASP Top 10 for Agentic Applications 2026, OWASP Cheat Sheet Series (LLM Prompt Injection Prevention, AI Agent Security). Scoped in skills/llm-agent-security/SOURCES.md (checked 2026-10-24).",
+        "verified_against": "OWASP Top 10 for LLM Applications 2026, OWASP Top 10 for Agentic Applications 2026, OWASP Cheat Sheet Series (LLM Prompt Injection Prevention, AI Agent Security), MCP specification 2026-07-28, Claude Code security docs. Scoped in skills/llm-agent-security/SOURCES.md (checked 2026-12-17).",
         "resource_files": 8,
         "install": "npx skills add LeahyCC/claude-skills@llm-agent-security"
       }

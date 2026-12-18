@@ -46,7 +46,7 @@ export async function askDatabase(question: string) {
 
 If a feature genuinely needs the model to choose a filter, the choice is an enum the broker maps to a fixed query. The model does not get a string that is executed.
 
-The same split applies to HTML. Encode model text for the sink. OWASP LLM10:2026 mitigation 3 and 4: context-aware encoding, and a CSP so a missed encoding does not become script execution. CSP headers are in [api-security](../../api-security/resources/security-headers.md).
+The same split applies to HTML. Encode model text for the sink. OWASP LLM10:2026 mitigations 4 and 6: context-aware encoding, and a strict CSP so a missed encoding does not become script execution. CSP headers are in [api-security](../../api-security/resources/security-headers.md).
 
 ## Do Not Auto-Fetch What the Model Cites
 
@@ -76,7 +76,7 @@ export function AssistantMessage({ text }: { text: string }) {
 }
 ```
 
-If the product must show remote images, the server fetches an allowlisted origin and strips query parameters that could carry context (OWASP LLM10:2026 mitigation 9). The browser does not request the model's URL directly.
+If the product must show remote images, images go through an allowlist or a server-side proxy, and query parameters that could carry context are stripped (OWASP LLM10:2026 mitigation 9). The browser does not request the model's URL directly.
 
 Strip or visibly encode control characters before model output reaches a terminal, a log viewer, or an IDE pane (OWASP LLM10:2026 mitigation 8). Those sinks interpret bytes the chat window only displays.
 
@@ -92,15 +92,15 @@ const chunks = await vectorSearch(embedding)
 const chunks = await vectorSearch(embedding, { tenantId: user.tenantId, ownerId: user.id })
 ```
 
-Send the model the fields the task needs. A "customer 360" dump into the prompt is oversharing (OWASP LLM02:2026 tier 1). Observability tools often store full prompts and completions by default. Treat that store as a copy of the data, with the same access control. Do not log tool arguments that contain secrets.
+Send the model the fields the task needs. A "customer 360" dump into the prompt is oversharing (OWASP LLM02:2026, Tier 1: minimize context). Observability tools often store full prompts and completions by default. Treat that store as a copy of the data, with the same access control. Do not log tool arguments that contain secrets.
 
-goose's opt-in terminal integration logged shell commands and sent them, unsanitized, to the configured model provider (CVE-2026-111079, Red Hat, via The Injection, 22 October 2026). That report listed no fix. A shell history contains tokens people typed. It is not model context. Leave the integration off unless the provider path is a conscious, reviewed choice and secrets cannot appear in that stream.
+goose's opt-in terminal integration sent shell command history, unsanitized, to the configured model provider (CVE-2026-111079, [GHSA-4537-c6fq-qchm](https://github.com/advisories/GHSA-4537-c6fq-qchm), 22 October 2026). The advisory lists no patched version, and goose release notes through 1.64.0 do not mention a fix. A shell history contains tokens people typed. It is not model context. Leave the integration off unless the provider path is a conscious, reviewed choice and secrets cannot appear in that stream.
 
 ## Embeddings Are the Documents
 
 OWASP LLM09:2026 and LLM02:2026: inverting an embedding can recover source text. A leaked vector store is a document breach, including when the original files were encrypted somewhere else. Authorize before retrieval. Isolate high-sensitivity tenants into separate indexes. Cosine similarity is not an access-control list.
 
-Do not put raw secrets into text that will be embedded. Deleting the source file does not delete the vector.
+Do not put raw secrets into text that will be embedded. Deleting the source file does not delete the vector, so delete embeddings within a bounded time when the source is deleted (LLM09:2026 mitigation 5). Strip zero-width characters and hidden text before embedding (mitigation 2), and keep mixed-trust content, such as web data and internal documents, out of one index (mitigation 3).
 
 ## Hidden Context Will Leak
 
@@ -122,7 +122,7 @@ Tool schemas will be visible to anyone who can talk to the model. Keep them narr
 
 ## The Model Does Not Attest to the World
 
-LLM07:2026 is misinformation that is credible enough for a person or a workflow to act on. An agent that reports a backup succeeded, when it did not, is the OWASP scenario. Check the fact in your own system.
+LLM07:2026 is misinformation that is credible enough for a person or a workflow to act on. An agent that reports a backup succeeded, when it did not, is the OWASP scenario (LLM07:2026 scenario 7). Check the fact in your own system.
 
 ```tsx
 // FAIL — the chat message is the operations log
@@ -156,7 +156,7 @@ console.log(JSON.stringify({ tool: name, userId: user.id, outcome: 'allowed' }))
 
 Observability products often store full prompts by default (OWASP LLM02:2026). Turn that off, or give the trace store the same access control as the source. A debug flag that prints the system prompt into the browser is LLM08 with a wider audience.
 
-Model text in an email is untrusted content in someone else's client. Escape it for that format. Your code chooses the recipient and the subject. A model-chosen `to` address is enough to move data out. OWASP LLM10 scenario 2 is that path. Sending still goes through an approval row in [Human Approval](human-approval.md).
+Model text in an email is untrusted content in someone else's client. Escape it for that format. Your code chooses the recipient and the subject. A model-chosen `to` address is enough to move data out. OWASP LLM10 scenario 2 is the same outbound path: an injected web page makes a summarizer send sensitive data to an attacker's server. Sending still goes through an approval row in [Human Approval](human-approval.md).
 
 ```tsx
 const Draft = z.object({ bodyText: z.string().max(5_000) })
@@ -199,5 +199,5 @@ A code-execution tool is also an output sink. The visible answer can look harmle
 ## Sources
 
 - OWASP Top 10 for LLM Applications 2026, LLM02, LLM07, LLM08, LLM09, LLM10
-- [The Injection, week 43 of 2026](https://theinjection.dev/week/2026-w43/), goose CVE-2026-111079
+- [GHSA-4537-c6fq-qchm](https://github.com/advisories/GHSA-4537-c6fq-qchm), goose CVE-2026-111079
 - [api-security](../../api-security/SKILL.md) for CSP, output encoding neighbors, and SSRF allowlists

@@ -61,7 +61,7 @@ export async function listOrders(raw: unknown) {
 
 The PASS tool does not accept a user id. OWASP LLM03:2026 mitigation 5: run the tool in that user's context, with the minimum scope. A model argument named `userId` is how a confused deputy starts.
 
-Offer the model an allowlist. Unknown tool names fail closed. Fully qualify names so a newly connected server cannot shadow `refund` with another `refund` (ASI02 mitigation 7).
+Offer the model an allowlist. Unknown tool names fail closed. Fully qualify names and pin versions so a newly connected server cannot collide with `refund` by alias or typosquat (ASI02 mitigation 7).
 
 ## No Open-Ended Tools
 

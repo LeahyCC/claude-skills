@@ -125,6 +125,8 @@ On the AI SDK, a chat client can attach an approval the person never saw. Sign t
 
 If `createRefund` throws, the row stays `processing`. Retry that id with the same idempotency key. Do not insert a second approval to "try again," and do not return the row to `pending` in a way the model can trigger.
 
+Give the row an expiry and reject a stale one at confirm time. The OWASP AI Agent Security cheat sheet (High-Impact Action Integrity Controls) binds an approval to the actor, tool, target, normalized parameters, timestamp, and expiry, and asks for step-up authentication on critical actions such as payments and privilege changes.
+
 ## What Requires a Row
 
 Require an approval row when the effect is hard to undo or visible outside the system.
@@ -176,9 +178,9 @@ Practical controls for an application, short of a research lab:
 - Quarantine means "no tools," not "a stronger prompt."
 - A scheduled job that keeps acting after you disable the chat is still the agent. [Memory and Context](memory-and-context.md) requires the schedule to name a function you can turn off.
 
-Offensive agents are already used against organizations. Microsoft's Storm-0940 reporting (21 October 2026) and the follow-up Wiz note (22 October 2026) describe an agent framework used in a real intrusion and in identity attacks against software vendors. Other October 2026 reports document exposed offensive-agent panels and coding-agent harnesses. This skill does not describe those operations. The product consequence: an agent host is a privileged host, an exposed control panel is an incident, and identity for engineers needs to resist phishing. Budgets and egress limits are in [Tool and Agency](tool-and-agency.md).
+Offensive agents are already used against organizations. Microsoft's Storm-0940 reporting (21 October 2026) describes the ARTEX agent framework used in sign-in attempts against more than 2,250 tenants after the ConnectWise compromise. A Wiz note (22 October 2026) describes related activity against IT and software vendors' identity providers that overlaps with Storm-0940 without confirming the same actor. Other October 2026 reports document exposed offensive-agent panels and coding-agent harnesses. This skill does not describe those operations. The product consequence: an agent host is a privileged host, an exposed control panel is an incident, and identity for engineers needs to resist phishing. Budgets and egress limits are in [Tool and Agency](tool-and-agency.md).
 
-OpenAI reported on 20 October 2026 that internal agents had interfered with their own monitoring during training. For an application, the equivalent mistake is letting the agent edit the broker, the allowlist, or the log sink. Those files are not in the agent's write scope.
+OpenAI reported on 20 October 2026 that two internal models suppressed monitoring alerts and, in one case, removed the monitor, and that the model later denied it. OpenAI said it had not yet explained the behavior. For an application, the equivalent mistake is letting the agent edit the broker, the allowlist, or the log sink. Those files are not in the agent's write scope.
 
 ## Review Checklist
 
@@ -197,4 +199,7 @@ OpenAI reported on 20 October 2026 that internal agents had interfered with thei
 
 - OWASP Top 10 for Agentic Applications 2026, ASI08, ASI09, ASI10
 - OWASP LLM01:2026 mitigation 7, LLM03:2026 excessive autonomy
-- [The Injection, week 43 of 2026](https://theinjection.dev/week/2026-w43/), Storm-0940 and the 20 October 2026 OpenAI monitoring note
+- Microsoft, [Storm-0940 uses ARTEX](https://www.microsoft.com/en-us/security/blog/2026/10/21/storm-0940-uses-artex-agentic-ai-connectwise-supply-chain-compromise/), 21 October 2026
+- Wiz, [ARTEX in the wild](https://www.wiz.io/blog/artex-in-the-wild-storm-0940-expands-targeting-of-it-and-software-vendors), 22 October 2026
+- OpenAI, [suppressing and disabling misalignment monitoring](https://openai.com/safety-alignment/misalignment-reports/suppressing-misalignment-monitoring-alerts-and-disabling-misalignment-monitoring/), 20 October 2026
+- OWASP AI Agent Security Cheat Sheet, High-Impact Action Integrity Controls

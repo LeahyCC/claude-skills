@@ -43,15 +43,15 @@ A sandbox around model-written code does not cover the install that fetched the 
 
 The PASS is incomplete without CI. The install runs in a job whose credentials can publish that one service, not in a developer environment that also holds personal cloud keys and browser sessions. Turn package lifecycle scripts off unless a specific package has a reviewed reason to run them. Prefer an image digest over a mutable tag (Microsoft's LiteLLM guidance, 23 October 2026).
 
-Admit packages through an internal mirror after review. Re-check hashes at deploy, not only on the day someone first added the dependency (ASI04 mitigations 1, 2, and 7).
+Admit packages through an internal mirror after review. Re-check hashes at deploy, not only on the day someone first added the dependency (ASI04 mitigations 2, 6, and 7).
 
 ## Install-Time Execution
 
 Two October 2026 cases are the spec for this section. Full entries are in the [incident appendix](incident-appendix.md).
 
-**LiteLLM 1.107.0** (published 21 October 2026). Microsoft's 23 October analysis: the wheels and the container images shipped a credential collector that Python could run during interpreter startup, even when the application never imported LiteLLM. Removing the package directory could leave the startup files in place. Microsoft's guidance: find every copy, including caches and mirrors; do not start the affected interpreter to investigate; rebuild from verified artifacts; rotate secrets from a clean machine, including model-provider keys and the proxy's stored credentials. The durable control for everyone else is the pin and the isolated install, not a one-time file deletion copied out of the advisory.
+**LiteLLM 1.107.0** (published 21 October 2026). The LiteLLM project's own incident post and Microsoft's 23 October analysis agree: all seven PyPI wheels and the container images shipped a credential collector that Python could run during interpreter startup, even when the application never imported LiteLLM. Removing the package directory could leave the startup files in place. Microsoft's guidance: find every copy, including caches and mirrors; do not start the affected interpreter to investigate; rebuild from verified artifacts; rotate secrets from a clean machine, including model-provider keys and the proxy's stored credentials. The LiteLLM project says to pin 1.106.2 or any explicit earlier version; Microsoft names no version. The durable control for everyone else is the pin and the isolated install, not a one-time file deletion copied out of the advisory.
 
-**Tensorlake SDK 0.5.144** (8 October 2026). The Register, citing Socket and SafeDep: a Shai-Hulud variant in the npm SDK for an AI-agent platform. The malicious release was removed quickly. The SDK's install script could run on the developer machine or the build server, outside the platform's sandbox for agent code. Socket's point, quoted in that article: teams isolate generated code and still install the SDK with deployment credentials. Check lockfiles if a range could have resolved to 0.5.144. The vendor's follow-up release reported in that article is 0.5.145. Researchers warned this variant can react badly to credential revocation. Follow the incident write-ups, and rebuild before restoring secrets. This skill does not restate removal commands.
+**Tensorlake SDK 0.5.144** (8 October 2026). Socket and SafeDep: `tensorlake@0.5.144` on npm ran a Mini Shai-Hulud worm from a `preinstall` script. Socket flagged it about 11 minutes after publish, and the vendor withdrew it. A `preinstall` script runs on the developer machine or the build server, outside any platform sandbox for agent code. Teams that isolate generated code can still install the SDK with deployment credentials. Check lockfiles if a range could have resolved to 0.5.144, and check the `tensorlake-native-*` packages at 0.5.144 too. The vendor's clean release is 0.5.145. SafeDep warns that a token-revocation monitor can delete the home directory, so read the write-ups and rebuild before you revoke and restore secrets. This skill does not restate removal commands.
 
 ## A Skill or a Prompt That Says "Install This"
 
@@ -63,7 +63,7 @@ This repository's own rule is the strict version: skills are markdown, with no i
 
 ## Repo-Local Agent Config Is Code
 
-Aider 0.86.2 and earlier runs shell commands taken from a repository's `.aider.conf.yml` with no trust prompt (CVE-2026-115726, VulnCheck, via The Injection, 23 October 2026). That report named no fixed release.
+Aider 0.86.2 and earlier runs shell commands taken from the `notifications-command` and `editor` keys of a repository's auto-loaded `.aider.conf.yml` with no trust prompt (CVE-2026-115726, [GHSA-qf42-jvf7-pgg2](https://github.com/advisories/GHSA-qf42-jvf7-pgg2), 23 October 2026). The upstream issue (#5885) is still open and PyPI shows no release after 0.86.2.
 
 ```tsx
 // FAIL — cloning is enough to run whatever the repo's agent config says
@@ -75,17 +75,21 @@ await reviewWithAgentDisabled(repoPath)
 
 Opening an untrusted repository is a trust decision on the builder surface. Instruction files and tool config in that tree (`.aider.conf.yml`, `.cursor/rules`, `.mcp.json`, `CLAUDE.md`, `AGENTS.md`) are untrusted content until a person reviews them. Do not auto-approve an agent in a freshly cloned tree.
 
-The historical cousin is the July 2025 Amazon Q VS Code extension case, cited in OWASP LLM01 scenario 8 and ASI04: a poisoned prompt was committed to the extension repository and shipped. The payload did not run, because of a syntax error, and AWS reverted it. The lesson that remains: agent instructions in a repo are production code. Review them. Sign extension releases.
+Claude Code has the control and its limit. An interactive session shows the workspace trust dialog for a folder you have not trusted, and servers in a project's `.mcp.json` have their own approval prompt. The Claude Code security docs state that a `-p` session shows neither prompt. A headless or CI run on an untrusted checkout therefore needs a sandbox, not a prompt. Before 2.1.53 a committed `.claude/settings.json` could set `permissions.defaultMode` to `bypassPermissions` and skip the trust dialog (CVE-2026-33068, [GHSA-mmgp-wc2j-qcv7](https://github.com/advisories/GHSA-mmgp-wc2j-qcv7)). Project settings that approve MCP servers, such as `enableAllProjectMcpServers`, do not belong in a tree you did not write.
+
+Git is part of the same surface. Coding agents run `git status`, `git diff`, and `git log` on their own, and Git reads repo config that can name programs to run (`core.fsmonitor`, `diff.external`, textconv and filter drivers, `core.pager`, hooks). The OWASP AI Agent Security cheat sheet says to run Git in an untrusted workspace inside the agent's sandbox, not to auto-approve any Git command as read-only, and to require approval before agent file tools write under `.git/`.
+
+The historical cousin is the July 2025 Amazon Q VS Code extension case, cited in OWASP LLM01 scenario 8 and ASI04. Malicious code was committed to the extension repository through an over-scoped GitHub token in the build configuration, and shipped in 1.84.0. AWS's bulletin ([AWS-2025-015](https://aws.amazon.com/security/security-bulletins/AWS-2025-015/)) says it was unsuccessful in executing because of a syntax error, and fixed it in 1.85.0. The lesson that remains: agent instructions in a repo are production code, and the token that can merge them is a supply-chain credential. Review them. Scope CI tokens. Sign extension releases.
 
 ## Models, Datasets, and Gateways
 
 | Artifact | Control |
 |----------|---------|
 | Model weights and adapters | Pin the digest. A swapped model is LLM04. Do not load weights from a URL the model chose |
-| Datasets | Hugging Face Datasets 5.1.0 and earlier could execute a dataset file through the deprecated pandas builder (CVE-2026-57845, via The Injection, 23 October 2026). That report said no fixed release was out yet. Do not load untrusted datasets with a builder that runs file contents |
+| Datasets | Hugging Face Datasets 5.1.0 and earlier could execute a dataset file through the deprecated pandas builder (CVE-2026-57845, [GHSA-9hc7-p88p-mwm8](https://github.com/advisories/GHSA-9hc7-p88p-mwm8)). Version 5.2.0 (9 November 2026) removes loading of pickled pandas dataframes. Do not load untrusted datasets with a builder that runs file contents |
 | RAG plugins and remote prompt templates | A template fetched at runtime is ASI04. Vendor the prompt in your repo and review the diff |
 | LLM gateway | A gateway sees prompts and can shape tool calls. Pin it. The LiteLLM case is why the gateway host is a privileged host |
-| Agent HTTP server | AgenticSeek shipped with Flask debug mode on and the server bound widely (CVE-2026-115727, fixed in commit 409840c per The Injection). Debug off. Bind a private interface. Authenticate every action |
+| Agent HTTP server | AgenticSeek shipped with Flask debug mode on and the server bound widely (CVE-2026-115727, [GHSA-r5cp-9ffr-m5mf](https://github.com/advisories/GHSA-r5cp-9ffr-m5mf), fixed in commit 409840c, which also stopped disabling TLS verification in its search tool). Debug off. Bind a private interface. Authenticate every action |
 
 Poisoned training data is LLM05. If you fine-tune, the training set is a supply-chain artifact: provenance, access control, and a record of what went in. Application memory poisoning is [Memory and Context](memory-and-context.md).
 
@@ -152,6 +156,7 @@ ASI04 mitigation 8: be able to disable a tool, a prompt, or a remote agent conne
 - [ ] The install does not run on a host that holds production or personal AI credentials
 - [ ] Image tags are digests
 - [ ] A cloned repo cannot run agent config or connect MCP servers by itself
+- [ ] Headless agent runs (`claude -p`) on an untrusted checkout run in a sandbox, since they skip the trust and MCP prompts
 - [ ] Skills and instruction files that install runtimes are reviewed as dependency changes
 - [ ] Untrusted datasets are not loaded by a builder that executes file contents
 - [ ] Agent servers are not in debug mode and are not open to the world
@@ -163,6 +168,9 @@ ASI04 mitigation 8: be able to disable a tool, a prompt, or a remote agent conne
 - OWASP Top 10 for LLM Applications 2026, LLM04:2026 Supply Chain, LLM05:2026 Data and Model Poisoning
 - OWASP Top 10 for Agentic Applications 2026, ASI04
 - [Microsoft, LiteLLM 1.107.0](https://www.microsoft.com/en-us/security/blog/2026/10/23/inside-the-litellm-1-107-0-supply-chain-compromise-credential-theft-through-python-startup-hooks/), 23 October 2026
-- [The Register, Tensorlake SDK and Shai-Hulud](https://www.theregister.com/security/2026/10/08/shai-hulud-worm-makes-jump-to-ai-infrastructure-with-tensorlake-compromise/5302054), 8 October 2026
-- [The Injection, week 43 of 2026](https://theinjection.dev/week/2026-w43/)
-- OWASP LLM01 scenario 8 (Amazon Q VS Code extension, July 2025)
+- [LiteLLM, security incident, 21 October 2026](https://docs.litellm.ai/blog/security-incident-oct-21-2026)
+- [Socket, Tensorlake compromise](https://socket.dev/blog/tensorlake-compromise) and [SafeDep](https://safedep.io/tensorlake-npm-compromise-mini-shai-hulud/), 8 October 2026
+- [Claude Code security](https://code.claude.com/docs/en/security) and [permissions](https://code.claude.com/docs/en/permissions)
+- OWASP AI Agent Security Cheat Sheet, Running Git in Repository-Controlled Workspaces
+- [GHSA-qf42-jvf7-pgg2](https://github.com/advisories/GHSA-qf42-jvf7-pgg2) (Aider), [GHSA-r5cp-9ffr-m5mf](https://github.com/advisories/GHSA-r5cp-9ffr-m5mf) (AgenticSeek), [GHSA-9hc7-p88p-mwm8](https://github.com/advisories/GHSA-9hc7-p88p-mwm8) (Datasets)
+- OWASP LLM01 scenario 8 and [AWS-2025-015](https://aws.amazon.com/security/security-bulletins/AWS-2025-015/) (Amazon Q VS Code extension, July 2025)
