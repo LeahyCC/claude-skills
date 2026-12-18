@@ -40,12 +40,12 @@ Plus: Hover/Focus Content (1.4.13) and Status Messages (4.1.3) in the main [SKIL
 
 | Criterion | What it requires |
 | --- | --- |
-| Focus Not Obscured (2.4.11) | The focused element is not fully hidden by sticky headers or footers |
+| Focus Not Obscured, Minimum (2.4.11) | The focused element is not fully hidden by sticky headers or footers |
 | Dragging Movements (2.5.7) | A single-pointer alternative for every drag operation |
 | Target Size (2.5.8) | 24×24 CSS pixel minimum for interactive targets |
 | Consistent Help (3.2.6) | Help stays in the same place across pages |
 | Redundant Entry (3.3.7) | Do not ask again for information the user already gave |
-| Accessible Authentication (3.3.8) | No cognitive tests. Allow paste and password managers |
+| Accessible Authentication, Minimum (3.3.8) | No cognitive tests. Allow paste and password managers |
 
 4.1.1 Parsing was removed in WCAG 2.2.
 
@@ -55,7 +55,7 @@ Plus: Hover/Focus Content (1.4.13) and Status Messages (4.1.3) in the main [SKIL
 // Fails 1.4.3. In the default shadcn theme the blend is about 2.3:1. AA needs 4.5:1.
 <p className="text-muted-foreground/60 text-xs">Helper text</p>
 
-// Passes 1.4.3 in the default theme at about 4.8:1. Measure your own tokens.
+// Passes 1.4.3 in the default theme at about 4.7:1. Measure your own tokens.
 <p className="text-muted-foreground text-xs">Helper text</p>
 ```
 
@@ -93,9 +93,9 @@ Plus: Hover/Focus Content (1.4.13) and Status Messages (4.1.3) in the main [SKIL
 | # | Name | Level | Resource |
 | --- | --- | --- | --- |
 | 1.1.1 | Non-text Content | A | images-and-media |
-| 1.2.1 | Audio-only/Video-only | A | images-and-media |
+| 1.2.1 | Audio-only and Video-only (Prerecorded) | A | images-and-media |
 | 1.2.2 | Captions (Prerecorded) | A | images-and-media |
-| 1.2.3 | Audio Description or Alternative | A | images-and-media |
+| 1.2.3 | Audio Description or Media Alternative (Prerecorded) | A | images-and-media |
 | 1.2.4 | Captions (Live) | AA | images-and-media |
 | 1.2.5 | Audio Description (Prerecorded) | AA | images-and-media |
 | 1.3.1 | Info and Relationships | A | semantic-html |
@@ -122,7 +122,7 @@ Plus: Hover/Focus Content (1.4.13) and Status Messages (4.1.3) in the main [SKIL
 | 2.1.4 | Character Key Shortcuts | A | timing-and-authentication |
 | 2.2.1 | Timing Adjustable | A | timing-and-authentication |
 | 2.2.2 | Pause, Stop, Hide | A | motion-and-animation |
-| 2.3.1 | Three Flashes | A | motion-and-animation |
+| 2.3.1 | Three Flashes or Below Threshold | A | motion-and-animation |
 | 2.4.1 | Bypass Blocks | A | keyboard-navigation |
 | 2.4.2 | Page Titled | A | page-structure |
 | 2.4.3 | Focus Order | A | keyboard-navigation |
@@ -130,7 +130,7 @@ Plus: Hover/Focus Content (1.4.13) and Status Messages (4.1.3) in the main [SKIL
 | 2.4.5 | Multiple Ways | AA | links-and-navigation |
 | 2.4.6 | Headings and Labels | AA | semantic-html |
 | 2.4.7 | Focus Visible | AA | keyboard-navigation |
-| 2.4.11 | Focus Not Obscured | AA | keyboard-navigation |
+| 2.4.11 | Focus Not Obscured (Minimum) | AA | keyboard-navigation |
 | 2.5.1 | Pointer Gestures | A | pointer-and-touch |
 | 2.5.2 | Pointer Cancellation | A | pointer-and-touch |
 | 2.5.3 | Label in Name | A | links-and-navigation |
@@ -152,9 +152,9 @@ Plus: Hover/Focus Content (1.4.13) and Status Messages (4.1.3) in the main [SKIL
 | 3.3.1 | Error Identification | A | forms-and-inputs |
 | 3.3.2 | Labels or Instructions | A | forms-and-inputs |
 | 3.3.3 | Error Suggestion | AA | forms-and-inputs |
-| 3.3.4 | Error Prevention | AA | timing-and-authentication |
+| 3.3.4 | Error Prevention (Legal, Financial, Data) | AA | timing-and-authentication |
 | 3.3.7 | Redundant Entry | A | timing-and-authentication |
-| 3.3.8 | Accessible Authentication | AA | timing-and-authentication |
+| 3.3.8 | Accessible Authentication (Minimum) | AA | timing-and-authentication |
 
 #### Principle 4: Robust (2 criteria)
 
@@ -167,9 +167,9 @@ Plus: Hover/Focus Content (1.4.13) and Status Messages (4.1.3) in the main [SKIL
 
 ## Verified Against
 
-[W3C WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) (October 2023)
+[W3C WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/), with the [WAI-ARIA 1.2 Recommendation](https://www.w3.org/TR/wai-aria-1.2/), [ARIA in HTML](https://www.w3.org/TR/html-aria/), and the [ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/). WCAG 3.0 is a Working Draft and is not covered.
 
-Last verified: October 2026
+Source list, section verdicts, and check dates: [SOURCES.md](./SOURCES.md)
 
 ## License
 

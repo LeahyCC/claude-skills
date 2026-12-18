@@ -2,6 +2,16 @@
 
 WCAG Success Criteria: 1.3.5 (Identify Input Purpose), 3.3.1 (Error Identification), 3.3.2 (Labels or Instructions), 3.3.3 (Error Suggestion)
 
+## Contents
+
+- [Labels](#labels)
+- [Grouping Related Inputs](#grouping-related-inputs)
+- [Input Purpose (autocomplete)](#input-purpose-autocomplete)
+- [Error Handling](#error-handling)
+- [Required Fields](#required-fields)
+- [Disabled vs Read-Only](#disabled-vs-read-only)
+- [Touch Targets](#touch-targets)
+
 ## Labels
 
 Every form input must have a programmatically associated label:
@@ -142,11 +152,12 @@ For forms with multiple errors, provide a summary:
 ## Required Fields
 
 ```tsx
-// Use aria-required and visual indicator
+// Use the native required attribute and a visual indicator.
+// ARIA in HTML says not to add aria-required="true" next to required.
 <label htmlFor="name">
   Full name <span aria-hidden="true" className="text-destructive">*</span>
 </label>
-<input id="name" type="text" aria-required="true" required />
+<input id="name" type="text" required />
 
 // Explain the convention at the top of the form
 <p className="text-muted-foreground text-sm">

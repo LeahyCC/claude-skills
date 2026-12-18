@@ -1,6 +1,15 @@
 # Motion and Animation
 
-WCAG Success Criteria: 2.2.2 (Pause, Stop, Hide), 2.3.1 (Three Flashes or Below), 2.3.3 (Animation from Interactions)
+WCAG Success Criteria: 2.2.2 (Pause, Stop, Hide), 2.3.1 (Three Flashes or Below Threshold), 2.3.3 (Animation from Interactions, AAA)
+
+## Contents
+
+- [Reduced Motion Preference](#reduced-motion-preference)
+- [Flash and Seizure Thresholds](#flash-and-seizure-thresholds)
+- [Auto-Playing Content](#auto-playing-content)
+- [Scroll-Linked Animations](#scroll-linked-animations)
+- [Loading Indicators](#loading-indicators)
+- [Safe Animation Defaults](#safe-animation-defaults)
 
 ## Reduced Motion Preference
 
@@ -100,7 +109,7 @@ function AnimatedComponent() {
 
 ## Auto-Playing Content
 
-Any content that auto-plays, moves, or updates for more than 5 seconds must have pause/stop controls:
+Content that moves, blinks, or scrolls, starts on its own, lasts more than 5 seconds, and sits beside other content needs a way to pause, stop, or hide it (2.2.2). Auto-updating content, such as a live feed or ticker, needs the same control, or control over how often it updates, with no 5 second threshold:
 
 ```tsx
 // Auto-playing carousel — must have controls

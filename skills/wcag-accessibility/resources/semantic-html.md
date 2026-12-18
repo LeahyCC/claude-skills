@@ -1,6 +1,16 @@
 # Semantic HTML and ARIA
 
-WCAG Success Criteria: 1.3.1 (Info and Relationships), 4.1.2 (Name, Role, Value), 1.3.6 (Identify Purpose)
+WCAG Success Criteria: 1.3.1 (Info and Relationships), 4.1.2 (Name, Role, Value), 1.3.6 (Identify Purpose, AAA)
+
+## Contents
+
+- [First Rule of ARIA](#first-rule-of-aria)
+- [Landmark Regions](#landmark-regions)
+- [Heading Hierarchy](#heading-hierarchy)
+- [ARIA Attributes](#aria-attributes)
+- [Lists](#lists)
+- [Tables](#tables)
+- [Hiding Content](#hiding-content)
 
 ## First Rule of ARIA
 
@@ -50,6 +60,7 @@ Screen readers use landmarks to navigate page structure:
 - Multiple `<nav>` elements need distinct `aria-label`
 - `<section>` only becomes a landmark if it has `aria-label` or `aria-labelledby`
 - Don't nest landmarks of the same type
+- Wrap site search in `<search>`. It maps to the `search` landmark and works in current Chrome, Firefox, and Safari, so `<form role="search">` is no longer needed
 
 ## Heading Hierarchy
 
@@ -138,7 +149,7 @@ For content that updates dynamically:
 | `link`        | Navigable non-anchor element      | `<a href>`              |
 | `dialog`      | Modal or non-modal dialog         | `<dialog>`              |
 | `alert`       | Important, time-sensitive message | None (use `role="alert"`) |
-| `status`      | Status update, not urgent         | None (use `role="status"`) |
+| `status`      | Status update, not urgent         | `<output>` (implicit `status`) |
 | `tablist`     | Tab container                     | None                    |
 | `tab`         | Individual tab                    | None                    |
 | `tabpanel`    | Tab content panel                 | None                    |

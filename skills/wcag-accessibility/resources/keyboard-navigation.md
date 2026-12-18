@@ -2,6 +2,14 @@
 
 WCAG Success Criteria: 2.1.1 (Keyboard), 2.1.2 (No Keyboard Trap), 2.4.1 (Bypass Blocks), 2.4.3 (Focus Order), 2.4.7 (Focus Visible, AA), 2.4.11 (Focus Not Obscured, AA). 2.4.13 (Focus Appearance) is AAA.
 
+## Contents
+
+- [Core Requirements](#core-requirements)
+- [Focus Management](#focus-management)
+- [Common Keyboard Patterns (WAI-ARIA)](#common-keyboard-patterns-wai-aria)
+- [Skip Links](#skip-links)
+- [Common Failures](#common-failures)
+
 ## Core Requirements
 
 1. **All interactive elements** must be reachable via keyboard (Tab, Shift+Tab)
@@ -32,6 +40,13 @@ WCAG Success Criteria: 2.1.1 (Keyboard), 2.1.2 (No Keyboard Trap), 2.4.1 (Bypass
 ```
 
 **Never remove focus indicators.** If the default browser outline doesn't match your design, replace it — don't remove it.
+
+In Tailwind v4, `outline-none` sets `outline-style: none`. The old v3 behavior is now `outline-hidden`, which hides the outline in normal mode but keeps a 2px outline when Windows forced colors mode is on. If you swap the outline for a ring (a box-shadow, which forced colors mode drops), use `outline-hidden` so the focus indicator survives:
+
+```tsx
+// Ring in normal mode, real outline in forced colors mode
+<button className="outline-hidden focus-visible:ring-2 focus-visible:ring-ring">Save</button>
+```
 
 ### Focus Visible (WCAG 2.4.7, AA)
 
@@ -132,8 +147,9 @@ Escape → Close dialog
 
 ```tsx
 // Focus trap pattern
-function Dialog({ isOpen, onClose, children }) {
+function Dialog({ isOpen, onClose, title, children }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
 
   useEffect(() => {
     if (!isOpen) return
@@ -167,14 +183,15 @@ function Dialog({ isOpen, onClose, children }) {
   if (!isOpen) return null
 
   return (
-    <div role="dialog" aria-modal="true" ref={dialogRef} tabIndex={-1}>
+    <div role="dialog" aria-modal="true" aria-labelledby={titleId} ref={dialogRef} tabIndex={-1}>
+      <h2 id={titleId}>{title}</h2>
       {children}
     </div>
   )
 }
 ```
 
-> **Note**: Use native `<dialog>` or Radix UI Dialog — they handle focus trapping automatically.
+> **Note**: A dialog needs an accessible name (`aria-labelledby` or `aria-label`). Prefer a native `<dialog>` opened with `showModal()`, or Radix UI Dialog. Both keep focus inside the dialog, make the rest of the page unreachable, and close on Escape, so you write none of the trap code above. Source: [APG Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
 ### Dropdown Menu
 
@@ -198,9 +215,10 @@ Home/End → First/last tab
 
 ```
 Enter/Space → Toggle section
-Arrow Down/Up → Move between headers
-Home/End → First/last header
+Tab → Next header (every header is a button in the page Tab order)
 ```
+
+The APG accordion pattern lists no arrow-key, Home, or End behavior. Add them only if you want them, and keep Tab working.
 
 ## Skip Links
 
@@ -269,6 +287,8 @@ Allow keyboard users to bypass repetitive navigation:
 ```
 
 ### Scroll Containers
+
+Chrome 132 and later make a scroller keyboard-focusable by default when it has no focusable children. axe still ships the `scrollable-region-focusable` rule for Safari, so keep `tabIndex={0}`. Sources: [Chrome for Developers](https://developer.chrome.com/blog/keyboard-focusable-scrollers), [axe rule list](https://github.com/dequelabs/axe-core/blob/develop/doc/rule-descriptions.md).
 
 ```tsx
 // Scrollable regions need to be keyboard accessible

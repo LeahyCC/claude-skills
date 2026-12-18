@@ -1,11 +1,23 @@
 ---
 name: wcag-accessibility
-description: WCAG 2.2 Level AA for web UI. Use when the task is accessibility, contrast, ARIA, keyboard access, focus, screen readers, alt text, or an accessibility audit. Do not use for styling, performance, or copy that is not an accessibility fix.
+description: >
+  WCAG 2.2 Level AA for web UI. Use when the task is accessibility, contrast,
+  ARIA, keyboard access, focus, screen readers, alt text, or an accessibility
+  audit. Do not use for styling, performance, or copy that is not an
+  accessibility fix.
 ---
 
 # WCAG 2.2 AA Accessibility
 
-Accessibility guidance for web applications targeting WCAG 2.2 Level AA.
+Accessibility guidance for web applications targeting WCAG 2.2 Level AA. Audit against 2.2. WCAG 3.0 is still a Working Draft and is not a conformance target.
+
+## Contents
+
+- [Quick Reference](#quick-reference)
+- [Decision Matrix](#decision-matrix)
+- [Core Principles](#core-principles)
+- [WCAG 2.2 Complete Success Criteria Coverage](#wcag-22-complete-success-criteria-coverage)
+- [When Reviewing Code](#when-reviewing-code)
 
 ## Quick Reference
 
@@ -27,12 +39,12 @@ Accessibility guidance for web applications targeting WCAG 2.2 Level AA.
 
 ### Text contrast (WCAG 1.4.3, 1.4.11)
 
-Large text is a point size. 18pt is 24px. Bold 14pt is about 18.5px. Regular text at 18px is still normal text and needs 4.5:1.
+Large text is a point size. 18pt is 24px. Bold 14pt is about 18.67px. Regular text at 18px is still normal text and needs 4.5:1.
 
 | Text | AA | AAA |
 | --- | --- | --- |
-| Normal text (under 18pt / 24px, or bold under 14pt / 18.5px) | 4.5:1 | 7:1 |
-| Large text (18pt / 24px and up, or bold 14pt / 18.5px and up) | 3:1 | 4.5:1 |
+| Normal text (under 18pt / 24px, or bold under 14pt / 18.67px) | 4.5:1 | 7:1 |
+| Large text (18pt / 24px and up, or bold 14pt / 18.67px and up) | 3:1 | 4.5:1 |
 | UI components and graphics (1.4.11) | 3:1 | none |
 | Disabled controls, decorative graphics, logos | none | none |
 
@@ -162,9 +174,9 @@ All 55 Level A and AA success criteria are covered across the skill resources:
 | # | Name | Level | Resource |
 |---|------|-------|----------|
 | 1.1.1 | Non-text Content | A | images-and-media |
-| 1.2.1 | Audio-only/Video-only | A | images-and-media |
+| 1.2.1 | Audio-only and Video-only (Prerecorded) | A | images-and-media |
 | 1.2.2 | Captions (Prerecorded) | A | images-and-media |
-| 1.2.3 | Audio Description or Alternative | A | images-and-media |
+| 1.2.3 | Audio Description or Media Alternative (Prerecorded) | A | images-and-media |
 | 1.2.4 | Captions (Live) | AA | images-and-media |
 | 1.2.5 | Audio Description (Prerecorded) | AA | images-and-media |
 | 1.3.1 | Info and Relationships | A | semantic-html |
@@ -190,7 +202,7 @@ All 55 Level A and AA success criteria are covered across the skill resources:
 | 2.1.4 | Character Key Shortcuts | A | timing-and-authentication |
 | 2.2.1 | Timing Adjustable | A | timing-and-authentication |
 | 2.2.2 | Pause, Stop, Hide | A | motion-and-animation |
-| 2.3.1 | Three Flashes | A | motion-and-animation |
+| 2.3.1 | Three Flashes or Below Threshold | A | motion-and-animation |
 | 2.4.1 | Bypass Blocks | A | keyboard-navigation |
 | 2.4.2 | Page Titled | A | page-structure |
 | 2.4.3 | Focus Order | A | keyboard-navigation |
@@ -198,7 +210,7 @@ All 55 Level A and AA success criteria are covered across the skill resources:
 | 2.4.5 | Multiple Ways | AA | links-and-navigation |
 | 2.4.6 | Headings and Labels | AA | semantic-html |
 | 2.4.7 | Focus Visible | AA | keyboard-navigation |
-| 2.4.11 | Focus Not Obscured | AA | keyboard-navigation [NEW 2.2] |
+| 2.4.11 | Focus Not Obscured (Minimum) | AA | keyboard-navigation [NEW 2.2] |
 | 2.5.1 | Pointer Gestures | A | pointer-and-touch |
 | 2.5.2 | Pointer Cancellation | A | pointer-and-touch |
 | 2.5.3 | Label in Name | A | links-and-navigation |
@@ -219,9 +231,9 @@ All 55 Level A and AA success criteria are covered across the skill resources:
 | 3.3.1 | Error Identification | A | forms-and-inputs |
 | 3.3.2 | Labels or Instructions | A | forms-and-inputs |
 | 3.3.3 | Error Suggestion | AA | forms-and-inputs |
-| 3.3.4 | Error Prevention | AA | timing-and-authentication |
+| 3.3.4 | Error Prevention (Legal, Financial, Data) | AA | timing-and-authentication |
 | 3.3.7 | Redundant Entry | A | timing-and-authentication [NEW 2.2] |
-| 3.3.8 | Accessible Authentication | AA | timing-and-authentication [NEW 2.2] |
+| 3.3.8 | Accessible Authentication (Minimum) | AA | timing-and-authentication [NEW 2.2] |
 
 ### Principle 4: Robust (2 criteria)
 | # | Name | Level | Resource |
@@ -239,7 +251,7 @@ Run this checklist on every component:
 - [ ] No information conveyed by color alone (use icons, patterns, or text too)
 - [ ] All interactive elements reachable and operable by keyboard
 - [ ] Focus order is logical and visible
-- [ ] Images have meaningful `alt` text (or `alt=""` + `aria-hidden` if decorative)
+- [ ] Images have meaningful `alt` text (or `alt=""` if decorative)
 - [ ] Form inputs have associated `<label>` elements
 - [ ] Error messages are programmatically associated with inputs (`aria-describedby`)
 - [ ] Dynamic content updates announced via `aria-live` regions

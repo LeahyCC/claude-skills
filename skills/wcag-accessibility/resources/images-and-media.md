@@ -2,6 +2,16 @@
 
 WCAG Success Criteria: 1.1.1 (Non-text Content), 1.2.1-1.2.9 (Time-Based Media), 1.4.5 (Images of Text)
 
+## Contents
+
+- [Alt Text](#alt-text)
+- [Alt Text Writing Guidelines](#alt-text-writing-guidelines)
+- [SVG Accessibility](#svg-accessibility)
+- [Video](#video)
+- [Audio](#audio)
+- [Background Images](#background-images)
+- [Next.js Image Component](#nextjs-image-component)
+
 ## Alt Text
 
 Every `<img>` must have an `alt` attribute. The content depends on the image's purpose:
@@ -30,7 +40,7 @@ Purely visual — use empty alt:
 <img src="/divider.svg" alt="" />
 
 // Also correct — aria-hidden for non-img decorative elements
-<div className="bg-gradient" aria-hidden="true" />
+<div className="bg-linear-to-r from-primary to-secondary" aria-hidden="true" />
 
 // Alternative — use CSS background image for purely decorative
 <div className="bg-[url('/pattern.svg')]" />
@@ -124,23 +134,25 @@ Avoid using images for text. If unavoidable:
 ## Video
 
 ```tsx
-// Video with captions and audio description
+// Video with captions, plus a link to a version with audio description
 <video controls>
   <source src="/demo.mp4" type="video/mp4" />
   <track kind="captions" src="/captions-en.vtt" srcLang="en" label="English" default />
-  <track kind="descriptions" src="/descriptions-en.vtt" srcLang="en" label="English Audio Description" />
   Your browser does not support the video element.
 </video>
+<a href="/demo-described">Watch with audio description</a>
 ```
+
+Do not rely on `<track kind="descriptions">` for 1.2.5. The HTML spec says browsers synthesize it to speech, but Chrome, Firefox, and Safari do not implement that. Ship a second, described version of the video, or a user-selectable described audio track (WCAG techniques G173 and G78).
 
 ### Requirements
 
 | Content Type | AA Requirement | AAA Requirement |
 |---|---|---|
-| Pre-recorded video + audio | Captions (1.2.2) and audio description (1.2.5). A text alternative meets 1.2.3 (A), not 1.2.5 | Captions, audio description, and sign language |
-| Pre-recorded audio only | Transcript | Transcript |
-| Pre-recorded video only (no audio) | Text alternative or audio track | Audio description |
-| Live video + audio | Captions | Captions + sign language |
+| Pre-recorded video + audio | Captions (1.2.2) and audio description (1.2.5). A text alternative meets 1.2.3 (A), not 1.2.5 | Sign language (1.2.6), extended audio description (1.2.7), media alternative (1.2.8) |
+| Pre-recorded audio only | Transcript (1.2.1) | Same |
+| Pre-recorded video only (no audio) | Text alternative or audio track (1.2.1) | Media alternative (1.2.8) |
+| Live video + audio | Captions (1.2.4) | Same |
 | Live audio only | None at A or AA | Transcript (1.2.9) |
 
 ## Audio
@@ -191,14 +203,13 @@ import Image from 'next/image'
   alt=""
   width={200}
   height={200}
-  aria-hidden="true"
 />
 
-// Priority image (LCP) — accessibility + performance
+// Hero image (LCP). Next.js 16 deprecated priority, so use preload
 <Image
   src="/hero.jpg"
   alt="Featured vehicle of the week"
-  priority
+  preload
   fill
   className="object-cover"
 />

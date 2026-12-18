@@ -2,6 +2,15 @@
 
 WCAG Success Criteria: 1.4.2 (Audio Control), 2.1.4 (Character Key Shortcuts), 2.2.1 (Timing Adjustable), 3.3.4 (Error Prevention), 3.3.7 (Redundant Entry) [NEW 2.2], 3.3.8 (Accessible Authentication) [NEW 2.2]
 
+## Contents
+
+- [Audio Control (1.4.2)](#audio-control-142)
+- [Character Key Shortcuts (2.1.4)](#character-key-shortcuts-214)
+- [Timing Adjustable (2.2.1)](#timing-adjustable-221)
+- [Error Prevention — Legal, Financial, Data (3.3.4)](#error-prevention--legal-financial-data-334)
+- [Redundant Entry (3.3.7) [NEW in WCAG 2.2]](#redundant-entry-337-new-in-wcag-22)
+- [Accessible Authentication (3.3.8) [NEW in WCAG 2.2]](#accessible-authentication-338-new-in-wcag-22)
+
 ## Audio Control (1.4.2)
 
 Audio that auto-plays for more than 3 seconds must have a mechanism to pause, stop, or control volume independently of system volume:
@@ -102,13 +111,11 @@ Time limits must be adjustable by the user:
 // Session timeout — warn and allow extension
 function SessionTimeout() {
   const [showWarning, setShowWarning] = useState(false)
-  const [timeLeft, setTimeLeft] = useState(0)
 
   useEffect(() => {
-    // Show warning 2 minutes before timeout
+    // Show warning 2 minutes before timeout. 2.2.1 needs at least 20 seconds.
     const warningTimer = setTimeout(() => {
       setShowWarning(true)
-      setTimeLeft(120)
     }, SESSION_DURATION - 120_000)
 
     return () => clearTimeout(warningTimer)
@@ -123,7 +130,7 @@ function SessionTimeout() {
 
   return (
     <div role="alertdialog" aria-label="Session timeout warning">
-      <p>Your session will expire in {timeLeft} seconds.</p>
+      <p>Your session will expire in 2 minutes.</p>
       <button onClick={extendSession}>Extend session</button>
       <button onClick={logout}>Log out</button>
     </div>
@@ -153,9 +160,11 @@ Users must be able to do at least one of:
 
 ### Exceptions
 
-- **Real-time events** (auctions, live events) — time is essential
+- **Real-time events** (auctions, live events): a required part of the event, with no alternative
+- **Essential**: extending the limit would invalidate the activity
 - **20-hour limit** — time limits over 20 hours are exempt
-- **Security** — re-authentication timeouts (but must preserve data and restore session)
+
+There is no security exception in 2.2.1. A session timeout still needs one of the three options above. Preserving the user's data after re-authentication is 2.2.5 (AAA), but it is a good habit.
 
 ## Error Prevention — Legal, Financial, Data (3.3.4)
 
@@ -288,15 +297,16 @@ Authentication must not rely on cognitive function tests:
 // PASS — passkey / biometric
 <button onClick={authenticateWithPasskey}>Sign in with passkey</button>
 
-// FAIL — CAPTCHA with no accessible alternative
+// FAIL: transcribing distorted characters, with or without an audio version.
+// Hearing the characters and typing them is still a cognitive function test.
 <img src="/captcha.png" alt="Type the characters you see" />
 <input type="text" />
+<button onClick={playAudioCaptcha}>Listen to audio CAPTCHA</button>
 
-// PASS — CAPTCHA with accessible alternative
+// PASS: a login path that has no cognitive test at all
 <div>
-  <img src="/captcha.png" alt="Visual CAPTCHA" />
-  <input type="text" aria-label="Enter CAPTCHA text" />
-  <button onClick={playAudioCaptcha}>Listen to audio CAPTCHA</button>
+  <button onClick={authenticateWithPasskey}>Sign in with passkey</button>
+  <p>Or sign in with a password and a CAPTCHA.</p>
 </div>
 
 // FAIL — blocking paste on password fields
@@ -307,7 +317,7 @@ Authentication must not rely on cognitive function tests:
 
 // FAIL — custom keyboard that prevents password manager
 // FAIL — requiring users to transcribe characters from an image
-// FAIL — requiring users to remember a specific personal content (what's in this photo?)
+// FAIL: asking users to type a memorized answer (security question, text-based personal content)
 ```
 
 ### What Counts as a Cognitive Function Test
@@ -317,19 +327,20 @@ Authentication must not rely on cognitive function tests:
 | Password (with paste allowed) | PASS | Password managers handle the cognitive load |
 | Password (paste blocked) | FAIL | Forces memorization |
 | Visual CAPTCHA (only) | FAIL | Requires transcription |
-| Visual CAPTCHA + audio alternative | PASS | Alternative provided |
-| Object recognition CAPTCHA | PASS | Recognition, not recall |
+| Visual or audio CAPTCHA to transcribe | FAIL | Audio does not count as the alternative if the user must transcribe it |
+| Visual CAPTCHA, plus a separate login path with no cognitive test | PASS | Alternative provided |
+| Object recognition CAPTCHA | PASS | Object recognition exception |
 | SMS/email code (with autofill) | PASS | Copy-paste, autofill available |
 | Passkey / biometric | PASS | No cognitive test |
 | OAuth / SSO | PASS | Delegated authentication |
-| "Select your profile photo" | FAIL | Requires recall of personal content |
-| Security questions | FAIL | Requires recall |
+| "Select the photo you uploaded" | PASS at AA (fails 3.3.9, AAA) | Personal content exception: identifying non-text content the user provided |
+| Security questions, text-based personal content | FAIL | Requires recall and transcription |
 | Puzzle CAPTCHA (drag piece) | Depends | Must have non-drag alternative (2.5.7) |
 
 ### Rules
 
 1. **Never block paste** on password or code input fields
 2. **Support password managers** via proper `autoComplete` attributes
-3. **Provide alternatives** for any cognitive test (audio for visual CAPTCHA)
+3. **Provide an alternative path** with no cognitive test (passkey, email link, SSO). An audio CAPTCHA that still has to be typed does not count
 4. **Prefer authentication methods** that don't require cognitive tests (OAuth, passkeys, magic links)
 5. **If re-authentication is required**: preserve the user's data and restore their session after

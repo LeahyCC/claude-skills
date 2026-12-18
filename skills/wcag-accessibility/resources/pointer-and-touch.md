@@ -2,6 +2,14 @@
 
 WCAG Success Criteria: 2.5.1 (Pointer Gestures), 2.5.2 (Pointer Cancellation), 2.5.4 (Motion Actuation), 2.5.7 (Dragging Movements) [NEW 2.2], 2.5.8 (Target Size Minimum) [NEW 2.2]
 
+## Contents
+
+- [Pointer Gestures (2.5.1)](#pointer-gestures-251)
+- [Pointer Cancellation (2.5.2)](#pointer-cancellation-252)
+- [Motion Actuation (2.5.4)](#motion-actuation-254)
+- [Dragging Movements (2.5.7) [NEW in WCAG 2.2]](#dragging-movements-257-new-in-wcag-22)
+- [Target Size (2.5.8) [NEW in WCAG 2.2]](#target-size-258-new-in-wcag-22)
+
 ## Pointer Gestures (2.5.1)
 
 Any functionality using multipoint or path-based gestures must have a single-pointer alternative:
@@ -241,13 +249,14 @@ Interactive targets must be at least **24x24 CSS pixels**, with 44x44 recommende
 |-------------|-------------|-------------|
 | Buttons, links (general) | 24x24 CSS px | 44x44 CSS px |
 | Mobile touch targets | 24x24 CSS px | 48x48 CSS px |
-| Inline text links | Exempt | N/A |
-| Sentence-end links | Exempt | N/A |
-| User-agent controlled | Exempt | N/A |
+| Inline text links (in a sentence, or limited by the line-height of surrounding text) | Exempt | N/A |
+| User-agent controlled (native controls you have not restyled) | Exempt | N/A |
+| Same function available through another control on the page that is 24x24 | Exempt | N/A |
+| Presentation is essential or legally required | Exempt | N/A |
 
 ### Spacing Exception
 
-A target smaller than 24x24 CSS pixels is acceptable if the **undersized target offset** creates enough space. Specifically, the target plus its surrounding spacing must create an area where no other target is within 24px.
+A target smaller than 24x24 CSS pixels is acceptable if spacing keeps it clear of its neighbors. Center a 24 CSS pixel diameter circle on the bounding box of each undersized target. The circles must not intersect another target or the circle of another undersized target.
 
 ```tsx
 // These small links pass because of adequate spacing

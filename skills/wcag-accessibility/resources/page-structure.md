@@ -2,6 +2,17 @@
 
 WCAG Success Criteria: 1.3.2 (Meaningful Sequence), 1.3.3 (Sensory Characteristics), 1.3.4 (Orientation), 1.4.4 (Resize Text), 1.4.10 (Reflow), 1.4.12 (Text Spacing), 2.4.2 (Page Titled), 3.1.1 (Language of Page), 3.1.2 (Language of Parts)
 
+## Contents
+
+- [Page Language (3.1.1, 3.1.2)](#page-language-311-312)
+- [Page Titles (2.4.2)](#page-titles-242)
+- [Meaningful Sequence (1.3.2)](#meaningful-sequence-132)
+- [Sensory Characteristics (1.3.3)](#sensory-characteristics-133)
+- [Orientation (1.3.4)](#orientation-134)
+- [Resize Text (1.4.4)](#resize-text-144)
+- [Reflow (1.4.10)](#reflow-1410)
+- [Text Spacing (1.4.12)](#text-spacing-1412)
+
 ## Page Language (3.1.1, 3.1.2)
 
 Every page must declare its language:
@@ -46,8 +57,12 @@ export const metadata = {
 }
 
 // Next.js App Router — dynamic metadata
+type Props = { params: Promise<{ id: string }> }
+
 export async function generateMetadata({ params }: Props) {
-  const listing = await getListing(params.id)
+  // Next.js 16 removed synchronous params access, so await it
+  const { id } = await params
+  const listing = await getListing(id)
   return {
     title: `${listing.year} ${listing.make} ${listing.model} | Carzilly`,
   }
@@ -200,7 +215,7 @@ Text must be resizable to 200% without loss of content or functionality:
 
 ## Reflow (1.4.10)
 
-Content must reflow at 320px CSS width (equivalent to 400% zoom on 1280px viewport) without horizontal scrolling:
+Content must reflow at 320px CSS width (equivalent to 400% zoom on 1280px viewport) without horizontal scrolling. Content that scrolls horizontally by design, such as vertical text, gets the same test at 256 CSS pixels of height:
 
 ```tsx
 // PASS — responsive single-column layout

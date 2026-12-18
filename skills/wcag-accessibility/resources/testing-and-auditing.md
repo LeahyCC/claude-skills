@@ -1,5 +1,15 @@
 # Testing and Auditing
 
+## Contents
+
+- [Testing Pyramid](#testing-pyramid)
+- [Static Analysis — ESLint](#static-analysis--eslint)
+- [Unit/Integration Testing — jest-axe](#unitintegration-testing--jest-axe)
+- [E2E Testing — Playwright + axe](#e2e-testing--playwright--axe)
+- [Lighthouse](#lighthouse)
+- [Manual Testing Checklist](#manual-testing-checklist)
+- [Recommended Tool Stack](#recommended-tool-stack)
+
 ## Testing Pyramid
 
 ```
@@ -36,6 +46,8 @@ export default [
 ]
 ```
 
+`eslint-plugin-jsx-a11y` 6.10.2 declares ESLint 9 as its newest supported peer. With ESLint 10, `npm install` fails with `ERESOLVE` unless you add `--legacy-peer-deps` or an `overrides` entry. The flat config above ran correctly on ESLint 10.17 that way.
+
 ### Key Rules
 
 | Rule | What It Catches |
@@ -63,6 +75,8 @@ npm install --save-dev jest-axe @testing-library/react @testing-library/jest-dom
 ```
 
 ### Usage
+
+The same code runs under Vitest. Only the runner changes, and `expect.extend` works as shown.
 
 ```tsx
 import { render } from '@testing-library/react'
@@ -118,7 +132,7 @@ test.describe('accessibility', () => {
   test('home page should have no a11y violations', async ({ page }) => {
     await page.goto('/')
     const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze()
 
     expect(results.violations).toEqual([])
@@ -162,6 +176,8 @@ test.describe('accessibility', () => {
 })
 ```
 
+axe tags are per level and do not include the earlier ones. A run limited to `wcag22aa` runs only the 2.2 rules (`target-size` is the main one), and `wcag2a` plus `wcag2aa` skips the 2.1 rules, such as `autocomplete-valid` (1.3.5) and `avoid-inline-spacing` (1.4.12). List all five tags to test WCAG 2.2 AA. Source: [axe-core API, tags](https://github.com/dequelabs/axe-core/blob/develop/doc/API.md#axe-core-tags). Automated rules cover only part of WCAG, so keep the manual checks below.
+
 ### CI Integration
 
 ```yaml
@@ -174,10 +190,10 @@ jobs:
   a11y:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - run: npm ci
       - run: npx playwright install --with-deps
       - run: npm run build
@@ -200,8 +216,10 @@ npx lighthouse http://localhost:3000 --only-categories=accessibility --output=js
 
 ```bash
 npm install -g @lhci/cli
+```
 
-# lighthouserc.js
+```js
+// lighthouserc.js
 module.exports = {
   ci: {
     collect: {
