@@ -61,7 +61,7 @@ draft prompt
    - the four answers, short
    - the rewritten prompt in one code block, ready to paste
    - how to enforce the proof if the run will be long or unattended: put it in the prompt, set it as a `/goal` condition, or make it a Stop hook
-   - a suggested effort level only if it is not the default (`high` for multi-file or unclear work)
+   - a suggested effort level only if it differs from the model's default (`high` is the default on Opus 5 and Fable 5.2, `medium` on Haiku 5.5; suggest `high` for multi-file or unclear work)
 
 Offer to run it. Do not run the task unless asked.
 
