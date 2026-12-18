@@ -10,6 +10,16 @@ description: >
 
 # Plain Docs
 
+Contents
+
+- [The shape](#the-shape)
+- [Mode 1: write](#mode-1-write)
+- [Mode 2: trim](#mode-2-trim)
+- [The cut ladder](#the-cut-ladder)
+- [The sound list](#the-sound-list)
+- [Rules that do not bend](#rules-that-do-not-bend)
+- [Review checklist](#review-checklist)
+
 Docs fail two ways: too much in them, and too dry to read. Fix both before writing a word.
 
 ```

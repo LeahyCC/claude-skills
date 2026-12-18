@@ -2,6 +2,12 @@
 
 Cut first, polish second. A polished section that should not exist is still waste.
 
+Contents
+
+- [The cut ladder, worked](#the-cut-ladder-worked)
+- [The sound list, before and after](#the-sound-list-before-and-after)
+- [Weak alone](#weak-alone)
+
 ## The cut ladder, worked
 
 Ask in order. Stop at the first yes.
