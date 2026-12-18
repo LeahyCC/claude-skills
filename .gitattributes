@@ -1,0 +1,4 @@
+# Check scripts compare multi-line samples byte for byte, so keep LF on every
+# platform. Without this, a Windows clone with core.autocrlf gets CRLF files
+# and the checks fail, or match nothing and pass.
+* text=auto eol=lf

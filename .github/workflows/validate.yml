@@ -36,7 +36,7 @@ jobs:
     name: WebGPU checks
     runs-on: ubuntu-latest
     env:
-      NAGA_VERSION: 30.0.1
+      NAGA_VERSION: 31.0.1
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

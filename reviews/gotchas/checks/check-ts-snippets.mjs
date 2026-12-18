@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(fileURLToPath(import.meta.url), '../../../..')
 const skill = join(root, 'skills/gotchas')
-const versions = (process.env.TS_VERSIONS || '7.0.2 6.0.3').split(/\s+/).filter(Boolean)
+const versions = (process.env.TS_VERSIONS || '7.1.2 7.0.2 6.0.3').split(/\s+/).filter(Boolean)
 
 function markdownFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
