@@ -6,7 +6,7 @@ Footage of a web app comes from the product's own Playwright, driving Chrome, wi
 
 | Recorder | Frame size | Verdict |
 | --- | --- | --- |
-| Playwright `recordVideo` / `page.screencast` | Scaled to 800 px wide | Too soft for any close-up |
+| Playwright `recordVideo` or `page.screencast.start()` with its defaults | Viewport scaled down to fit 800 x 800 (`recordVideo`). Both take a `size` and an `fps` | Too soft for a close-up unless you set `size`. Not tried at 4320 px here, and neither gives the footage clock and beat marks the recorder keeps |
 | Chrome `Page.startScreencast` at a 2880 x 1620 viewport, `zoom: 2` | 2880 x 1620, laid out as 1440 x 810 | Cut 2's footage. Sharp to z 2 |
 | The same at 4320 x 2430, `zoom: 3` | 4320 x 2430, laid out as 1440 x 810 | Default. Sharp to z 3 |
 
