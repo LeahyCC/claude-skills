@@ -61,7 +61,7 @@ Review the change for correctness. Reply with a short list of findings, each wit
 | `--permission-mode dontAsk` | Denies every call that would otherwise ask, since nobody is there to answer |
 | `--max-turns 20` | Stops a run that keeps going |
 | `--output-format json` | Gives a script something to parse |
-| `--bare` | Skips hooks, skills, commands, subagents, MCP servers, auto memory, and `CLAUDE.md`. Still reads settings and permission rules. Needs `ANTHROPIC_API_KEY`, not your subscription login |
+| `--bare` | Skips hooks, skills, commands, subagents, MCP servers, auto memory, and `CLAUDE.md`. Still reads settings and permission rules. Needs `ANTHROPIC_API_KEY`, not your subscription login. The docs recommend it for scripted calls and say it will become the default for `-p` in a future release |
 
 `claude -p` never shows the trust dialog. In a repo with a committed `.claude/settings.json`, its hooks run and its `.mcp.json` servers connect, even if you have never opened the folder. Before running `-p` on a repo you did not write, pick one:
 

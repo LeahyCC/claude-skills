@@ -141,11 +141,11 @@ An enforcement hook needs three settings to be safe:
 
 | Setting | Why |
 | --- | --- |
-| `"onFailure": "block"` | By default a hook that crashes, times out, or cannot find its script lets the action through. With `"block"`, a failure blocks it. Needs Claude Code v2.1.295 or later |
+| `"onFailure": "block"` | By default a hook that crashes, times out, or cannot find its script lets the action through. With `"block"`, a failure blocks it. Needs Claude Code v2.1.295 or later (v2.1.328 for `mcp_tool` hooks). No effect on `Stop` and `SubagentStop` hooks |
 | `"command": "node"` with the script path in `args` | This is exec form: no shell runs and the path needs no quoting. It works the same on Windows, macOS, and Linux, without `jq` or Git Bash |
 | A matcher that covers every tool that can do the thing | Claude edits files with `Edit`, `Write`, and `NotebookEdit` |
 
-The `if` field narrows a hook further with permission rule syntax, such as `"if": "Bash(git push *)"`, so the script is not even started for other commands.
+The `if` field narrows a hook further with permission rule syntax, such as `"if": "Bash(git push *)"`, so the script is not even started for other commands. It takes one rule (no `&&` or lists), only on tool events, and is best-effort: enforce an allow or deny with a permission rule, not with `if`.
 
 ## Hook examples
 
@@ -212,7 +212,7 @@ if (top === 'migrations') {
 }
 ```
 
-The `Stop` hook is the docs' one-liner. While the typecheck fails it exits 2, which sends Claude back to fix it. Claude Code stops honouring the block after 8 continuations in a row, so it cannot loop forever; change that with `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`. A missing `pnpm` or `tsc` also exits non-zero, so check the command runs on its own first.
+The `Stop` hook is the docs' one-liner. While the typecheck fails it exits 2, which sends Claude back to fix it. Claude Code stops honouring the block after 8 continuations in a row with no tool call between them, so it cannot loop forever; change that with `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`. A missing `pnpm` or `tsc` also exits non-zero, so check the command runs on its own first.
 
 The `PostToolUse` formatter is the docs' example. It needs `jq`. A formatter that fails is harmless, so it does not set `onFailure`.
 

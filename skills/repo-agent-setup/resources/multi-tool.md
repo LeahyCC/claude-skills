@@ -40,7 +40,7 @@ Claude Code reads `AGENTS.md` on its own (v2.1.277 or later), but only when no `
 
 | The repo has | Claude reads |
 | --- | --- |
-| `AGENTS.md`, and no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in the start folder or above | `AGENTS.md` |
+| `AGENTS.md` (or `.claude/AGENTS.md`), and no `CLAUDE.md`, `.claude/CLAUDE.md`, or `CLAUDE.local.md` in the start folder or above | `AGENTS.md` |
 | `AGENTS.md` and any of those three | The `CLAUDE.md` files only |
 | A `CLAUDE.md` that starts with `@AGENTS.md` | Both, through the import |
 
@@ -49,7 +49,7 @@ That is why the import is the default here:
 - **It survives `CLAUDE.local.md`.** A personal `CLAUDE.local.md` counts as a `CLAUDE.md`, so without the import it silently turns `AGENTS.md` off for that person.
 - **A sentence is not an import.** "Read AGENTS.md first" in `CLAUDE.md` loads nothing; Claude opens the file only if it decides to.
 - **No symlink.** On Windows, Git checks a committed symlink out as a one-line text file unless `core.symlinks` is on, so that clone loses every instruction. Claude's Edit tool also refuses to write through a symlink.
-- **Older versions and some sessions** (before v2.1.277, or with the built-in AGENTS.md plugin turned off) read `CLAUDE.md` only. The import works there too.
+- **Older versions and some sessions** (before v2.1.277, before v2.1.281 on Bedrock or with telemetry off, or with the built-in AGENTS.md plugin turned off) read `CLAUDE.md` only. The import works there too.
 
 A person can also set **Project instructions** to `claude-md-and-agents-md` in `/config` to read both. That setting is read from user or managed settings only, not from the repo, so it cannot be the team default.
 
@@ -63,11 +63,11 @@ Check it worked: run `/context all` in a new session and look for both files und
 | --- | --- | --- | --- |
 | Claude Code | `AGENTS.md` (directly, or through `@AGENTS.md`) | `CLAUDE.md`, `.claude/` | See above |
 | OpenAI Codex | `AGENTS.md`, from the git root down to the start folder | `AGENTS.override.md` per folder | One file per folder: override, then `AGENTS.md`, then fallback names. 32 KiB combined by default (`project_doc_max_bytes`). Extra names in `~/.codex/config.toml` under `project_doc_fallback_filenames` |
-| GitHub Copilot | `AGENTS.md`, nearest one wins | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` | VS Code Copilot Chat reads `AGENTS.md`. Path-scoped files work in the cloud agent and code review on github.com. A single root `CLAUDE.md` or `GEMINI.md` is also accepted |
-| Gemini CLI | `AGENTS.md`, once configured | `GEMINI.md` | Default file is `GEMINI.md`. Add `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` to `.gemini/settings.json`. Supports `@file.md` imports |
-| Cursor, now Grok Build | `AGENTS.md`, root and subfolders | `.cursor/rules/*.mdc` | Plain `.md` files in `.cursor/rules/` are ignored. The Grok Build terminal app reads `.grok/rules/*.md` |
+| GitHub Copilot | `AGENTS.md`, nearest one wins | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` | VS Code Copilot Chat reads `AGENTS.md`. Path-scoped files work in the cloud agent and code review on github.com. The cloud agent, code review, and Copilot CLI also accept a single root `CLAUDE.md` or `GEMINI.md`; VS Code Chat reads `AGENTS.md` only |
+| Gemini CLI | `AGENTS.md`, once configured | `GEMINI.md` | Default file is `GEMINI.md`. Add `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` to `.gemini/settings.json`. Supports `@file.md` imports. Antigravity CLI replaced Gemini CLI for unpaid-tier and Google One users on 2026-06-18, so check which tool a person runs |
+| Cursor / Grok Build | `AGENTS.md`, root and subfolders | `.cursor/rules/*.mdc` | Cursor's rules docs now redirect to Grok Build's. In the Agents Window, plain `.md` files in `.cursor/rules/` are ignored. The Grok Build terminal app reads `*.md` from `.grok/rules/`, `.cursor/rules/`, and `.claude/rules/` |
 
-agents.md lists 23 tools that read `AGENTS.md`. The format is stewarded by the Agentic AI Foundation under the Linux Foundation.
+agents.md says `AGENTS.md` is used by over 60k open-source projects, and lists the tools that read it, including Codex, Copilot, Gemini CLI, and Cursor. The format is stewarded by the Agentic AI Foundation under the Linux Foundation.
 
 ## Path-scoped rules in each tool
 
@@ -77,7 +77,7 @@ The same idea, "load this only when working in `src/api/`", has a different home
 | --- | --- | --- |
 | Claude Code | `.claude/rules/api.md` | `paths:` |
 | GitHub Copilot | `.github/instructions/api.instructions.md` | `applyTo:` |
-| Cursor / Grok Build | `.cursor/rules/api.mdc` | `globs:` |
+| Cursor / Grok Build | `.cursor/rules/api.mdc` | `globs:` (comma-separated) |
 | Codex | `src/api/AGENTS.md` | Loads only when Codex starts in `src/api/` or below |
 
 A nested `src/api/AGENTS.md` is the one form most tools read. Claude Code reads a subfolder's `AGENTS.md` when it opens a file there and that folder has no `CLAUDE.md` of its own. Codex reads only the files on the path from the git root to where it started.
