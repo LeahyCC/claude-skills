@@ -81,7 +81,7 @@ node scripts/check.mjs README.md --all      # every text block in a file
 
 ## Scripts
 
-Paths are relative to this skill's folder. Node 18 or newer, no packages. Options are listed at the top of each file.
+Paths are relative to this skill's folder. Node 22 or newer, no packages. Options are listed at the top of each file.
 
 | Script | Does | Example |
 | --- | --- | --- |
