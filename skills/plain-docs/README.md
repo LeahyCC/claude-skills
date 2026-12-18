@@ -44,12 +44,13 @@ Never cut: steps the reader must follow, warnings that stop lost work, the one w
 
 - [Ponytail](https://github.com/dietrichgebert/ponytail): the lazy ladder, cut the solution not the safety
 - [Humanizer](https://github.com/blader/humanizer), built on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
-- [GOV.UK content design](https://www.gov.uk/guidance/content-design/writing-for-gov-uk): plain words, front loaded, one idea at a time
-- [Diataxis](https://diataxis.fr/): the split between how-to, reference, and explanation behind the by type table
+- [GOV.UK writing guidelines](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/): plain English, the most important information first, long sentences split
+- [Diataxis](https://diataxis.fr/): the four types (tutorial, how-to, reference, explanation) behind the by type table
+- [Google developer documentation style guide](https://developers.google.com/style/headings): sentence case headings
 
 Detail and what was not taken from each: [SOURCES.md](./SOURCES.md)
 
-Last verified: October 2026
+Last verified: December 2026
 
 ## License
 

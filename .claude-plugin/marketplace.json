@@ -353,7 +353,7 @@
         "web-development"
       ],
       "metadata": {
-        "verified_against": "Ponytail (the ladder and never cut line), Humanizer and Wikipedia Signs of AI writing (12 of 26 patterns, docs subset), GOV.UK content design (plain words), Diataxis (by type split). Scoped in skills/plain-docs/SOURCES.md (checked 2026-10-24).",
+        "verified_against": "Ponytail (the ladder and never cut line), Humanizer and Wikipedia Signs of AI writing (12 of 26 patterns, docs subset), GOV.UK writing guidelines (plain English, front load), Google developer style guide (sentence case headings), Diataxis (by type split). Scoped in skills/plain-docs/SOURCES.md (checked 2026-12-17).",
         "resource_files": 3,
         "install": "npx skills add LeahyCC/claude-skills@plain-docs"
       }
