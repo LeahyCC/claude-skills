@@ -27,11 +27,11 @@ The broader trap, a test that mocks the unit under test and goes green while the
 
 ## MSW 3 for the network
 
-MSW 3 is ESM-only and needs Node 22 or later. `setupServer` from `msw/node` intercepts requests in Vitest's Node process, including `fetch` called from a jsdom test.
+MSW 3 is ESM-only and needs Node 22 or later. `setupServer` from `msw/node` intercepts requests in Vitest's Node process, including `fetch` called from a jsdom test. MSW 3 moved its exports to entrypoints: `http` and `HttpResponse` from `msw/http`, `graphql` from `msw/graphql`, `delay` from `msw/utils/delay`. The root `msw` still exports `http` and `HttpResponse`, but the 3.x docs and the migration guide use the new paths, and the root has no `graphql`.
 
 ```ts
 // src/mocks/handlers.ts
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw/http'
 
 export const handlers = [
   http.get('https://api.example.test/user', () => HttpResponse.json({ name: 'Ada' })),
@@ -62,7 +62,7 @@ Every data component has at least three states: loading, success, failure. Test 
 
 ```tsx test
 import { render, screen } from '@testing-library/react'
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw/http'
 import { setupServer } from 'msw/node'
 import { useEffect, useState } from 'react'
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest'
@@ -153,4 +153,4 @@ test('goes back to the order list', async () => {
 | `vi.clearAllMocks()` | no | yes |
 | `vi.resetAllMocks()` | no | yes, and resets implementations |
 
-Set `restoreMocks: true` in the config (see [setup.md](./setup.md#vitestconfigts)) and stop thinking about it. A `console.error` spy that silences one expected warning should also assert it was called, so a new, unexpected error does not hide behind it.
+Vitest 5 sets `clearMocks: true` by default, so call history is already cleared before each test. Set `restoreMocks: true` in the config (see [setup.md](./setup.md#vitestconfigts)) and stop thinking about it. A `console.error` spy that silences one expected warning should also assert it was called, so a new, unexpected error does not hide behind it.

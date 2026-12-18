@@ -19,7 +19,11 @@ Vitest config, the setup file, choosing a DOM, custom renders with providers, ho
 npm install -D vitest @vitejs/plugin-react jsdom @testing-library/react @testing-library/dom @testing-library/user-event @testing-library/jest-dom
 ```
 
-`@testing-library/dom` is a peer dependency of `@testing-library/react` 16 and of `@testing-library/jest-dom` 7. Install it yourself: without it, imports fail.
+`@testing-library/dom` is a peer dependency of `@testing-library/react` 16 and of `@testing-library/jest-dom` 8. Install it yourself: without it, imports fail.
+
+- jest-dom 8 supports Vitest 5 and later only. On Vitest 4 or earlier, stay on jest-dom 7 and upgrade the two together.
+- Vitest 5 needs Node 22 and Vite 6.4 or later. jsdom 31 needs Node 22.22.2, 24.15, or 26 and later.
+- `@vitejs/plugin-react` 6 needs Vite 8. On Vite 6 or 7, use `@vitejs/plugin-react` 5.
 
 ## vitest.config.ts
 
@@ -37,7 +41,7 @@ export default defineConfig({
 })
 ```
 
-- `restoreMocks: true` restores every `vi.spyOn` after each test, so a spy on `console.error` or `Date.now` in one test cannot leak into the next.
+- `restoreMocks: true` restores every `vi.spyOn` before each test, so a spy on `console.error` or `Date.now` in one test cannot leak into the next.
 - Next.js projects add `vite-tsconfig-paths` to the plugins so `@/` imports resolve, as in the [Next.js Vitest guide](https://nextjs.org/docs/app/guides/testing/vitest).
 - Per-file environments: a `// @vitest-environment node` comment at the top of a server-only test file skips the DOM cost.
 
@@ -70,13 +74,14 @@ Most component suites stay on jsdom and move the few tests that need layout or r
 
 ## What jsdom does not have
 
-Checked in jsdom 30 under Vitest 5:
+Checked in jsdom 31.3 under Vitest 5:
 
 ```tsx test
 import { expect, test } from 'vitest'
 
 test('jsdom gaps', () => {
-  expect(window.matchMedia).toBeUndefined()
+  expect(window.matchMedia('(min-width: 500px)').matches).toBe(true)
+  expect(window.matchMedia('(prefers-color-scheme: dark)').matches).toBe(false)
   expect(globalThis.ResizeObserver).toBeUndefined()
   expect(globalThis.IntersectionObserver).toBeUndefined()
   expect(Element.prototype.scrollIntoView).toBeUndefined()
@@ -91,12 +96,15 @@ test('jsdom gaps', () => {
 })
 ```
 
-Components that call these crash with `TypeError: ... is not a function` before any assertion. Stub only what the component under test uses, in the setup file or the test:
+`window.matchMedia` is not in that list: jsdom 31.1 added it. On jsdom 31.0 or earlier it is missing, and a component that calls it crashes with `window.matchMedia is not a function`. jsdom's version answers from a 1024 by 768 window, so `(min-width: 500px)` matches and `(prefers-color-scheme: dark)` does not. Stub it when a test needs a different answer, or on an older jsdom.
+
+Components that call the missing APIs crash with `TypeError: ... is not a function` before any assertion. Stub only what the component under test uses, in the setup file or the test:
 
 ```ts
 // vitest.setup.ts: stub only what your components call
 import { vi } from 'vitest'
 
+// Needed on jsdom 31.0 or earlier, or to force `matches`.
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn((query: string) => ({
