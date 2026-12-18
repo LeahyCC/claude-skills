@@ -2,6 +2,16 @@
 
 Status: written
 
+## Contents
+
+- [Owns](#owns)
+- [Does not own](#does-not-own)
+- [Keydown to the next paint](#keydown-to-the-next-paint)
+- [Which thread](#which-thread)
+- [Viewport parse, not the whole buffer](#viewport-parse-not-the-whole-buffer)
+- [What is worth posting](#what-is-worth-posting)
+- [What a canvas document owes](#what-a-canvas-document-owes)
+
 The moment is the character that was just typed. A code editor, a rich text document, or a chat composer. Paint it on this frame. Analysis catches up after.
 
 ```ts
@@ -143,4 +153,4 @@ Checked again 2026-10-22. The 2021 Docs post is still the migration note. It is 
 - **Accessibility.** Pixels are invisible to a screen reader. Docs keeps an annotated canvas: the text lives in the `aria-label` of SVG elements, and off-screen content exists for screen readers and braille. Chromium's reading mode still special-cases that on main ([read_anything_node_utils.cc](https://chromium.googlesource.com/chromium/src/+/main/chrome/renderer/accessibility/read_anything/read_anything_node_utils.cc)). The [Workspace post](https://workspaceupdates.googleblog.com/2021/05/Google-Docs-Canvas-Based-Rendering-Update.html) (2021-05-11, accessibility note 2021-05-26) says screen readers, braille, and magnification stay supported. A single alt string on the canvas is not that.
 - **Paint.** The document surface has been canvas since that 2021 migration. A March 2025 Chromium change describes Docs passing bidi-wrapped strings to `measureText` and `fillText`: Docs chooses the line, and the browser shapes that string ([CanvasTextNG](https://chromium.googlesource.com/chromium/src/+/72cf7f952f6db0860a6b1f31adf69db5f9abe230)). This pass found no later note that this stopped, and no Google source for painting in tiles. The announcement is about the document. It does not say the rest of the page became canvas.
 
-[HTML-in-Canvas](https://developer.chrome.com/blog/html-in-canvas-origin-trial) (Chrome origin trial, 2026-05-19) would draw real DOM into a canvas and put it on the accessibility tree. The post names Docs as the kind of app that still paints its own canvas. Do not assume the trial is the browser you ship, or that Docs has moved to it.
+[HTML-in-Canvas](https://developer.chrome.com/blog/html-in-canvas) shipped in Chrome 157 (`drawElementImage()`, `layoutsubtree`). It draws real DOM into a canvas and puts it on the accessibility tree. Chromium only so far, and still marked experimental in MDN browser-compat-data. The origin-trial post names Docs as the kind of app that still paints its own canvas. Do not assume Docs has moved to it, and feature-detect it before you depend on it.

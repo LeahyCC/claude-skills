@@ -2,6 +2,16 @@
 
 Status: written
 
+## Contents
+
+- [Owns](#owns)
+- [Does not own](#does-not-own)
+- [One paint](#one-paint)
+- [Latest value, and the queue beside it](#latest-value-and-the-queue-beside-it)
+- [Counters](#counters)
+- [Backpressure](#backpressure)
+- [Burst](#burst)
+
 Logs, prices, live dashboards, a chat that is mostly other people's messages. Samples arrive faster than the screen. Paint once per frame.
 
 ```

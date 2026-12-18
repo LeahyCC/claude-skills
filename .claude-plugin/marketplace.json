@@ -55,7 +55,7 @@
         "web-development"
       ],
       "metadata": {
-        "verified_against": "web.dev INP and long tasks, Chrome Long Animation Frames, MDN Scheduler and content-visibility, tldraw performance docs. Scoped in skills/spa-performance/SOURCES.md (checked 2026-10-22).",
+        "verified_against": "web.dev INP and long tasks, Chrome Long Animation Frames, MDN Scheduler and content-visibility, tldraw performance docs. Scoped in skills/spa-performance/SOURCES.md (checked 2026-12-17).",
         "resource_files": 8,
         "install": "npx skills add LeahyCC/claude-skills@spa-performance"
       }
