@@ -1,39 +1,41 @@
-<h1 align="center">claude-skills</h1>
-
 <p align="center">
-  Claude Code skills checked against the spec for each domain.
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
+    <img src="./assets/banner-light.svg" width="100%" alt="claude-skills: skills for coding agents, checked against the source. Every claim dated. Examples run in CI." />
+  </picture>
 </p>
 
 <p align="center">
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
-  <a href="https://github.com/LeahyCC/claude-skills/stargazers"><img src="https://img.shields.io/github/stars/LeahyCC/claude-skills?style=flat" alt="Stars" /></a>
-  <a href="https://github.com/LeahyCC/claude-skills/network/members"><img src="https://img.shields.io/github/forks/LeahyCC/claude-skills?style=flat" alt="Forks" /></a>
-  <a href="https://github.com/LeahyCC/claude-skills/commits/main"><img src="https://img.shields.io/github/last-commit/LeahyCC/claude-skills" alt="Last Commit" /></a>
+  <a href="https://github.com/LeahyCC/claude-skills/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/LeahyCC/claude-skills/validate.yml?branch=main&label=checks" alt="Checks" /></a>
+  <a href="#skills"><img src="https://img.shields.io/badge/skills-20-e8875f" alt="20 skills" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
+</p>
+
+<p align="center">
+  <b>20 skills for Claude Code, Codex, Cursor and 30+ other agents.</b><br />
+  Each one is checked against the spec, docs and release notes it covers, with the date it was checked.
 </p>
 
 ---
 
-## Install
-
-```bash
-npx skills add LeahyCC/claude-skills@<skill>
-```
-
-`<skill>` is a name from the table. For example:
+## Install in one minute
 
 ```bash
 npx skills add LeahyCC/claude-skills@wcag-accessibility
 ```
 
-### Claude Code plugin
+Swap in any skill name from the [list below](#skills). The [`skills`](https://github.com/vercel-labs/skills) installer puts it where your agent looks.
 
-Inside Claude Code:
+<details>
+<summary><b>Claude Code plugin, all skills at once, and slash commands</b></summary>
+
+Inside Claude Code, one skill:
 
 ```text
 /plugin install webgpu --marketplace LeahyCC/claude-skills
 ```
 
-Each skill is its own plugin. To install all of them:
+Every skill:
 
 ```text
 /plugin install leahycc-skills --marketplace LeahyCC/claude-skills
@@ -41,9 +43,7 @@ Each skill is its own plugin. To install all of them:
 
 On Claude Code older than 2.1.275, add the marketplace first with `/plugin marketplace add LeahyCC/claude-skills`, then run `/plugin install webgpu@leahycc-skills`.
 
-### Slash commands
-
-Copy the file into the project's `.claude/commands/` directory:
+The `/code-review` command is a file you copy into the project:
 
 ```bash
 mkdir -p .claude/commands
@@ -51,57 +51,102 @@ curl -sL https://raw.githubusercontent.com/LeahyCC/claude-skills/main/.claude/co
   -o .claude/commands/code-review.md
 ```
 
-Then `/code-review` works in that project.
+</details>
+
+## Why checked matters
+
+Docs change after a model has learned them. In December 2026 I re-read every skill here against its current sources, and some of it was wrong:
+
+| Area | What the skill said | What the source says | Fix |
+| --- | --- | --- | --- |
+| Next.js | An `opengraph-image` file beats the page's metadata | The page's own `openGraph.images` wins | [#51](https://github.com/LeahyCC/claude-skills/pull/51) |
+| WCAG | 2.2.1 Timing Adjustable has a security exception | It has three exceptions. Security is not one | [#62](https://github.com/LeahyCC/claude-skills/pull/62) |
+| SEO | An hreflang example listing only the other languages | Every version must list itself and all the others, or Google ignores the tags | [#56](https://github.com/LeahyCC/claude-skills/pull/56) |
+| React | Use the `recommended-latest` lint preset for the React Compiler | `recommended` has the compiler rules. `-latest` adds experimental ones | [#52](https://github.com/LeahyCC/claude-skills/pull/52) |
+| TypeScript | TS 7.1 is in beta | 7.1.2 shipped the day of the review | [#54](https://github.com/LeahyCC/claude-skills/pull/54) |
+| WebGPU | Its WGSL check passed | On Windows it found zero shaders and passed anyway. It now fails on zero | [#58](https://github.com/LeahyCC/claude-skills/pull/58) |
+
+That review took 22 pull requests ([#51](https://github.com/LeahyCC/claude-skills/pull/51) to [#72](https://github.com/LeahyCC/claude-skills/pull/72)). Each skill's `SOURCES.md` lists what was checked, against which page, on which date.
 
 ## Skills
 
-Each skill has its own page: install, what it covers, and the source it was checked against.
+### Build the frontend
 
-| Skill | What it does |
+| Skill | Use it for |
 | --- | --- |
-| [wcag-accessibility](./skills/wcag-accessibility/) | WCAG 2.2 Level AA, with React, Next.js, and Tailwind examples |
-| [react-performance](./skills/react-performance/) | Measure before you optimize. Profiling, rendering, bundles, Web Vitals, React Compiler |
-| [spa-performance](./skills/spa-performance/) | Main thread, frame time, and memory. Measure, draw less, workers, hosted editors, typing, grids, streams, audio |
-| [webgpu](./skills/webgpu/) | WebGPU and WGSL: setup and fallback, buffers, shaders, pipelines, drawing, canvas, compute, device loss, GPU timing, testing |
-| [seo](./skills/seo/) | Search and AI-search setup for Next.js: metadata, sitemaps, JSON-LD, llms.txt |
-| [ux-copy](./skills/ux-copy/) | UI text: buttons, errors, empty states, confirmations, tone |
-| [api-security](./skills/api-security/) | OWASP API Top 10 (2023) and Web Top 10 (2025) for Next.js APIs, including AI tool calls |
-| [llm-agent-security](./skills/llm-agent-security/) | OWASP LLM Top 10 (2026) and Agentic Top 10 (2026) when a model can see untrusted content or act with real credentials |
-| [product-marketing](./skills/product-marketing/) | Positioning, discovery, go-to-market, prioritization, metrics, and copy |
 | [nextjs-app-router](./skills/nextjs-app-router/) | Next.js 16 App Router: Server Components, caching, routing, proxy, migration |
-| [prompt-rewrite](./skills/prompt-rewrite/) | Turn a thin prompt into a deep one: raw material, expert tools, an exemplar file, and a proof |
-| [typescript-safety](./skills/typescript-safety/) | TypeScript 6 and 7: tsconfig past strict, narrowing, generics, escape hatches, typed linting, the upgrade to TS 7 |
-| [gotchas](./skills/gotchas/) | Silent bugs that pass typecheck and happy-path tests: 200 HTML fallbacks, pre-await state, swallowed catches, singletons, fresh-clone gaps, false-green tests |
-| [react-testing](./skills/react-testing/) | React component tests with Vitest, Testing Library, user-event and MSW: role queries, awaited events, waits that don't flake, the Vitest fake-timer hang, jsdom gaps, Server Components. Every example runs in CI |
-| [code-readability](./skills/code-readability/) | Code a cold reader can follow: floating/magic numbers and strings, naming and units, function shape, nesting, honest comments, dead code, and balanced lint tuning |
-| [plain-docs](./skills/plain-docs/) | Docs cut to what the reader needs: a fixed 5 layer page shape, a cut ladder for sections, and the AI sound tells to fix |
-| [ascii-art](./skills/ascii-art/) | Text drawings for work and fun: diagrams, tables, charts, banners, pictures, kaomoji, boards and mazes. Scripts do the counting, a checker catches drift |
-| [tailwind-design-system](./skills/tailwind-design-system/) | Build and run a design system on Tailwind v4 at scale: token tiers, themes, measured contrast, component APIs, monorepo packaging, lint and CI enforcement, versioning and deprecation |
-| [promo-video](./skills/promo-video/) | Launch films of a real web or Mac app for a product page, Product Hunt and YouTube: footage at 3x, music measured to a beat grid, every cut on the bar, a camera checked never to soften or show past the footage, plus thumbnail and listing assets |
-| [repo-agent-setup](./skills/repo-agent-setup/) | Set up or audit a repo for Claude Code, Codex, Copilot, Gemini CLI and Cursor: one shared AGENTS.md imported by a short CLAUDE.md, the right file for each instruction, hooks that fail closed for hard rules, safe claude -p runs in CI |
+| [react-performance](./skills/react-performance/) | Slow React: profiling, re-renders, bundles, Web Vitals, React Compiler |
+| [react-testing](./skills/react-testing/) | Component tests with Vitest, Testing Library and MSW that don't flake |
+| [typescript-safety](./skills/typescript-safety/) | Making TS 6 and 7 catch more bugs: tsconfig past strict, narrowing, the TS 7 upgrade |
+| [tailwind-design-system](./skills/tailwind-design-system/) | A design system on Tailwind v4: tokens, themes, contrast, component APIs |
+| [wcag-accessibility](./skills/wcag-accessibility/) | WCAG 2.2 AA with React, Next.js and Tailwind examples |
+| [spa-performance](./skills/spa-performance/) | Main thread and frame time: workers, virtual lists, editors, grids, streams |
+| [webgpu](./skills/webgpu/) | WebGPU and WGSL: setup, buffers, shaders, pipelines, compute, device loss |
 
-## Commands
+### Ship it safely
 
-| Command | What it does |
+| Skill | Use it for |
 | --- | --- |
-| [/code-review](./.claude/commands/code-review.md) | Review the diff against OWASP, rate the risk, and suggest a fix |
+| [api-security](./skills/api-security/) | OWASP API Top 10 for Next.js APIs, including AI tool calls |
+| [llm-agent-security](./skills/llm-agent-security/) | Agents that read untrusted content or hold real credentials |
+| [gotchas](./skills/gotchas/) | Bugs that pass typecheck and tests: HTML 200s, swallowed catches, false-green tests |
 
-## What's different
+### Get found and launch
 
-- Claims point at a file or a spec, so you can check them.
-- Skills are markdown. No Python runtime, no packages, no install scripts.
-- Examples are React, Next.js, and Tailwind you can paste. Failing code sits next to the fix.
+| Skill | Use it for |
+| --- | --- |
+| [seo](./skills/seo/) | Search and AI search for Next.js: metadata, sitemaps, JSON-LD, llms.txt |
+| [product-marketing](./skills/product-marketing/) | Positioning, discovery, go-to-market, metrics and copy |
+| [promo-video](./skills/promo-video/) | A launch film of your real app, cut to the beat, plus thumbnail and listing assets |
+
+### Write clearly
+
+| Skill | Use it for |
+| --- | --- |
+| [ux-copy](./skills/ux-copy/) | Buttons, errors, empty states, confirmations and tone |
+| [plain-docs](./skills/plain-docs/) | READMEs and guides cut to what the reader needs |
+| [code-readability](./skills/code-readability/) | Code a cold reader can follow: names, units, magic numbers, nesting |
+| [prompt-rewrite](./skills/prompt-rewrite/) | Turning a thin coding prompt into one an agent can finish |
+
+### Set up the agents
+
+| Skill | Use it for |
+| --- | --- |
+| [repo-agent-setup](./skills/repo-agent-setup/) | One AGENTS.md for Claude Code, Codex, Copilot, Gemini CLI and Cursor, plus hooks for hard rules |
+
+### Just for fun
+
+| Skill | Use it for |
+| --- | --- |
+| [ascii-art](./skills/ascii-art/) | Text diagrams, tables, banners and mazes, with scripts that do the counting |
+
+## How a skill stays correct
+
+```mermaid
+flowchart LR
+  A[A release or<br/>spec changes] --> B[Re-read the<br/>official page]
+  B --> C[Fix the skill,<br/>cite the page]
+  C --> D[Date it in<br/>SOURCES.md]
+  D --> E[CI runs<br/>the examples]
+  E --> F[Merged]
+```
+
+Each claim links the page it came from. A blog post only fills a gap when no official source covers it.
+
+Eight skills have checks that run on every pull request. TypeScript samples compile on three compiler versions, WGSL shaders compile with naga, and the React test examples actually run.
+
+Skills are plain markdown. The few helper scripts use only Node built-ins, so you install nothing else. Most examples show the broken version first and the fix right after it.
 
 ## Contributing
 
-The bar is in [CONTRIBUTING.md](./CONTRIBUTING.md): cite the spec, cover the domain, include production examples.
+The bar is in [CONTRIBUTING.md](./CONTRIBUTING.md): cite the spec, cover the domain, include examples that run.
 
-1. Open an issue with the proposal.
+1. [Open an issue](https://github.com/LeahyCC/claude-skills/issues/new) with the proposal.
 2. Agree the scope.
-3. Add `skills/<name>/` with `SKILL.md`, `README.md`, and any `resources/`.
-4. Open a PR. Add a row to the table above.
+3. Add `skills/<name>/` with `SKILL.md`, `README.md`, `SOURCES.md` and any `resources/`.
+4. Open a PR and add a row to the list above.
 
-[Open a discussion](https://github.com/LeahyCC/claude-skills/discussions) or [create an issue](https://github.com/LeahyCC/claude-skills/issues/new).
+Questions go in [Discussions](https://github.com/LeahyCC/claude-skills/discussions).
 
 ## License
 
