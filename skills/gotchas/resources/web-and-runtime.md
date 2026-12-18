@@ -18,7 +18,7 @@ Standard library and browser calls whose default behaviour surprises both humans
 
 First, `fetch()` only rejects on a network error; HTTP 404 and 500 resolve normally with `response.ok === false` ([WHATWG Fetch Standard](https://fetch.spec.whatwg.org/#dom-response-ok)).
 
-Second, even checking `response.ok` is not enough when probing or loading static files (`/stress/stress-50.pdf`, `/models/weights.bin`, `/locales/en.json`) from a single-page app dev server such as Vite, Webpack Dev Server, or Next.js rewrites. When a file under `public/` is missing and the request carries the default `Accept: */*` header, Vite's `htmlFallbackMiddleware` rewrites the request to `/index.html` and responds with `200 OK` and `Content-Type: text/html`. A `HEAD` or `GET` probe that checks only `response.ok` marks the missing file as ready, and the parser later crashes trying to read `<!doctype html>` as a PDF, WASM binary, or JSON document.
+Second, even checking `response.ok` is not enough when probing or loading static files (`/stress/stress-50.pdf`, `/models/weights.bin`, `/locales/en.json`) from a single-page app dev server such as Vite, Webpack Dev Server, or Next.js rewrites. When a file under `public/` is missing and the request carries the default `Accept: */*` header, Vite's `htmlFallbackMiddleware` (on when `appType` is `'spa'`, the default) rewrites the request to `/index.html` and responds with `200 OK` and `Content-Type: text/html`. A `HEAD` or `GET` probe that checks only `response.ok` marks the missing file as ready, and the parser later crashes trying to read `<!doctype html>` as a PDF, WASM binary, or JSON document.
 
 Check both `response.ok` and `Content-Type`, or send an explicit `Accept` header that excludes `text/html` and `*/*`.
 

@@ -1,6 +1,6 @@
 # Sources
 
-Checked 2026-10-23. When a file changes, update its row here. Do not copy rules back into [SKILL.md](./SKILL.md).
+Checked 2026-12-17. When a file changes, update its row here. Do not copy rules back into [SKILL.md](./SKILL.md).
 
 | Claim home | Status | Checked against |
 | --- | --- | --- |
@@ -9,6 +9,18 @@ Checked 2026-10-23. When a file changes, update its row here. Do not copy rules 
 | [web-and-runtime.md](./resources/web-and-runtime.md) | written | WHATWG Fetch Standard (`Response.ok`, `BodyInit` multipart boundary extraction for `FormData`). Vite 8 `htmlFallbackMiddleware` and `servePublicMiddleware` (`packages/vite/src/node/server/middlewares/htmlFallback.ts`, checked 2026-10-23): `GET` and `HEAD` requests with `Accept` containing `text/html` or `*/*` rewrite missing public paths to `/index.html` with HTTP 200 and `Content-Type: text/html`. WHATWG URL Standard (RFC 3986 relative resolution). W3C Clipboard API and events editor's draft and WebKit bug 222262 (`ClipboardItem` with a `Promise<Blob>` inside the user gesture). HTML Standard `DedicatedWorkerGlobalScope` (no `window` or `document`). ECMA-262 Date Time String Format (`YYYY-MM-DD` parsed as UTC midnight vs local time) and `Array.prototype.sort` / `Array.prototype.toSorted`. RFC 8259 (JSON) and ECMA-262 `JSON.stringify`. |
 | [fresh-clone.md](./resources/fresh-clone.md) | written | Vite Static Asset Handling (`publicDir`). Git documentation on case-insensitive filesystems (`core.ignoreCase`). pnpm strict `node_modules` resolution docs. Worked examples from `h2-pdf-viewer` (2026-10-23): gitignored `public/stress/` sets (`scripts/make-stress-pdfs.ts` and `src/features/perf/ui/use-bench.ts`), `lefthook` postinstall vs `prepare` in unpacked archives (`DECISIONS.md` "Hooks and CI"), and Node `engines` range `^22.18.0 \|\| ^24.0.0 \|\| >=26.0.0` (`DECISIONS.md` "Node: 22.18 or later"). |
 | [false-green-tests.md](./resources/false-green-tests.md) | written | Vitest 5 `expect.assertions` and async test docs. GNU Bash Reference Manual section 3.2.3 Pipelines (`pipefail` off by default; pipeline exit status is the last command). Bai et al., arXiv:2609.10548 (June 2026) on test-passing patches with omitted or inadequate controls. Tambon et al., "Bugs in large language models generated code: an empirical study", *Empirical Software Engineering* (2025, DOI 10.1007/s10664-025-10614-4). |
+
+## Review record, 2026-12-17
+
+| Section | Verdict | What and why | Source |
+| --- | --- | --- | --- |
+| web-and-runtime.md: `fetch` 200 HTML stand-in | REVISE | Vite 8.4.4 `htmlFallbackMiddleware` still rewrites `GET` and `HEAD` with an empty, `*/*` or `text/html` `Accept`, but only when `appType` is `'spa'` (the default). Said so. | [htmlFallback.ts](https://github.com/vitejs/vite/blob/main/packages/vite/src/node/server/middlewares/htmlFallback.ts), [Vite releases](https://github.com/vitejs/vite/releases) |
+| web-and-runtime.md: `Response.ok`, `FormData` boundary | KEEP | Anchors `dom-response-ok` and `concept-bodyinit-extract` still exist. | [Fetch Standard](https://fetch.spec.whatwg.org/) |
+| web-and-runtime.md: Safari clipboard | KEEP | `ClipboardItem` still accepts a `Promise` of a `Blob` or string. WebKit bug 222262 still titled "write() does not work after await". | [MDN ClipboardItem](https://developer.mozilla.org/en-US/docs/Web/API/ClipboardItem/ClipboardItem), [WebKit 222262](https://bugs.webkit.org/show_bug.cgi?id=222262) |
+| web-and-runtime.md: `Date`, `sort`, `toSorted`, `JSON.stringify`, `URL`, workers | KEEP | Section 21.4.1.32 Date Time String Format is still that number. No behaviour changed. | [ECMA-262](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-date-time-string-format) |
+| fresh-clone.md: `engines` range | KEEP | Node 22, 24 and 26 are all LTS lines (22.24.0, 24.24.0, 26.15.1 on 2026-12-09 to 12-17). Type stripping without a flag from 22.18 still holds. | [Node releases](https://github.com/nodejs/node/releases) |
+| state-and-async.md: `AbortSignal`, `AsyncLocalStorage` | KEEP | APIs unchanged. | [Node async_context](https://nodejs.org/api/async_context.html), [MDN AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) |
+| silent-failures.md, false-green-tests.md, SKILL.md, README.md | KEEP | No version or API claims to change. Counts (5 resources) match. | Resources above |
 
 ## Platform and spec facts used
 
