@@ -74,6 +74,8 @@ In March 2025, a critical vulnerability (CVSS 9.1) was disclosed: attackers coul
 
 Vercel-hosted apps were already protected. Those releases fix this bug only. Later advisories exist, so 15.2.3 is not a current pin.
 
+A later bypass, [GHSA-v3w4-h9c5-whmh](https://github.com/vercel/next.js/security/advisories/GHSA-v3w4-h9c5-whmh), hit apps that guard a route with a `proxy.ts` / `middleware.ts` matcher that has query conditions. A request that repeats a query parameter can match differently from how the route reads it. It is fixed in 16.5.2 and 15.5.31. Keep auth in the destination route, as below, and the matcher is not a boundary you depend on.
+
 **Lesson:** This is why auth must be checked in the DAL, not just in middleware. Defense in depth.
 
 ### getCurrentUser() — Cached Auth Check
@@ -481,7 +483,7 @@ export async function verifyTotp(userId: string, code: string): Promise<boolean>
   const { success } = await mfaLimiter.limit(userId)
   if (!success || !/^\d{6}$/.test(code)) return false
 
-  // The server must read the secret, so it is encrypted at rest, not hashed.
+  // The server must read the secret, so it is encrypted at rest (key in a KMS or HSM), not hashed.
   const factor = await getTotpFactor(userId) // { secret: Buffer, lastStep: number }
   if (!factor) return false
 
@@ -490,13 +492,16 @@ export async function verifyTotp(userId: string, code: string): Promise<boolean>
   for (const step of [now, now - 1]) {
     if (step <= factor.lastStep) continue
     if (timingSafeEqual(Buffer.from(totpAt(factor.secret, step)), Buffer.from(code))) {
-      await setTotpLastStep(userId, step) // the same code cannot be replayed
-      return true
+      // One conditional UPDATE ... WHERE last_step < step. Two parallel requests with the
+      // same code cannot both win it, so the code cannot be replayed.
+      return advanceTotpStep(userId, step)
     }
   }
   return false
 }
 ```
+
+Never send the seed back to the client after enrollment. If it may have leaked, enroll a new one: changing the password does not invalidate it. To cope with clock drift, record the drift per token instead of widening the window for everyone. A reuse check does not stop a live phishing proxy that relays the code before the user submits it.
 
 Tell the user out of band when the password was right but the second factor failed. Their password may be known to someone else.
 

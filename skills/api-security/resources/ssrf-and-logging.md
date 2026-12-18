@@ -38,7 +38,7 @@ A hostname check alone is not enough. `api.example.com` can resolve to `10.0.0.5
 
 ```tsx
 // lib/safe-fetch.ts
-// npm install undici (its Agent lets us replace the DNS lookup)
+// npm install undici (its Agent lets us replace the DNS lookup; undici 8 needs Node 22.19 or newer)
 import 'server-only'
 import dns from 'node:dns'
 import net from 'node:net'
@@ -59,6 +59,8 @@ blocked.addSubnet('::1', 128, 'ipv6')
 blocked.addSubnet('fc00::', 7, 'ipv6') // unique local
 blocked.addSubnet('fe80::', 10, 'ipv6') // link-local
 blocked.addSubnet('ff00::', 8, 'ipv6') // multicast
+blocked.addSubnet('64:ff9b::', 96, 'ipv6') // NAT64: 64:ff9b::a9fe:a9fe reaches 169.254.169.254 behind a gateway
+blocked.addSubnet('64:ff9b:1::', 48, 'ipv6') // NAT64 local-use prefix
 
 function isBlocked(address: string): boolean {
   const family = net.isIP(address)
@@ -436,8 +438,6 @@ grep -rn "console.log\|console.error" --include="*.ts" | grep -i "password\|toke
 - [OWASP A09:2025 — Security Logging and Alerting Failures](https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/)
 - [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [OWASP SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
-- [Node.js 22 `net.BlockList` and the `lookup` connect option](https://nodejs.org/docs/latest-v22.x/api/net.html)
-- [Node.js 22 `dns.lookup`](https://nodejs.org/docs/latest-v22.x/api/dns.html)
+- [Node.js `net.BlockList` and the `lookup` connect option](https://nodejs.org/docs/latest-v26.x/api/net.html)
+- [Node.js `dns.lookup`](https://nodejs.org/docs/latest-v26.x/api/dns.html)
 - [undici Client `connect` options](https://github.com/nodejs/undici/blob/main/docs/docs/api/Client.md)
-
-Review note (2026-10-21): login and deleteProject select-result handling checked against [Drizzle select result examples](https://orm.drizzle.team/docs/select#partial-select). A select returns an array; destructuring its first row makes an empty result undefined. This check does not verify the whole logging resource.

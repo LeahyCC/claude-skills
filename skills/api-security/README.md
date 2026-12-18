@@ -114,10 +114,10 @@ const UpdateSchema = z.strictObject({
 - [OWASP Top 10 (2025)](https://top10.owasp.org/2025/)
 - [Next.js Security Guide](https://nextjs.org/docs/app/guides/data-security)
 - [Next.js Security Blog — Server Components and Actions](https://nextjs.org/blog/security-nextjs-server-components-actions)
-- [Vercel Conformance — Security Headers](https://vercel.com/docs/workflow-collaboration/conformance/rules/NEXTJS_MISSING_SECURITY_HEADERS)
+- [Vercel Conformance — Security Headers](https://vercel.com/docs/conformance/rules/nextjs_missing_security_headers)
 - [OWASP GenAI LLM Top 10 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
 - [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
 - [AI SDK tool approvals](https://ai-sdk.dev/docs/agents/tool-approvals)
 - OWASP cheat sheets: [SSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html), [File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html), [CSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html), [Multifactor Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Multifactor_Authentication_Cheat_Sheet.html), [Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html), [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), [Credential Stuffing Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html), [OS Command Injection Defense](https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html), [NoSQL Security](https://cheatsheetseries.owasp.org/cheatsheets/NoSQL_Security_Cheat_Sheet.html)
 
-Earlier targeted review: October 2026. [Scoped deployment/GraphQL follow-up](SOURCES.md) checked 2026-10-21. Bug fixes and the upload, injection, MFA, reset, throttling, CSRF and env additions are recorded in [SOURCES.md](SOURCES.md). Neither review certifies every security example.
+Section-by-section review records, with source links and check dates, are in [SOURCES.md](SOURCES.md). They do not certify every security example.

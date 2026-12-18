@@ -1,6 +1,13 @@
 ---
 name: api-security
-description: OWASP API Security Top 10 (2023) with production Next.js App Router code. Access control, authentication with MFA and password reset, input validation (SQL, NoSQL and command injection), rate limiting and per-account login throttling, security headers and CSRF, data exposure, supply chain and startup env checks, SSRF with DNS pinning, file uploads, and AI tools on those APIs. Use when writing or reviewing Route Handlers, Server Actions, proxy.ts, auth flows, uploads, outbound fetches, or next.config security settings.
+description: >
+  OWASP API Security Top 10 (2023) with production Next.js App Router code. Access
+  control, authentication with MFA and password reset, input validation (SQL,
+  NoSQL and command injection), rate limiting and per-account login throttling,
+  security headers and CSRF, data exposure, supply chain and startup env checks,
+  SSRF with DNS pinning, file uploads, and AI tools on those APIs. Use when
+  writing or reviewing Route Handlers, Server Actions, proxy.ts, auth flows,
+  uploads, outbound fetches, or next.config security settings.
 ---
 
 # API Security — OWASP API Security Top 10 (2023) for Next.js
@@ -173,7 +180,7 @@ When reviewing API code in Next.js, verify:
 - [ ] `proxy.ts` may redirect logged-out page loads. Every action still checks the session
 - [ ] Environment variables accessed only in `server-only` modules
 - [ ] No `fetch()` to user-controlled URLs without an allowlist and a DNS-pinned connection
-- [ ] Dependencies audited — no known vulnerabilities
+- [ ] Dependencies audited, no known vulnerabilities. `next` is on a release that has every fix from its security advisories
 - [ ] `.env*.local` in `.gitignore`, and `process.env` parsed by a Zod schema at startup
 - [ ] Tool `execute` reads the user from the session, not from arguments
 - [ ] Writes, payments, and sends use a signed tool approval, shown as the real arguments, and spent once for that user

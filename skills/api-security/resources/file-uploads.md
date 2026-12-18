@@ -132,6 +132,8 @@ if (file.type.startsWith('image/') || file.name.endsWith('.png')) await save(fil
 const ALLOWED = ['image/png', 'image/svg+xml'] // SVG can carry <script>
 ```
 
+A PDF passes the signature check and can still carry JavaScript actions, launch actions and embedded files. Remove active content with content disarm and reconstruction (CDR) before other users open the file, or serve it as a download only.
+
 SVG and HTML are not on any allowlist here. An SVG document can run script, so an uploaded SVG served inline is stored XSS. If you need SVG, rasterise it on the server or serve it only as a download. For images, decoding and re-encoding to a fixed format also strips metadata. OWASP notes this does not guarantee every hidden payload is gone.
 
 ## Saving: Random Names and a Scan Hook

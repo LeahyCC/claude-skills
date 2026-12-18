@@ -374,7 +374,7 @@ curl -s -I https://yoursite.com | grep -i "content-security-policy"
 
 # Online scanner
 # https://securityheaders.com — grades A through F
-# https://observatory.mozilla.org — comprehensive analysis
+# https://developer.mozilla.org/en-US/observatory — comprehensive analysis
 ```
 
 ## Audit Patterns
@@ -395,8 +395,8 @@ grep -rn "Response.json" --include="route.ts" | grep -v "Cache-Control\|no-store
 - [OWASP API8:2023 — Security Misconfiguration](https://api-security.owasp.org/editions/2023/en/0xa8-security-misconfiguration/)
 - [OWASP A02:2025 — Security Misconfiguration](https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/)
 - [Next.js Content Security Policy Guide](https://nextjs.org/docs/app/guides/content-security-policy)
-- [Vercel Conformance — NEXTJS_MISSING_SECURITY_HEADERS](https://vercel.com/docs/workflow-collaboration/conformance/rules/NEXTJS_MISSING_SECURITY_HEADERS)
-- [MDN — Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP)
+- [Vercel Conformance — NEXTJS_MISSING_SECURITY_HEADERS](https://vercel.com/docs/conformance/rules/nextjs_missing_security_headers)
+- [MDN — Content Security Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP)
 - [OWASP CSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 - [Next.js `serverActions` config: `allowedOrigins`](https://nextjs.org/docs/app/api-reference/config/next-config-js/serverActions)
 - [Next.js data security: allowed origins](https://nextjs.org/docs/app/guides/data-security#allowed-origins-advanced)
