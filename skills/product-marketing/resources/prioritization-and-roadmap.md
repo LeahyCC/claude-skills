@@ -2,6 +2,19 @@
 
 > Sources: Intercom (RICE), Sean Ellis (ICE), Don Reinertsen / SAFe (WSJF), John Doerr ("Measure What Matters"), Christina Wodtke ("Radical Focus"), Ryan Singer ("Shape Up"), Marty Cagan / SVPG
 
+## Contents
+
+- [The Prioritization Ladder](#the-prioritization-ladder)
+- [RICE Scoring](#rice-scoring)
+- [ICE Scoring](#ice-scoring)
+- [WSJF (Weighted Shortest Job First)](#wsjf-weighted-shortest-job-first)
+- [MoSCoW](#moscow)
+- [Kano Model](#kano-model)
+- [Roadmap Formats](#roadmap-formats)
+- [OKRs (Objectives and Key Results)](#okrs-objectives-and-key-results)
+- [Saying No](#saying-no)
+- [Shape Up (Alternative to Scrum)](#shape-up-alternative-to-scrum)
+
 Prioritization is the most contentious part of product management. Every stakeholder thinks their request is the most important. Frameworks don't eliminate politics, but they make the reasoning visible and debatable.
 
 ## The Prioritization Ladder
@@ -65,9 +78,9 @@ Best for: growth experiments, brainstorming sessions, quick sorting.
 
 ## WSJF (Weighted Shortest Job First)
 
-From Don Reinertsen / SAFe. The most theoretically rigorous framework — based on cost of delay economics.
+From Don Reinertsen / SAFe. Based on cost of delay economics.
 
-**WSJF = Cost of Delay / Job Duration**
+**WSJF = Cost of Delay / Job Size**
 
 Cost of Delay = User Value + Time Criticality + Risk Reduction
 
@@ -76,7 +89,7 @@ Cost of Delay = User Value + Time Criticality + Risk Reduction
 | User Value | How much do users/customers need this? | 1, 2, 3, 5, 8, 13, 20 (Fibonacci) |
 | Time Criticality | Is there a deadline or will value decay? | Same scale |
 | Risk Reduction | Does this reduce business/technical risk? | Same scale |
-| Job Duration | How long will this take? | Same scale |
+| Job Size | How long will this take? | Same scale |
 
 Use relative sizing (compare items to each other), not absolute estimates.
 
@@ -91,7 +104,7 @@ For release scoping — deciding what's in vs. out:
 | **Could** | Nice to have | Include only if zero risk to Musts and Shoulds |
 | **Won't** | Agreed to not do this time | Explicitly listed to prevent scope creep. May come later |
 
-Rule: Must-haves should be <60% of capacity. If Musts consume 100%, you have no slack and will miss the deadline.
+Rule (DSDM): Must-haves should be no more than about 60% of effort. If Musts consume 100%, you have no slack and will miss the deadline.
 
 ## Kano Model
 
@@ -192,8 +205,8 @@ Bets:
 
 | Rule | Why |
 |---|---|
-| 3-5 objectives per quarter | Focus. More = dilution |
-| 2-4 key results per objective | Measurable, not overwhelming |
+| Few objectives per quarter (3-5 is a common range, unsourced) | Focus. More = dilution |
+| Few key results per objective (2-4 is a common range, unsourced) | Measurable, not overwhelming |
 | Key results are outcomes, not outputs | "Launch feature X" is an output. "Increase metric from A to B" is an outcome |
 | Planning confidence 0.3-0.7 at the start | Wodtke's habit, not Doerr's score. Too low = unrealistic. Too high = sandbagging |
 | End-of-quarter score (Doerr, 0.0-1.0) | 0.7 = successful. 1.0 = the goal was too easy |
@@ -253,5 +266,5 @@ Ryan Singer's framework from Basecamp — an alternative to sprint-based develop
 | Backlog | No backlog. If it matters, it'll come up again | Maintained backlog |
 | Tracking | Hill charts (uphill = figuring out, downhill = executing) | Burndown charts |
 
-Use Shape Up when: small team (<20), product-led, can commit to 6-week chunks.
+Use Shape Up when: small team, product-led, can commit to 6-week chunks (it was written for Basecamp's small team).
 Use Scrum when: larger teams, external deadlines, regulatory requirements, need sprint-level predictability.

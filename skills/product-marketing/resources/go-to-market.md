@@ -2,6 +2,14 @@
 
 > Sources: Wes Bush ("Product-Led Growth"), Kyle Poyar / OpenView (PLG benchmarks), Gabriel Weinberg ("Traction"), Geoffrey Moore ("Crossing the Chasm"), Patrick Campbell / ProfitWell (SaaS pricing), Emily Kramer / MKT1 (startup GTM), Lenny Rachitsky (launch benchmarks)
 
+## Contents
+
+- [GTM Motions](#gtm-motions)
+- [Pricing Strategy](#pricing-strategy)
+- [Launch Planning](#launch-planning)
+- [Channel Selection (Bullseye Framework)](#channel-selection-bullseye-framework)
+- [Battle Cards](#battle-cards)
+
 Go-to-market is how you get your product into customers' hands. The three decisions: GTM motion (how you sell), pricing (what you charge), and launch plan (how you announce).
 
 ## GTM Motions
@@ -46,7 +54,7 @@ Key PLG metrics (benchmarks describe their source cohorts, not universal targets
 | Metric | Good | Great | Source |
 |---|---|---|---|
 | Free → paid conversion (freemium, self-serve) | 3-5% | 6-8% | Lenny Rachitsky and Kyle Poyar, 2023 (1,000+ products) |
-| Time to activation | < 1 day | < 1 hour | Wes Bush |
+| Time to activation | < 1 day | < 1 hour | Wes Bush (unsourced here: no primary page checked) |
 | Net revenue retention (bottom-up SaaS) | ~100% | ~120% | Lenny Rachitsky, 2020 |
 
 The 2023 conversion study measures new accounts that start paying within six months, at account level, primarily in B2B SaaS. Its self-serve freemium bands are not first-day conversion targets. Free-trial results depend on trial/card and sales-assist setup; compare like cohorts. See [the original study](https://www.lennysnewsletter.com/p/what-is-a-good-free-to-paid-conversion).
@@ -68,8 +76,8 @@ The 2023 conversion study measures new accounts that start paying within six mon
 |---|---|---|
 | **Price on value, not cost** | Your costs are irrelevant to the customer. Their willingness-to-pay is based on the value they receive | Campbell / ProfitWell |
 | **Pricing is a process, not a one-time decision** | Review pricing every 6 months. Most companies underprice at launch | Campbell |
-| **Three tiers is the default** | Anchoring effect: middle tier looks reasonable next to expensive tier | Behavioral economics |
-| **Annual discount = cash flow** | 10-20% discount for annual is standard. Improves cash flow and retention | SaaS standard |
+| **Three tiers is the default** | Anchoring effect: middle tier looks reasonable next to expensive tier | Common practice, unsourced |
+| **Annual discount = cash flow** | 10-20% discount for annual is common. Improves cash flow and retention | Common practice, unsourced |
 | **Price to the value metric** | Charge based on what scales with customer value (users, usage, features) | OpenView |
 
 ### Value Metric Selection
@@ -182,7 +190,7 @@ Not every release needs a press campaign. Match effort to impact:
 - [ ] Social posts (Twitter/X, LinkedIn, platform-specific)
 - [ ] Changelog entry
 - [ ] Demo video / GIF (60-90 seconds)
-- [ ] Product Hunt listing (if applicable)
+- [ ] Product Hunt listing, scheduled in advance (if applicable)
 - [ ] Sales one-pager / battle card update
 - [ ] Internal FAQ (for support team)
 
@@ -192,12 +200,16 @@ If [failure condition], we will [action].
 
 ### Product Hunt Launch
 
-Key factors (current as of 2025-2026):
-- **Launch between 00:01-00:15 Pacific** — the earlier, the more accumulation time
-- **Build audience before launch** — have people ready to upvote and comment genuinely
-- **Maker comment** — post a thoughtful first comment explaining what you built and why
-- **Respond to every comment** — engagement signals matter
-- **Don't ask for upvotes** — PH penalizes coordinated voting
+Rules from the [Product Hunt help center](https://help.producthunt.com/en/collections/19793093-launch-guide):
+- **You schedule a day, not a time.** Every launch goes live at 12:01 AM Pacific on the date you pick and runs until midnight Pacific. You can schedule up to 30 days ahead. Plan team shifts around that window, especially across time zones
+- **No magic weekday.** The help center says no day guarantees a top spot
+- **Personal accounts only.** Company and brand accounts can't submit launches or comment
+- **Build an audience before launch**, so real people are ready to try the product and join the discussion
+- **Maker comment** is the first comment on the launch, written by the maker. Explain what you built and why
+- **Answer every comment** you can, close to real time
+- **Never ask for upvotes.** Asking, paying for, or rewarding upvotes breaks the rules and can get a launch removed or dropped in the ranking. Spreading the word and inviting people to the discussion is fine
+- **Ranking is not upvotes alone.** It uses upvotes, comments, time since launch and other signals, and featuring is an editorial decision
+- **Relaunch:** if your last launch was under two months ago, submit a relaunch request
 - **Expectation setting**: PH is one channel. It is a credibility signal, not a growth engine
 
 ## Channel Selection (Bullseye Framework)

@@ -2,6 +2,17 @@
 
 > Sources: April Dunford ("Obviously Awesome", "Sales Pitch"), Andy Raskin ("The Greatest Sales Deck I've Ever Seen"), Emily Kramer / MKT1 (messaging hierarchy), Donald Miller ("Building a StoryBrand"), Al Ramadan et al. ("Play Bigger"), Ries & Trout ("Positioning")
 
+## Contents
+
+- [Dunford's 5-Component Positioning](#dunfords-5-component-positioning)
+- [The Positioning Statement](#the-positioning-statement)
+- [Messaging Hierarchy](#messaging-hierarchy)
+- [Strategic Narrative (Raskin)](#strategic-narrative-raskin)
+- [StoryBrand Framework (Miller)](#storybrand-framework-miller)
+- [Category Design](#category-design)
+- [Competitive Positioning Cheat Sheet](#competitive-positioning-cheat-sheet)
+- [Messaging Testing](#messaging-testing)
+
 Positioning is the foundation of everything — pricing, copy, sales, marketing, even what features you build. If your positioning is wrong, great execution makes it worse faster.
 
 ## Dunford's 5-Component Positioning
@@ -199,7 +210,7 @@ React code, one-command install."
 
 ## StoryBrand Framework (Miller)
 
-For B2C or consumer-facing products, the StoryBrand 7-part framework works better than Raskin:
+Miller's StoryBrand 7-part framework suits consumer-facing messaging and simple offers. Raskin's structure above suits complex B2B sales:
 
 ```
 1. CHARACTER — Your customer (not you) is the hero

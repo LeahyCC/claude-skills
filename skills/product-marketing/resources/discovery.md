@@ -2,6 +2,18 @@
 
 > Sources: Teresa Torres ("Continuous Discovery Habits"), Clayton Christensen ("Competing Against Luck"), Tony Ulwick (Outcome-Driven Innovation), Marty Cagan / SVPG, Erika Hall ("Just Enough Research")
 
+## Contents
+
+- [The Discovery System](#the-discovery-system)
+- [Customer Interviews](#customer-interviews)
+- [Jobs-to-be-Done (JTBD)](#jobs-to-be-done-jtbd)
+- [Opportunity Solution Tree (OST)](#opportunity-solution-tree-ost)
+- [Assumption Mapping](#assumption-mapping)
+- [Experiment Design](#experiment-design)
+- [Survey Design](#survey-design)
+- [User Personas](#user-personas)
+- [Pre-Mortem](#pre-mortem)
+
 Discovery is how you learn what to build. Without it, you're guessing — and most guesses are wrong. Teresa Torres's core principle: product teams should talk to customers every week, not once a quarter.
 
 ## The Discovery System
@@ -102,7 +114,7 @@ Examples:
 
 ### Switch Interview (JTBD Discovery)
 
-The Switch Interview maps the timeline of a customer's decision to change:
+Bob Moesta and Chris Spiek's method. The Switch Interview maps the timeline of a customer's decision to change:
 
 ```
 First Thought ──→ Event 1 ──→ Event 2 ──→ Purchase/Switch
@@ -179,6 +191,7 @@ Before building anything, list your assumptions and test the riskiest ones first
 | **Viability** | Can we sustain a business around this? | "Teams will pay $X/month for this" |
 | **Feasibility** | Can we build this? | "We can reliably detect WCAG violations with static analysis" |
 | **Usability** | Can users figure it out? | "Developers will understand how to interpret our audit results" |
+| **Ethical** | Is there any potential harm in building this? | "Auto-filled results won't mislead users into a false sense of compliance" |
 
 ### Assumption Prioritization
 
@@ -256,7 +269,7 @@ for [target user segment].
 
 | Rule | Why | FAIL → PASS |
 |---|---|---|
-| **5-10 minutes max** | Keep the survey short so people finish it | 30-question survey → 8-question survey |
+| **5-10 minutes max** (rule of thumb) | Keep the survey short so people finish it | 30-question survey → 8-question survey |
 | **No leading questions** | Biased input = useless data | "Don't you think X is important?" → "How important is X to you?" (1-5 scale) |
 | **One concept per question** | Double-barreled questions confuse respondents | "How satisfied are you with speed and reliability?" → Two separate questions |
 | **Specific timeframe** | "Usually" means different things to different people | "How often do you exercise?" → "How many times did you exercise last week?" |

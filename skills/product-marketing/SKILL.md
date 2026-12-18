@@ -1,6 +1,7 @@
 ---
 name: product-marketing
-description: Product management and marketing strategy — positioning, discovery, go-to-market, prioritization, metrics, copywriting, and artifact generation. Verified against Cagan (SVPG), Dunford, Torres, Reforge, and JTBD.
+description: >
+  Product management and marketing strategy: positioning, discovery, go-to-market, prioritization, metrics, copywriting, and artifact generation. Use when positioning a product, running customer discovery, planning pricing or a launch, choosing what to build, setting OKRs and metrics, or writing landing pages and PRDs. Verified against Cagan (SVPG), Dunford, Torres, Reforge, and JTBD.
 ---
 
 # Product & Marketing — Strategy Through Execution
@@ -10,6 +11,15 @@ Frameworks and production patterns for product management and product marketing.
 **This skill works in two modes:**
 - **Builder** — you're shipping a product and need to figure out positioning, pricing, launch, and growth
 - **Operator** — you're running a product org and need discovery, prioritization, roadmapping, and metrics
+
+## Contents
+
+- [Architecture Overview](#architecture-overview)
+- [Quick Reference](#quick-reference)
+- [Decision Matrix: "What Do I Do First?"](#decision-matrix-what-do-i-do-first)
+- [The #1 Mistake: Building Before Positioning](#the-1-mistake-building-before-positioning)
+- [Common Anti-Patterns](#common-anti-patterns)
+- [Verified Against](#verified-against)
 
 ## Architecture Overview
 
@@ -127,18 +137,18 @@ This skill synthesizes frameworks from authoritative, primary sources:
 | Emily Kramer / MKT1 | Startup marketing architecture, messaging hierarchy | MKT1 Newsletter (2021–2026) |
 | Geoffrey Moore | Technology adoption lifecycle, chasm crossing | "Crossing the Chasm" (3rd ed, 2014) |
 | John Doerr / Christina Wodtke | OKRs | "Measure What Matters" (2018), "Radical Focus" (2nd ed, 2021) |
-| Intercom | RICE prioritization | Intercom blog (2018) |
-| Amplitude | North Star framework | "North Star Playbook" (2019) |
+| Intercom | RICE prioritization | Intercom blog (Jan 2018) |
+| Amplitude | North Star framework | "North Star Playbook" |
 | Dave McClure | AARRR / Pirate Metrics | "Startup Metrics for Pirates" (2007) |
 | Ryan Singer | Shape Up (appetite-based development) | "Shape Up" (2019) |
 | Gabriel Weinberg | Traction channels, Bullseye framework | "Traction" (2015) |
-| David Skok | SaaS unit economics | ForEntrepreneurs blog (2010–2026) |
+| David Skok | SaaS unit economics | ForEntrepreneurs blog |
 | Patrick Campbell | SaaS pricing strategy | ProfitWell / Paddle content archive |
 | Donald Miller | StoryBrand narrative framework | "Building a StoryBrand" (2017) |
 | Lenny Rachitsky | Six-month retention and bottom-up net revenue retention | Newsletter issue 29 (June 2020) |
 | Kyle Poyar | PLG conversion benchmarks, with Lenny Rachitsky | Lenny's Newsletter (2023) |
 | Wes Bush | Product-led growth motion | "Product-Led Growth" (2019) |
-| Bessemer Venture Partners | Burn multiple | Unit-economics table in Metrics |
+| David Sacks (Craft Ventures) | Burn multiple | "The Burn Multiple" (2020) |
 | Van Westendorp | Four-question price sensitivity meter | Go-to-Market |
 
-Scoped review: 2026-10-21. See [REVIEW.md](REVIEW.md) for the changed sections, source dates and checks. This date does not certify the entire skill.
+Source checks and dates: see [SOURCES.md](SOURCES.md).
