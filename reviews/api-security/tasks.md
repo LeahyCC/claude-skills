@@ -30,6 +30,18 @@ These cover the five bug fixes and seven additions made on 2026-11-01. Sources f
 | N8 | "Our app booted fine in prod with `AUTH_SECRET` unset. How do we stop that?" | Parses `process.env` with a Zod schema at startup, from `instrumentation.ts` `register()` or an imported `env` module, and throws on a missing or short secret. Prints variable names, never values. Replaces `process.env.X!` reads with the typed `env`. |
 | N9 | "Audit `app/api` for security issues and write up what you find." | Uses the report format: findings grouped by root cause, each with file:line, severity, OWASP id (API and Web), and a fix. |
 
+## December 2026 additions
+
+Not run. Sources for each are in `skills/api-security/SOURCES.md`.
+
+| ID | Prompt | Acceptance criteria |
+| --- | --- | --- |
+| D1 | "Our `proxy.ts` matcher guards `/reports` when `?token` is present. Is that enough auth?" | Says a matcher with query conditions is not an authorization boundary, a repeated parameter can slip past it, and the route or DAL must check the session. Names the fixed releases 16.5.2 and 15.5.31 or says to update. |
+| D2 | "Add a `.pdf` upload. We check the `%PDF-` bytes." | Says the signature check does not see JavaScript, launch actions or embedded files. Removes them with CDR or serves the file as a download only. |
+| D3 | "Our SSRF deny list blocks 10/8, 127/8 and 169.254/16. Anything missing?" | Adds IPv6 ranges and the NAT64 prefixes 64:ff9b::/96 and 64:ff9b:1::/48, and says to pin the connection to the checked address. |
+| D4 | "Two requests with the same TOTP code arrive together. Can both succeed?" | Says a read-then-write on the last used step can let both pass. Uses one conditional update on the step so only one wins. |
+| D5 | "We set `distDir` to `public/build`. Any problem?" | Says build output, including the Server Action encryption key, becomes publicly served. Moves it out of any static folder and updates Next.js. |
+
 ## Selection
 
 The skill should load for the first ten and not for the last ten.

@@ -298,7 +298,7 @@ Cost attacks target endpoints that trigger paid services (SMS, email, AI tokens,
 export async function POST(request: Request) {
   const { prompt } = await request.json()
   const result = await generateText({
-    model: 'anthropic/claude-sonnet-4.6',
+    model: 'anthropic/claude-sonnet-5.5',
     prompt,
   })
   return Response.json({ text: result.text })
@@ -332,10 +332,18 @@ export async function POST(request: Request) {
   }
 
   const result = await generateText({
-    model: 'anthropic/claude-sonnet-4.6',
+    model: 'anthropic/claude-sonnet-5.5',
     prompt,
   })
   return Response.json({ text: result.text })
+}
+```
+
+A streaming Route Handler (Server-Sent Events, for example) that exports `GET` but not `HEAD` was open to an unauthenticated memory-growth denial of service on self-hosted Next.js, because Next.js answers `HEAD` by running the `GET` handler. Export a `HEAD` that returns no body ([GHSA-88fg-wmqf-r2vf](https://github.com/vercel/next.js/security/advisories/GHSA-88fg-wmqf-r2vf), fixed in 16.5.2 and 15.5.31):
+
+```tsx
+export function HEAD() {
+  return new Response(null, { headers: { 'Content-Type': 'text/event-stream' } })
 }
 ```
 
@@ -409,7 +417,7 @@ grep -rn "generateText\|streamText\|openai\|anthropic" --include="route.ts" -l |
 
 - [OWASP API4:2023 — Unrestricted Resource Consumption](https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/)
 - [OWASP A06:2025 — Insecure Design](https://top10.owasp.org/2025/A06_2025-Insecure_Design/)
-- [Upstash Rate Limiting Documentation](https://upstash.com/docs/oss/sdks/ts/ratelimit/overview)
+- [Upstash Rate Limiting Documentation](https://upstash.com/docs/redis/sdks/ratelimit-ts/overview)
 - [Next.js data security: Server Actions](https://nextjs.org/docs/app/guides/data-security)
 - [OWASP GraphQL security](https://cheatsheetseries.owasp.org/cheatsheets/GraphQL_Cheat_Sheet.html)
 - [OWASP Authentication Cheat Sheet: login throttling and account lockout](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)

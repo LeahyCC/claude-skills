@@ -337,6 +337,8 @@ openssl rand -base64 32
 # Supply NEXT_SERVER_ACTIONS_ENCRYPTION_KEY from the CI secret store to next build.
 ```
 
+Do not set `distDir` to a folder inside `public/` or any other statically served folder. Next.js before 16.5.2 and 15.5.31 then served the build output, which includes this key, to anyone ([GHSA-rq6j-fh97-5944](https://github.com/vercel/next.js/security/advisories/GHSA-rq6j-fh97-5944)). The default `.next` is not affected.
+
 Plan rotation and rolling-deployment/version-skew handling; a shared key alone does not keep old action IDs valid. Encryption is not authorization and does not make secret closure capture a safe design. For managed hosting use its documented behavior rather than assuming every platform handles this identically.
 
 Sources: [Next multi-server key/build guidance](https://nextjs.org/docs/app/guides/self-hosting#server-functions-encryption-key), [data security](https://nextjs.org/docs/app/guides/data-security#overwriting-encryption-keys-advanced). Scoped review: [SOURCES.md](../SOURCES.md).
@@ -364,7 +366,7 @@ find . -name "route.ts" -path "*/api/*" | sort
 - [OWASP A03:2025 — Software Supply Chain Failures](https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/)
 - [OWASP A08:2025 — Software or Data Integrity Failures](https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/)
 - [Socket.dev — Supply Chain Security](https://socket.dev/)
-- [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit) and [pnpm audit](https://pnpm.io/cli/audit)
+- [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) and [pnpm audit](https://pnpm.io/cli/audit)
 - [Next.js instrumentation `register`](https://nextjs.org/docs/app/guides/instrumentation)
 - [Next.js environment variables](https://nextjs.org/docs/app/guides/environment-variables)
 - [Zod 4 API](https://zod.dev/api)

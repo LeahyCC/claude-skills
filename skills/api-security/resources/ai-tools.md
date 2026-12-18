@@ -120,7 +120,7 @@ Give each route the tools that route needs. A support route that reads orders do
 
 `toolApproval: 'user-approval'` asks a person before `execute`. That is not enough on its own. With `useChat`, the server rebuilds the turn from messages the browser sends. A client can attach a normal-looking approval for a schema-valid call and skip the person.
 
-Sign the approval with `experimental_toolApprovalSecret`. The server checks the signature before `execute`. No secret means forged approvals still work. `needsApproval` on the tool is a fallback, not this control.
+Sign the approval with `experimental_toolApprovalSecret`. The server checks the signature before `execute`. No secret means forged approvals still work. `needsApproval` on a tool is deprecated for `ToolLoopAgent`, `generateText` and `streamText` (use `toolApproval`), and it is not this control either.
 
 Provider-executed tools (a provider web search, for example) do not go through `toolApproval`.
 
@@ -133,7 +133,7 @@ if (!approvalSecret) {
 }
 
 const agent = new ToolLoopAgent({
-  model: 'anthropic/claude-sonnet-4.6',
+  model: 'anthropic/claude-sonnet-5.5',
   tools: { cancelOrder },
   toolApproval: { cancelOrder: 'user-approval' },
   experimental_toolApprovalSecret: approvalSecret,
@@ -337,15 +337,13 @@ Training-data poisoning, embedding stores, and "the model stated a fact that is 
 
 ## Sources
 
-- [OWASP LLM03:2026 Excessive Agency](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM03_ExcessiveAgency.md) (published 2026-08-04)
+- [OWASP LLM03:2026 Excessive Agency](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/blob/main/2026/final/LLM03_ExcessiveAgency.md)
 - [OWASP GenAI LLM Top 10 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)
-- [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) (December 2025)
+- [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
 - [AI SDK `tool()`](https://ai-sdk.dev/docs/reference/ai-sdk-core/tool)
 - [AI SDK tool approvals](https://ai-sdk.dev/docs/agents/tool-approvals)
 - [AI SDK MCP tools](https://ai-sdk.dev/docs/ai-sdk-core/mcp-tools)
-- [MCP security best practices](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices)
+- [MCP security best practices](https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices)
 - [OWASP AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) (approval must match the actor and be spent once)
 - [OWASP MCP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) (pin annotations, not only the description)
 - [Vercel: security for durable agent harnesses](https://vercel.com/docs/agent-harnesses/security)
-
-Review note (2026-10-22): call shapes were checked against the AI SDK docs and the `tool-approval-request` mapping (`part.toolCall.toolCallId`) that day. UI approval state uses `part.input`, as in the AI SDK chatbot tool example. The model id matches the string already used in [Rate Limiting](rate-limiting.md). No Next app, tool call, or MCP server was run. The approval secret does not bind the user or spend the call. That row is application code. The secret API is still marked experimental. Recheck this file when that API changes, or when a route starts executing tools.

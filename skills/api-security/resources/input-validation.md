@@ -343,7 +343,7 @@ function Comment({ markdown }: { markdown: string }) {
 
 ### URL Injection
 
-In React DOM 19.2.4, React rewrites a `javascript:` href to a URL that throws, so that href does not execute the supplied script. Its URL sanitizer does not reject `data:` URLs. Imperative assignments such as `window.location = value` are outside this React check. Keep an http(s) allowlist for untrusted link destinations.
+In React DOM 19 (checked through 19.3), React rewrites a `javascript:` href to a URL that throws, so that href does not execute the supplied script. Its URL sanitizer does not reject `data:` URLs. Imperative assignments such as `window.location = value` are outside this React check. Keep an http(s) allowlist for untrusted link destinations.
 
 ```tsx
 function SafeLink({ href, children }: { href: string; children: React.ReactNode }) {
@@ -448,10 +448,10 @@ grep -rn "request.json()" --include="*.ts" -A5 | grep -v "safeParse\|parse(\|Sch
 - [OWASP API3:2023 — Broken Object Property Level Authorization](https://api-security.owasp.org/editions/2023/en/0xa3-broken-object-property-level-authorization/)
 - [OWASP A05:2025 — Injection](https://top10.owasp.org/2025/A05_2025-Injection/)
 - [OWASP OS Command Injection Defense Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/OS_Command_Injection_Defense_Cheat_Sheet.html)
-- [Node.js 22 `child_process`](https://nodejs.org/docs/latest-v22.x/api/child_process.html)
+- [Node.js `child_process`](https://nodejs.org/docs/latest-v26.x/api/child_process.html)
 - [OWASP NoSQL Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/NoSQL_Security_Cheat_Sheet.html)
-- [OWASP WSTG: Testing for NoSQL Injection](https://github.com/OWASP/wstg/blob/master/document/4-Web_Application_Security_Testing/07-Injection/05.6-NoSQL_Injection.md)
+- [OWASP WSTG: Testing for NoSQL Injection](https://github.com/OWASP/wstg/blob/master/document/11-Injection/02-NoSQL_Injection.md)
 - [Zod error formatting](https://zod.dev/error-formatting) and [Zod 4 changelog](https://zod.dev/v4/changelog)
 - [Next.js Data Security Guide](https://nextjs.org/docs/app/guides/data-security)
 - [Zod Documentation](https://zod.dev)
-- [React DOM 19.2.4 `sanitizeURL`](https://github.com/facebook/react/blob/v19.2.4/packages/react-dom-bindings/src/shared/sanitizeURL.js) (checked 2026-10-21; URL Injection section only)
+- [React DOM 19 `sanitizeURL`](https://github.com/facebook/react/blob/v19.3.1/packages/react-dom-bindings/src/shared/sanitizeURL.js) (URL Injection section only)
