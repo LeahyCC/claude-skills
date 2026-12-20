@@ -412,10 +412,9 @@ Toolchains that were not installed:
 
 Platforms not tried:
 
-- Every run here was on Windows 11, host `x86_64-pc-windows-msvc`. Nothing was run on macOS or Linux. The CI job for this skill runs both checkers on `ubuntu-latest`. No CI run is recorded here.
+- Every run here was on Windows 11, host `x86_64-pc-windows-msvc`. Nothing was run by hand on macOS or Linux. The CI job for this skill runs both checkers on `ubuntu-latest`. On 2026-12-20 the first CI run of this job on `ubuntu-latest` passed with the same numbers as the Windows runs: 366 blocks checked, 171 must compile clean, 195 must fail as marked, 2 manifest samples, and the structure check passing. The commands the skill tells an agent to run (the diff sweep, the rustup checks) were not run on Linux or macOS.
 - The shell commands (the diff sweep, the "Before the first edit" block and the rustup checks in verification.md, and the `git grep` line in escape-hatches.md) were run only in Git Bash, with GNU awk 5.4.1 and GNU grep 3.0. No BSD awk or mawk was tried.
 - The rustup behaviour was seen on rustup 1.29.4 on Windows only.
-- CI has not run. The branch is not pushed, so the `ubuntu-latest` job has never executed these checkers.
 - The OS message in the anyhow output is the Windows text.
 - `CommandExt::before_exec` is Unix only, so no block compiles it.
 - Runtimes other than Tokio.
