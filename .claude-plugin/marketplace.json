@@ -451,6 +451,28 @@
         "resource_files": 5,
         "install": "npx skills add LeahyCC/claude-skills@repo-agent-setup"
       }
+    },
+    {
+      "name": "rust-correctness",
+      "source": "./skills/rust-correctness",
+      "displayName": "Rust Correctness",
+      "description": "Rust that compiles, passes Clippy and tests, and is current for 1.100 and edition 2024: a verify loop, unresolved names and paths, trait and type errors, borrow errors, error handling, escape hatches, Tokio async, edition 2024, std replacements, Cargo features and lints, and tests.",
+      "version": "0.1.0",
+      "author": {
+        "name": "LeahyCC"
+      },
+      "license": "MIT",
+      "keywords": [
+        "rust",
+        "cargo",
+        "clippy",
+        "developer-tools"
+      ],
+      "metadata": {
+        "verified_against": "The Rust Reference, the std docs, the release notes for 1.75 to 1.100.1, the Edition Guide, the Cargo, rustc and Clippy books, the error index, and the Tokio, thiserror and anyhow docs. Every sample compiled with Clippy 0.1.100 on Rust 1.100.1. Scoped in skills/rust-correctness/SOURCES.md (checked 2026-12-20).",
+        "resource_files": 11,
+        "install": "npx skills add LeahyCC/claude-skills@rust-correctness"
+      }
     }
   ]
 }

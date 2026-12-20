@@ -1,0 +1,13 @@
+# The project the snippet checker compiles the skill's Rust samples in.
+# check-rust-snippets.mjs copies this folder to a temp dir, writes one example
+# file per sample, and appends the skill's lint baseline to each member.
+# Versions are pinned by Cargo.lock, and the checker runs with --locked.
+[workspace]
+resolver = "3"
+members = ["e2024", "e2021"]
+
+[workspace.dependencies]
+anyhow = "1.0.105"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", features = ["full"] }
+tokio-util = "0.7.20"

@@ -16,7 +16,7 @@
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="18">
     <rect x="680" y="96" width="552" height="276" rx="12" fill="#ffffff" stroke="#d8d3c7"/>
     <circle cx="704" cy="120" r="6" fill="#cf222e" opacity="0.8"/><circle cx="724" cy="120" r="6" fill="#c4552b" opacity="0.8"/><circle cx="744" cy="120" r="6" fill="#1a7f37" opacity="0.8"/>
-    <text x="712" y="162" fill="#59636e">$ re-check all 20 skills against the docs</text>
+    <text x="712" y="162" fill="#59636e">$ re-check all 21 skills against the docs</text>
     <text x="712" y="204" fill="#cf222e">x</text><text x="736" y="204" fill="#1f2328">Next.js</text><text x="836" y="204" fill="#59636e">OG image rule was backwards</text>
     <text x="712" y="240" fill="#cf222e">x</text><text x="736" y="240" fill="#1f2328">WCAG</text><text x="836" y="240" fill="#59636e">2.2.1 exception that does not exist</text>
     <text x="712" y="276" fill="#cf222e">x</text><text x="736" y="276" fill="#1f2328">hreflang</text><text x="836" y="276" fill="#59636e">example Google would ignore</text>

@@ -131,3 +131,36 @@ jobs:
           node-version: 22
       - name: The hook example blocks and passes the right cases, JSON samples parse, links resolve, counts match
         run: node reviews/repo-agent-setup/checks/check-skill.mjs
+
+  rust-correctness:
+    name: Rust samples
+    runs-on: ubuntu-latest
+    env:
+      RUST_TOOLCHAIN: 1.100.1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Links and anchors resolve, contents lists and counts match
+        run: node reviews/rust-correctness/checks/check-structure.mjs
+      # The steps below still run when the structure check fails, so one run
+      # reports both results.
+      - name: Install the pinned toolchain with Clippy
+        if: ${{ !cancelled() }}
+        run: rustup toolchain install ${{ env.RUST_TOOLCHAIN }} --profile minimal --component clippy
+      # The samples depend on tokio, so keep the downloaded crates and the
+      # target dir between runs. The checker sets the compiler flags, so its
+      # hash is in the key next to the lockfile's.
+      - uses: actions/cache@v6
+        if: ${{ !cancelled() }}
+        with:
+          path: |
+            ~/.cargo/registry
+            ${{ runner.temp }}/rust-samples-target
+          key: rust-samples-${{ runner.os }}-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('reviews/rust-correctness/checks/project/Cargo.lock', 'reviews/rust-correctness/checks/check-rust-snippets.mjs') }}
+      - name: Every Rust sample compiles clean or fails the way it is marked
+        if: ${{ !cancelled() }}
+        env:
+          RUST_SAMPLES_TARGET_DIR: ${{ runner.temp }}/rust-samples-target
+        run: node reviews/rust-correctness/checks/check-rust-snippets.mjs
