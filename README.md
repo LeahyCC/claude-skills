@@ -7,12 +7,12 @@
 
 <p align="center">
   <a href="https://github.com/LeahyCC/claude-skills/actions/workflows/validate.yml"><img src="https://img.shields.io/github/actions/workflow/status/LeahyCC/claude-skills/validate.yml?branch=main&label=checks" alt="Checks" /></a>
-  <a href="#skills"><img src="https://img.shields.io/badge/skills-20-e8875f" alt="20 skills" /></a>
+  <a href="#skills"><img src="https://img.shields.io/badge/skills-21-e8875f" alt="21 skills" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
 </p>
 
 <p align="center">
-  <b>20 skills for Claude Code, Codex, Cursor and 30+ other agents.</b><br />
+  <b>21 skills for Claude Code, Codex, Cursor and 30+ other agents.</b><br />
   Each one is checked against the spec, docs and release notes it covers, with the date it was checked.
 </p>
 
@@ -83,6 +83,12 @@ That review took 22 pull requests ([#51](https://github.com/LeahyCC/claude-skill
 | [spa-performance](./skills/spa-performance/) | Main thread and frame time: workers, virtual lists, editors, grids, streams |
 | [webgpu](./skills/webgpu/) | WebGPU and WGSL: setup, buffers, shaders, pipelines, compute, device loss |
 
+### Write Rust
+
+| Skill | Use it for |
+| --- | --- |
+| [rust-correctness](./skills/rust-correctness/) | Rust that compiles, passes Clippy and tests, and is current for 1.100 and edition 2024 |
+
 ### Ship it safely
 
 | Skill | Use it for |
@@ -133,7 +139,7 @@ flowchart LR
 
 Each claim links the page it came from. A blog post only fills a gap when no official source covers it.
 
-Eight skills have checks that run on every pull request. TypeScript samples compile on three compiler versions, WGSL shaders compile with naga, and the React test examples actually run.
+Nine skills have checks that run on every pull request. TypeScript samples compile on three compiler versions, Rust samples compile under Clippy on a pinned toolchain, WGSL shaders compile with naga, and the React test examples actually run.
 
 Skills are plain markdown. The few helper scripts use only Node built-ins, so you install nothing else. Most examples show the broken version first and the fix right after it.
 
