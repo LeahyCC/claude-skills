@@ -10,7 +10,8 @@ description: >
   clone or in prod", or when the user asks for gotchas, footguns, blind
   spots, or what could go wrong. Not for type-system flags
   (typescript-safety), main-thread frame time (spa-performance), React
-  re-renders (react-performance), or OWASP rules (api-security).
+  re-renders (react-performance), OWASP rules (api-security), or measuring
+  what a test suite catches (test-strength).
 ---
 
 # Gotchas

@@ -473,6 +473,29 @@
         "resource_files": 11,
         "install": "npx skills add LeahyCC/claude-skills@rust-correctness"
       }
+    },
+    {
+      "name": "test-strength",
+      "source": "./skills/test-strength",
+      "displayName": "Test Strength",
+      "description": "Checks whether tests would catch a real bug: mutation testing with Stryker, property tests with fast-check 5, tables of values that must be refused, and walking every state of a workflow. For JavaScript and TypeScript logic.",
+      "version": "0.1.0",
+      "author": {
+        "name": "LeahyCC"
+      },
+      "license": "MIT",
+      "keywords": [
+        "testing",
+        "mutation-testing",
+        "property-based-testing",
+        "quality",
+        "typescript"
+      ],
+      "metadata": {
+        "verified_against": "StrykerJS 10.2.0 and fast-check 5.0.1 docs. CI builds a project from the pages, type-checks it, runs the tests, and re-measures every count with Stryker. Scoped in skills/test-strength/SOURCES.md (checked 2026-12-27).",
+        "resource_files": 3,
+        "install": "npx skills add LeahyCC/claude-skills@test-strength"
+      }
     }
   ]
 }
