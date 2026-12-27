@@ -175,3 +175,14 @@ jobs:
         env:
           RUST_SAMPLES_TARGET_DIR: ${{ runner.temp }}/rust-samples-target
         run: node reviews/rust-correctness/checks/check-rust-snippets.mjs
+
+  test-strength:
+    name: Test strength checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Samples type-check and run, and Stryker finds the counts the skill prints
+        run: node reviews/test-strength/checks/check-skill.mjs

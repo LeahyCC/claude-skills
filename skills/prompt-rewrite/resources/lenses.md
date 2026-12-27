@@ -71,7 +71,7 @@ One block per kind of task. Each answers the four questions. Use them as a start
 - **Pros do:** test behaviour a person or caller depends on, aim tests at where bugs have happened, and check the tests can actually fail.
 - **Raw material:** past bugs, coverage report, the public surface of the module.
 - **Method and tools:** the project's runner (Vitest, Jest, Playwright), property-based tests with `fast-check` for parsers and maths, mutation testing with Stryker.
-- **Proof:** each new test fails when the bug it guards is put back. Mutation score goes up. No test asserts on implementation details that break on a safe refactor.
+- **Proof:** each new test fails when the bug it guards is put back. Mutation score goes up. No test asserts on implementation details that break on a safe refactor. Repo skill: `test-strength`.
 
 ## Security
 
