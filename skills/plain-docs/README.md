@@ -38,7 +38,11 @@ Never cut: steps the reader must follow, warnings that stop lost work, the one w
 | --- | --- |
 | [page-shape.md](./resources/page-shape.md) | The 5 layers, what each layer holds for README, guide, API reference, concept page, and ADR, length limits, a skeleton to copy |
 | [cut-and-sound.md](./resources/cut-and-sound.md) | Cut ladder worked end to end, sound list before and after pairs |
-| [examples.md](./resources/examples.md) | One bloated doc cut from 190 words to 51, with the trim report |
+| [examples.md](./resources/examples.md) | One bloated doc cut from 257 words to 34, with the trim report |
+
+| Script | Does |
+| --- | --- |
+| [check-trim.mjs](./scripts/check-trim.mjs) | Compares a doc before and after a trim. Fails on a number, code or outside link the original did not have, and lists what was cut. Node built-ins only. |
 
 ## Verified against
 

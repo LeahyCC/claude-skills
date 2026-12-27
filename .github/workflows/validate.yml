@@ -132,6 +132,17 @@ jobs:
       - name: The hook example blocks and passes the right cases, JSON samples parse, links resolve, counts match
         run: node reviews/repo-agent-setup/checks/check-skill.mjs
 
+  plain-docs:
+    name: Plain docs checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: The trim checker catches changed facts, and the worked example passes it
+        run: node reviews/plain-docs/checks/check-skill.mjs
+
   rust-correctness:
     name: Rust samples
     runs-on: ubuntu-latest

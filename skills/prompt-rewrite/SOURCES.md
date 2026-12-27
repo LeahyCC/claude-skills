@@ -1,6 +1,6 @@
 # Sources
 
-Checked 2026-12-17. Rows added 2026-11-01 are marked. Review record below.
+Checked 2026-12-17. Rows added 2026-11-01 and 2026-12-27 are marked. Review record below.
 
 ## Anthropic
 
@@ -28,6 +28,8 @@ The old prompt generator, prompt improver, and prompt templates pages now redire
 | template.md: enforcing the proof, interview | KEEP | `/goal`, Stop hook, interview prompt with SPEC.md still in best practices. Changelog 2.1.349 to 2.1.352 only fixes `/goal` turn limits and `claude -p` bugs. | [Best practices](https://code.claude.com/docs/en/best-practices), [Claude Code releases](https://github.com/anthropics/claude-code/releases) |
 | Model names | KEEP | The skill names no model ids. Cited model pages still resolve. Fable 5.2 reads "never" as absolute, already covered by the "absolute words for true invariants" row. | Model pages above |
 | lenses.md, examples.md, evals.md | KEEP | Tool and standard names unchanged. Evals not re-run; results stay as dated. | Domain sources below |
+| SKILL.md rules table and checklist, template.md, examples.md (2026-12-27) | ADD | Every proof now ends with what was not checked. Taken as an idea from the `prove-it` skill, reworded. Not yet measured in the evals. | [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/34b7ad3/test/standalone/prove-it/SKILL.md), MIT, commit 34b7ad3 |
+| evals.md (2026-12-27) | REVISE | Removed a repeated heading. | None |
 | Engineering posts | KEEP | Nothing since 2026-10-01 changes task-prompt writing. | [Anthropic engineering](https://www.anthropic.com/engineering) |
 
 ## Other tools compared

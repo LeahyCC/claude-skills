@@ -1,6 +1,6 @@
 # Sources
 
-Checked 2026-12-17. When a file changes, update its row here. Do not copy rules back into [SKILL.md](./SKILL.md).
+Checked 2026-12-17. Rows added 2026-12-27 are marked. When a file changes, update its row here. Do not copy rules back into [SKILL.md](./SKILL.md).
 
 ## Review record, 2026-12-17
 
@@ -22,6 +22,8 @@ KEEP, REVISE, ADD, or REMOVE per section, with the source checked.
 | Humanizer count, "12 of 26" | KEEP | Humanizer 5.0.0 still has 26 numbered patterns. The sound list table takes 12 of them. | [Humanizer SKILL.md](https://github.com/blader/humanizer) |
 | Humanizer rule "never invent a fact" | REVISE | Humanizer 5.0.0 now says it may add a fact the writer knows when the draft lacks one. This skill's stricter rule ("Never invent a fact to fill a gap") is its own choice and stays. | [Humanizer SKILL.md](https://github.com/blader/humanizer) |
 | Ponytail never cut line | REVISE | Ponytail's never cut line now reads: validation at trust boundaries, error handling that prevents data loss, security, accessibility, hardware calibration, anything the user asked for. The skill's docs line is its own adaptation. | [Ponytail SKILL.md](https://github.com/dietrichgebert/ponytail) |
+| SKILL.md mode 2, `scripts/check-trim.mjs` (2026-12-27) | ADD | Trim mode promised that facts stay the same and nothing checked it. The idea of comparing numbers, code and links after a rewrite comes from unslop-text. The script here is our own and much smaller. | [100x-engineer-skill](https://github.com/DeadInternetStudios/100x-engineer-skill/tree/34b7ad3/vendor/unslop-text), MIT, commit 34b7ad3 |
+| examples.md, before and after (2026-12-27) | REVISE | The After had an install command, a code sample and a limit that the Before never mentioned, while the page said "No facts added". `check-trim.mjs` caught the code. The Before now holds all three, and the counts come from the script. | `node reviews/plain-docs/checks/check-skill.mjs` |
 | Ponytail modes (lite, full, ultra) | KEEP | Still three levels. Still not taken. | [Ponytail SKILL.md](https://github.com/dietrichgebert/ponytail) |
 | Repo links | KEEP | Both repos exist and are not archived. Ponytail pushed 2026-12-14, Humanizer 2026-12-13. | `gh api` on each repo, 2026-12-17 |
 | Trim-past lengths, the 1 entry per screen rule, the picture first aid | KEEP | Opinions of this skill, with no source claimed. Left as they are. | None |
@@ -47,4 +49,4 @@ KEEP, REVISE, ADD, or REMOVE per section, with the source checked.
 
 ## Not claimed
 
-- No benchmark. The one worked example (190 words to 51, facts kept) is in [examples.md](./resources/examples.md). It shows the shape on one doc. It is not a measured study across many docs.
+- No benchmark. The one worked example (257 words to 34, facts kept) is in [examples.md](./resources/examples.md). It shows the shape on one doc. It is not a measured study across many docs.
