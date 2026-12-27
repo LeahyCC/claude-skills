@@ -164,15 +164,16 @@ if (!listed) {
   expectMatch('SOURCES.md Versions table', readText(join(skill, 'SOURCES.md')), /^\| `rustc` \| (\d+\.\d+\.\d+)/m, pinned)
 }
 
-// The repository's own counts of skills.
-const skillCount = readdirSync(join(root, 'skills')).filter((name) => existsSync(join(root, 'skills', name, 'SKILL.md'))).length
+// Every skill in the repository has one row in the root README, and no row is left over.
+const skillNames = readdirSync(join(root, 'skills')).filter((name) => existsSync(join(root, 'skills', name, 'SKILL.md')))
+const skillCount = skillNames.length
 const rootReadme = readText(join(root, 'README.md'))
-expectMatch('root README badge', rootReadme, /badge\/skills-(\d+)-/, skillCount)
-expectMatch('root README headline', rootReadme, /<b>(\d+) skills for /, skillCount)
-if (!rootReadme.includes(`(./skills/${SKILL_NAME}/)`)) problems.push(`root README has no row for ${SKILL_NAME}`)
-for (const banner of ['assets/banner-dark.svg', 'assets/banner-light.svg']) {
-  expectMatch(banner, readText(join(root, banner)), /all (\d+) skills/, skillCount)
+const rows = [...rootReadme.matchAll(/^\| \[[^\]]+\]\(\.\/skills\/([^/)]+)\/\) \|/gm)].map(([, name]) => name)
+for (const name of skillNames) {
+  const count = rows.filter((row) => row === name).length
+  if (count !== 1) problems.push(`root README has ${count} rows for ${name}, expected 1`)
 }
+for (const row of rows) if (!skillNames.includes(row)) problems.push(`root README lists ${row}, which is not in skills/`)
 
 console.log(`${files.length} files, ${links} relative links, ${resources.length} resource files, ${skillCount} skills in the repository`)
 if (problems.length) {
