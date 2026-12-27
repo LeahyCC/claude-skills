@@ -16,7 +16,7 @@ The diff fits in one sentence, so the rewrite stays short.
 ```text
 Add a loading state to src/components/OrdersTable.tsx while useOrders() is fetching.
 Follow src/components/CustomersTable.tsx, which already shows a skeleton row set.
-Proof: run `pnpm test OrdersTable` and `pnpm typecheck` and show the output.
+Proof: run `pnpm test OrdersTable` and `pnpm typecheck` after the last edit and show the output. Say what you did not check.
 ```
 
 ## Performance: "make the dashboard faster"
@@ -52,6 +52,7 @@ Measure, change one thing, measure again.
 - INP for the filter dropdown stays under 200 ms
 - `pnpm test` and `pnpm typecheck` pass unchanged
 Show the before and after numbers and the commands that produced them.
+End with what was not checked, such as real devices or slow networks.
 </proof>
 
 <constraints>
@@ -102,6 +103,7 @@ Also available: `pnpm typecheck`, `npx knip`.
 - The suite passes before and after with no edits to existing tests
 - `pnpm typecheck` and `npx knip` clean
 - OrderForm's exported props type is identical (show the diff of the type)
+End with what was not checked, such as branches no test covers.
 </proof>
 
 <constraints>
@@ -151,6 +153,7 @@ Playwright or the browser tool for the walkthrough, Nielsen's 10 heuristics as t
 - The shipping step needs fewer inputs or decisions than before (count both)
 - axe reports no new violations
 Show the screenshots and the test output.
+End with what was not checked, such as other browsers.
 </proof>
 
 <constraints>

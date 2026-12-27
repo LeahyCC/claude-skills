@@ -1,6 +1,6 @@
 # Sources
 
-Checked 2026-12-17. When a file changes, update its row here. Do not copy rules back into [SKILL.md](./SKILL.md).
+Checked 2026-12-17. Rows added 2026-12-27 are marked. When a file changes, update its row here. Do not copy rules back into [SKILL.md](./SKILL.md).
 
 | Claim home | Status | Checked against |
 | --- | --- | --- |
@@ -20,6 +20,8 @@ Checked 2026-12-17. When a file changes, update its row here. Do not copy rules 
 | web-and-runtime.md: `Date`, `sort`, `toSorted`, `JSON.stringify`, `URL`, workers | KEEP | Section 21.4.1.32 Date Time String Format is still that number. No behaviour changed. | [ECMA-262](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-date-time-string-format) |
 | fresh-clone.md: `engines` range | KEEP | Node 22, 24 and 26 are all LTS lines (22.24.0, 24.24.0, 26.15.1 on 2026-12-09 to 12-17). Type stripping without a flag from 22.18 still holds. | [Node releases](https://github.com/nodejs/node/releases) |
 | state-and-async.md: `AbortSignal`, `AsyncLocalStorage` | KEEP | APIs unchanged. | [Node async_context](https://nodejs.org/api/async_context.html), [MDN AbortSignal](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) |
+| false-green-tests.md: the revert check (2026-12-27) | REVISE | It allowed "mentally trace" in place of running the test. Now a run is required, with commands. The patch, reverse and restore steps were run on a scratch repo. | [git apply](https://git-scm.com/docs/git-apply), [git diff](https://git-scm.com/docs/git-diff) |
+| false-green-tests.md: trying only values that work (2026-12-27) | ADD | Removing the whole-number guard from the order example in 100x-engineer-skill left all three invariants passing. Only the check that tries refused values failed, on `pay(0.5)`. Run locally on that commit. | [property-checker.mjs](https://github.com/DeadInternetStudios/100x-engineer-skill/blob/34b7ad3/skills/100x/assets/property-checker.mjs), [issue 26](https://github.com/DeadInternetStudios/100x-engineer-skill/issues/26), [Number.isInteger](https://tc39.es/ecma262/multipage/numbers-and-dates.html#sec-number.isinteger) |
 | silent-failures.md, false-green-tests.md, SKILL.md, README.md | KEEP | No version or API claims to change. Counts (5 resources) match. | Resources above |
 
 ## Platform and spec facts used

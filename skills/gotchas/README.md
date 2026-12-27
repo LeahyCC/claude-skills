@@ -30,7 +30,7 @@ Version 0.1.0. Five resources are written.
 | [state-and-async.md](./resources/state-and-async.md) | written | Point-of-no-return state updates, stale async completions, `AbortController` gaps, module-scope singletons leaking across requests, reading unindexed live state |
 | [web-and-runtime.md](./resources/web-and-runtime.md) | written | `fetch` 200 HTML stand-ins, `FormData` boundaries, `new URL` base paths, `Object.fromEntries(formData)`, Safari `ClipboardItem`, worker `window` globals, `Date` ISO parsing, `Array.prototype.sort`, `JSON.stringify` |
 | [fresh-clone.md](./resources/fresh-clone.md) | written | Gitignored generated assets, `.git` hooks in archives and Docker, macOS/Windows case-insensitive renames, phantom hoisted imports, Node `engines` pins |
-| [false-green-tests.md](./resources/false-green-tests.md) | written | Weakened assertions, mocking the unit under test, 0-assertion async tests, stale green claims after later edits, exit codes lost behind pipes |
+| [false-green-tests.md](./resources/false-green-tests.md) | written | Weakened assertions, the revert check as commands, tests that only try good values, mocking the unit under test, 0-assertion async tests, stale green claims after later edits, exit codes lost behind pipes |
 
 5 resource files. 5 written.
 
@@ -41,7 +41,7 @@ Version 0.1.0. Five resources are written.
 | "Add error handling" | Forbid `catch` blocks that return sample data or `[]` to make a broken call look working. |
 | "Check `response.ok`" | Check `Content-Type` too when probing static files: SPA dev servers return `200 text/html` for missing paths. |
 | "Use `AbortController`" | Also guard state after `await` and in `catch`: an aborted or superseded run must not overwrite the document that stayed on screen. |
-| "All tests pass" | Verify the test ran after the last edit, did not loosen the assertion, and fails when the code change is reverted. |
+| "All tests pass" | Verify the test ran after the last edit, did not loosen the assertion, and was seen to fail with the fix taken out. |
 
 Checked sources are in [SOURCES.md](./SOURCES.md).
 

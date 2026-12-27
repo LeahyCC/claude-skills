@@ -14,7 +14,7 @@ Three shapes, plus leaving it alone. Pick by size, not by how important the task
 ```text
 <the change, in one sentence, naming the file>
 Follow <exemplar file> for the pattern.
-Proof: run <command> and show the output.
+Proof: run <command> after the last edit and show the output. Say what you did not check.
 ```
 
 ## Full
@@ -53,7 +53,8 @@ Choose the order yourself. <Ordered steps only when order is the point.>
 - <metric> goes from <baseline> to <target>, measured the same way both times
 - <third-party check: axe, contract test, screenshot diff, user task>
 - New tests fail before the change and pass after; show both runs
-Show the command output as evidence, not a statement that it passed.
+Run these after the last edit. Show the command output as evidence, not a statement that it passed.
+End with what was not checked, why, and the command that would settle it.
 <If a stub or mock would let a check pass regardless, name it here and what it means for the proof.>
 </proof>
 
@@ -101,6 +102,6 @@ Then run SPEC.md in a fresh session.
 | `raw_material` | Expert work starts from primary evidence. Long inputs above the ask improve results. Quoting first keeps it on the relevant parts. An exemplar file beats a description of a pattern. |
 | `task` | One outcome stops scope creep. The plan gate is for work where a wrong approach is expensive. |
 | `tools` | Naming tools gets them used. A toolbox, not a recipe: current models plan better than a fixed order. |
-| `proof` | A check that does not depend on the model or the user saying "looks good". Evidence is faster to review than re-running it. |
+| `proof` | A check that does not depend on the model or the user saying "looks good". Evidence is faster to review than re-running it. Naming what was not checked stops one passing test from being reported as "it works". |
 | `constraints` | Non-goals, follow-ups, and "general fix" guard against overbuilding and test gaming. |
 | `output` | Says what finished looks like. |

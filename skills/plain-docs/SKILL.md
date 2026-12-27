@@ -67,7 +67,15 @@ Point it at a file. It changes prose only. Code, links, headings it must keep, a
 
 1. Cut ladder first: whole sections go before sentences get polished.
 2. Sound list second: fix the tells that are left.
-3. Report at the end: what was cut, what was moved to layer 5, word count before and after.
+3. Check the facts. Run the script on the old and new versions, fix every `FAIL`, and read every `LOOK`:
+
+   ```bash
+   git show HEAD:docs/setup.md > /tmp/before.md
+   node <this skill's folder>/scripts/check-trim.mjs /tmp/before.md docs/setup.md
+   ```
+
+   It fails on a number, code block, inline code or outside link the original did not have. It lists what went missing and every limit or warning that was cut or reworded. It cannot tell that a reworded sentence changed meaning, so read those yourself: "may" stays "may", "do not" stays "do not".
+4. Report at the end: what was cut, what was moved to layer 5, word count before and after.
 
 Never invent a fact to fill a gap. Cut the sentence, or leave it marked `<needs: ...>`.
 
@@ -130,7 +138,7 @@ Weak alone, fix in groups: em dashes as every join, stacked qualifiers ("could p
 - [ ] Cut ladder run on the outline, not just on sentences
 - [ ] No tell from the sound list left standing
 - [ ] No fact added that the source did not have
-- [ ] Code, links, and link targets untouched in trim mode
+- [ ] Code, links, and link targets untouched in trim mode, and `check-trim.mjs` reports no `FAIL`
 - [ ] Reads aloud like a person explaining it
 - [ ] Trim report given: cut, moved, word count before and after
 

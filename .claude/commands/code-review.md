@@ -237,11 +237,30 @@ Verdict: APPROVED / WARNING / BLOCKED
 
 OWASP Coverage: [list which OWASP categories were checked based on file types]
 Files Reviewed: X changed files (Y lines added, Z lines removed)
+
+Not settled: [finding, file:line, confidence, what would settle it, or "none"]
+Rejected: [finding, file:line, the evidence against it, or "none"]
+Not checked: [what this review did not cover, such as tests that could not run here]
 ```
 
 ## Confidence Rules
 
-- **Report** only findings >85% confidence (higher bar than default — precision over recall)
+Two passes. Filtering while you search drops real findings, so do not do both at once.
+
+**Pass 1, find.** Write down everything you suspect, each with a file, a line and a confidence percentage. Drop nothing.
+
+**Pass 2, try to disprove each one.** Open the code, follow the callers, run the test or the request where you can. Then sort it:
+
+| Result | Needs | Goes to |
+|---|---|---|
+| **Confirmed** | You saw it: the failing output, or the exact path from input to harm | The findings, at its severity |
+| **Unproven** | You could not settle it here | "Not settled", with the command or question that would |
+| **Rejected** | Evidence against it: a file and line, or command output. "Looks fine" is not evidence | "Rejected", one line each |
+
+If you rejected more than half, read those again. A review of your own work tends to defend it.
+
+Only confirmed findings count toward the verdict, with one exception: an unproven CRITICAL makes the verdict at least WARNING.
+
 - **Never flag** style preferences unless they violate project CLAUDE.md conventions
 - **Consolidate** repeated issues: "5 Server Actions missing auth" not 5 separate findings
 - **Distinguish** intentional patterns from bugs — check if the "issue" is handled elsewhere in the file
@@ -250,5 +269,5 @@ Files Reviewed: X changed files (Y lines added, Z lines removed)
 ## Verdict Criteria
 
 - **APPROVED** — No CRITICAL or HIGH findings
-- **WARNING** — HIGH findings only, with autofixes provided. Can proceed with fixes.
+- **WARNING** — HIGH findings, or an unproven CRITICAL. Autofixes provided for the HIGH ones. Can proceed with fixes.
 - **BLOCKED** — CRITICAL findings. Must fix before any commit.

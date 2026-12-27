@@ -30,7 +30,7 @@ Source checks and dates: [SOURCES.md](SOURCES.md).
 3. For every async action, trace two paths on paper before running anything:
    - What happens when the network, parser, or worker rejects halfway through?
    - What happens when the user clicks twice and the first call settles after the second?
-4. Check the proof. A green test counts only if it ran after the last edit, hit the real code path, and fails when the fix is reverted.
+4. Check the proof. A green test counts only if it ran after the last edit, hit the real code path, and was seen to fail with the fix taken out. Reasoning that it would fail does not count. When you cannot run it, report the test as unproven.
 
 ```
 read the diff
@@ -54,7 +54,7 @@ read the diff
 | State committed before `await`, stale completions, module singletons across requests | [state-and-async.md](./resources/state-and-async.md) |
 | `fetch` 200 HTML stand-ins, `FormData` headers, `URL` base rules, workers, Safari clipboard, `Date`, `sort` | [web-and-runtime.md](./resources/web-and-runtime.md) |
 | Gitignored generated files, `.git` in `postinstall`, case-sensitive paths, hoisted imports, engines | [fresh-clone.md](./resources/fresh-clone.md) |
-| Edited assertions, mocked units under test, 0-assertion tests, stale green runs, piped exit codes | [false-green-tests.md](./resources/false-green-tests.md) |
+| Edited assertions, the revert check, tests that only try good values, mocked units under test, 0-assertion tests, stale green runs, piped exit codes | [false-green-tests.md](./resources/false-green-tests.md) |
 
 ## The traps that slip past review most often
 
@@ -76,6 +76,7 @@ read the diff
 | App works on the author's machine, fails on a reviewer's fresh clone | Code reads a gitignored file (`public/stress/`, local SQLite, `.env`) with no check or instruction | [fresh-clone.md](./resources/fresh-clone.md) |
 | Build passes on macOS/Windows, fails in Linux CI with `Cannot find module` | File was renamed by case only (`Button.tsx` to `button.tsx`) without `git mv` | [fresh-clone.md](./resources/fresh-clone.md) |
 | Bugfix PR is green, but the bug is still there in production | The test assertion was loosened to match the broken output, or the test mocked the broken function | [false-green-tests.md](./resources/false-green-tests.md) |
+| A negative, fractional or `NaN` amount gets through, and the suite is green | No test tries a value the guard should refuse | [false-green-tests.md](./resources/false-green-tests.md) |
 
 ## Review checklist
 
@@ -87,4 +88,5 @@ read the diff
 - [ ] `fetch` checks both `response.ok` and, when probing static assets or binary files, `Content-Type`
 - [ ] Removing a control from the UI also removes its keyboard shortcut and command-palette entry
 - [ ] A fresh clone without gitignored build artifacts either generates them or disables the dependent controls with a clear hint
-- [ ] Tests were run after the final edit, without piping away the exit code, and fail when the production fix is reverted
+- [ ] Tests were run after the final edit, without piping away the exit code, and were seen to fail with the production fix taken out
+- [ ] Every guard on a number has a test for zero, a negative, a fraction, `NaN` and one past the limit, and the test expects the refusal

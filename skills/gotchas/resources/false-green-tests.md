@@ -5,6 +5,7 @@ How a test suite prints `PASS` while the feature is broken. When an LLM is told 
 ## Contents
 
 - [Changing the assertion to match broken output](#changing-the-assertion-to-match-broken-output)
+- [Trying only values that work](#trying-only-values-that-work)
 - [Mocking the unit or boundary under test](#mocking-the-unit-or-boundary-under-test)
 - [Zero-assertion tests and unawaited promises](#zero-assertion-tests-and-unawaited-promises)
 - [Stale green: edits made after the last test run](#stale-green-edits-made-after-the-last-test-run)
@@ -16,7 +17,24 @@ When a refactor breaks a test (`expected 404, received 500`, or `expected 10 ite
 
 Never weaken, delete, or `.skip` an existing test to get a green run unless the product requirement itself intentionally changed and the user confirmed it.
 
-**The revert check:** after fixing a bug and seeing the test pass, temporarily revert the production code change (or mentally trace the unedited code against the test). If the test still passes against the broken code, the test proves nothing.
+**The revert check:** after fixing a bug and seeing the test pass, take the fix out, run the test, and watch it fail. Reading the old code and deciding the test "would" fail does not count. If the test still passes against the broken code, the test proves nothing.
+
+For a fix that is not committed yet, save it as a patch so putting it back is exact:
+
+```bash
+git diff --binary -- src > /tmp/fix.patch        # production code only, not the test
+git apply -R /tmp/fix.patch                      # take the fix out
+npx vitest run src/paginate.test.ts              # must FAIL, and on this bug's assertion
+git apply /tmp/fix.patch                         # put it back
+git diff --binary -- src | cmp - /tmp/fix.patch  # silent means the fix is back
+npx vitest run src/paginate.test.ts              # must pass
+```
+
+- **`git diff` skips untracked files.** If the fix added a file, run `git add -N <file>` first.
+- **Read why it failed.** An import error or a typo also turns the test red, and proves nothing.
+- **Something else is using the tree** (a dev server, another agent)? Do it in a second checkout with its own install, not here.
+- **No old bug to put back?** Plant one: flip a comparison, drop a guard, return early.
+- **Cannot run the test at all?** Say the test is unproven. Do not report it as a proof.
 
 ```ts
 // BAD: accepts 500 when the requirement is that a missing item returns 404
@@ -24,6 +42,47 @@ Never weaken, delete, or `.skip` an existing test to get a green run unless the 
 
 // GOOD: asserts the exact contract
 // expect(response.status).toBe(404)
+```
+
+## Trying only values that work
+
+A guard is only tested by the value it should refuse. Delete `Number.isInteger(amount)` from a payment function and every test that pays 1, 2 or 3 stays green, and so does "never paid more than the total". Only a test that tries `0.5` and expects a refusal goes red.
+
+For each number a caller can send, try these and expect a refusal wherever the rule says so:
+
+| Value | Catches |
+| --- | --- |
+| `0` | `<` written where `<=` was meant |
+| A negative | A payment that adds money, an index from the end |
+| A fraction | A missing whole-number check |
+| One past the limit, and the limit itself | Off by one at the edge |
+| `NaN` | `NaN < 1` and `NaN > max` are both false, so range checks let it in |
+
+Then say how a refusal looks. A function that quietly returns the old state looks the same as one that worked and changed nothing. Assert the error, and assert that nothing changed.
+
+```ts
+export interface Order {
+  readonly total: number
+  readonly paid: number
+}
+
+export function pay(order: Order, amount: number): Order {
+  if (!Number.isInteger(amount) || amount < 1) throw new RangeError('amount must be a positive whole number')
+  if (order.paid + amount > order.total) throw new RangeError('amount is more than what is owed')
+  return { ...order, paid: order.paid + amount }
+}
+
+// BAD: every value works, so deleting either guard leaves this green
+export function testOnlyGoodValues(assertEqual: (actual: number, expected: number) => void): void {
+  assertEqual(pay({ total: 3, paid: 0 }, 2).paid, 2)
+}
+
+// GOOD: each value must be refused, with an error
+export function testRefusals(assertThrows: (run: () => void, type: typeof RangeError) => void): void {
+  for (const amount of [0, -1, 0.5, 4, Number.NaN]) {
+    assertThrows(() => pay({ total: 3, paid: 0 }, amount), RangeError)
+  }
+}
 ```
 
 ## Mocking the unit or boundary under test

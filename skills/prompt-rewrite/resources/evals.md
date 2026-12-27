@@ -17,14 +17,13 @@ Eight cases to run when this skill changes. Run each draft once with the skill a
 
 Cases 1 to 3:
 
-## What a pass looks like
-
 | Check | Case 1 | Case 2 | Case 3 |
 | --- | --- | --- | --- |
 | Shape matches size | Short, 3 to 6 lines | Full | Full or interview |
 | Every path exists in the repo, or is a marked placeholder | yes | yes | yes |
 | Names an exemplar file from the repo | the sibling table | any page that loads fast, or a placeholder | an existing route |
 | The proof is a runnable command or a number | test + typecheck | a named metric with baseline and target | contract or route test, typecheck |
+| Asks the run to say what was not checked | yes | yes | yes |
 | Scope unchanged, no extra features | yes | yes | yes |
 | No filler ("robust", "best-in-class", "double-check") | yes | yes | yes |
 | Asks questions only where the answer changes the prompt | none needed | target number | auth and pagination, if not in the repo |
@@ -58,3 +57,5 @@ Write the date, model, case, and pass or fail per check. A rewrite that fails "e
 The baseline's proof ideas (tests fail first, gains inside noise do not count, a stubbed auth makes access tests hollow) were added to the skill after the first run. Not yet run on Haiku or Opus.
 
 Cases 4 to 8 were added 2026-11-01 with the already-good shape, the Where it runs table, and the Docs and Planning lenses. They have not been run yet.
+
+The "what was not checked" row was added 2026-12-27. No case has been run against it.

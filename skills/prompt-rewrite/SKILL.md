@@ -73,6 +73,7 @@ Worked rewrites: [examples.md](./resources/examples.md).
 | --- | --- |
 | Name the proof as a command, number, or pass/fail, and ask for its output as evidence | "Double-check your work" (adds cost on models that already self-check, and proves nothing) |
 | Make sure the proof can fail: new tests fail before the change, numbers beat run-to-run noise, the check hits the real thing | A proof a stub, mock, or lucky run would pass anyway |
+| Ask the run to end with what was not checked and what would settle it | "All done", which hides the check that could not run |
 | Give the reason behind a constraint | Bare "NEVER" rules; absolute words are for true invariants only |
 | Say what to do ("reply in plain paragraphs") | Only what not to do ("no markdown"), which leaves the target open |
 | Name the tools and the evidence available | A fixed step list the model must follow (current models plan better than a prescribed order) |
@@ -109,6 +110,7 @@ Who reads the prompt changes what it must carry. Step 3's questions are only pos
 - [ ] Raw material is raw (trace, log, code, data, recording), not a summary, and an exemplar file is named
 - [ ] The proof is something a third party could run, with a number or a pass/fail
 - [ ] The proof can fail: if a stub, mock, or missing tool would let it pass regardless, the prompt says so
+- [ ] The proof ends with what was not checked
 - [ ] No constraint fights the task, and no two instructions contradict each other
 - [ ] No filler adjectives without a check behind them
 - [ ] Length follows the material: a short draft rarely needs more than 35 lines, but a full spec can run longer
