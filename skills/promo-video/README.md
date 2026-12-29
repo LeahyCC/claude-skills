@@ -24,7 +24,7 @@ Or inside Claude Code:
 README ──► brief ──► footage at 3x ──► music + beat grid ──► composition ──► 1080p film ──► thumbnail,
             claims     invented data     bars, drop            cut on bars      measured       Product Hunt,
             sourced    (Mac: stand-in    (beats.mjs)           (camera.mjs)     (qa.mjs)       YouTube copy
-                        mode, region)
+                        mode, window)
 ```
 
 **Before:** footage at 800 px wide, zoomed 1.8 times past its pixels for a close-up, cuts placed by "a bar every 2 seconds".

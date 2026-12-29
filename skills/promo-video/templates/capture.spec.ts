@@ -1,7 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 /* Footage for the launch film. Copy into the product's e2e folder as `promo-capture.spec.ts`, swap the
    `test` import for the project's own fixture if it has one, and fill in the BEATS section. Not part of
@@ -18,7 +17,7 @@ import { fileURLToPath } from 'node:url'
      capture.json           layout, scale, frame count, the frame rate overall and per beat
      phone-*.png            phone screens at 3x, if PHONE_SCREENS is filled in
 
-   Then build the clip, with a keyframe every second so the renderer can seek without freezing, cut to
+   Then build the clip, with a keyframe every second so the HyperFrames preview seeks quickly, cut to
    the recorded length (the concat list's last frame would otherwise be held a few seconds more):
      ffmpeg -f concat -safe 0 -i frames.txt -t "$(node -p "require('./capture.json').seconds")" \
        -vf "fps=30,format=yuv420p" -c:v libx264 -crf 16 -g 30 -keyint_min 30 -sc_threshold 0 capture.mp4
@@ -43,7 +42,8 @@ import { fileURLToPath } from 'node:url'
 test.skip(!process.env.PROMO, 'Set PROMO=1 to record the promo footage.')
 
 // Every path below is built with join(), so PROMO_OUT works with or without a trailing slash.
-const OUT = process.env.PROMO_OUT ?? fileURLToPath(new URL('../test-results/promo/', import.meta.url))
+// No import.meta here: Playwright cannot load it in a repo without "type": "module".
+const OUT = process.env.PROMO_OUT ?? 'test-results/promo'
 const [LAYOUT_W, LAYOUT_H] = (process.env.PROMO_LAYOUT ?? '1440x810').split('x').map(Number) as [number, number]
 const SCALE = Number(process.env.PROMO_SCALE ?? 3)
 const W = LAYOUT_W * SCALE
@@ -179,7 +179,8 @@ test('promo footage', async ({ page, browserName }) => {
   const clock = () => kept + (rolling ? Date.now() / 1000 - since : 0)
   const cdp = await page.context().newCDPSession(page)
   cdp.on('Page.screencastFrame', ({ data, sessionId }) => {
-    void cdp.send('Page.screencastFrameAck', { sessionId })
+    // A last frame can arrive as the page closes. Its ack then fails, and uncaught that fails a good take.
+    cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {})
     if (!rolling) return
     const file = `${String(shots.length).padStart(5, '0')}.jpg`
     writeFileSync(join(frames, file), Buffer.from(data, 'base64'))

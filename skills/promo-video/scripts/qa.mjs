@@ -25,6 +25,7 @@ const LABEL_SCALE = 3 // the sheet's digits are 3 x 5 cells, drawn this many pix
 const EDGE_SIDE_SHARE = 0.5 // half a side of page is a shot that does not reach that side
 const WHOLE_FRAME_SHARE = 0.5 // half the frame or more is a fade from nothing or missing media; a too-wide view shows ~30% and camera.mjs catches wider
 const NOT_DRAWN_FAIL_SHARE = 0.25 // fades in from nothing take ~3% of shot frames; more than this is footage that never loaded
+const MAX_GAP_S = 0.5 // a longer stretch with no shot is a scene of its own (devices, a title), not a slip
 
 function fail(message) {
   console.error(`qa: ${message}`)
@@ -175,6 +176,19 @@ function shotWindows(html) {
     }))
 }
 
+/** Short holes between one shot and the next: a data-duration that stops before the next data-start.
+    No shot is on screen there, so the edge test below never looks at those frames. */
+function shotGaps(windows, fps) {
+  const gaps = []
+  let end = -Infinity
+  for (const w of [...windows].sort((a, b) => a.start - b.start)) {
+    const gap = w.start - end
+    if (gap > 0.5 / fps && gap < MAX_GAP_S) gaps.push({ from: Math.round(end * 1000) / 1000, to: w.start, before: w.id })
+    end = Math.max(end, w.end)
+  }
+  return gaps
+}
+
 /** Renders the project on a magenta page with every layer but the footage hidden, then looks for magenta. */
 function edges(dir, args) {
   const project = resolve(dir)
@@ -197,7 +211,9 @@ function edges(dir, args) {
     const env = { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', DO_NOT_TRACK: '1', HYPERFRAMES_SKIP_SKILLS: '1' }
     // --film reuses a probe render kept by an earlier --keep run.
     const film = flag(args, '--film', '') || join(work, 'edges.mp4')
-    if (!flag(args, '--film', '')) run('npx', ['--yes', HYPERFRAMES, 'render', '--quality', flag(args, '--quality', 'draft'), '-o', 'edges.mp4'], { cwd: work, env, stdio: ['ignore', 'pipe', 'pipe'] })
+    // On Windows npx is a .cmd file, which Node cannot start by name: go through cmd.
+    const npx = process.platform === 'win32' ? ['cmd', '/d', '/c', 'npx'] : ['npx']
+    if (!flag(args, '--film', '')) run(npx[0], [...npx.slice(1), '--yes', HYPERFRAMES, 'render', '--quality', flag(args, '--quality', 'draft'), '-o', 'edges.mp4'], { cwd: work, env, stdio: ['ignore', 'pipe', 'pipe'] })
     const info = probe(film)
     const w = EDGE_SCAN_WIDTH
     const h = Math.round((w * info.height) / info.width / 2) * 2
@@ -251,6 +267,7 @@ function edges(dir, args) {
       notDrawnFrom: notDrawn[0]?.t ?? null,
       notDrawnTo: notDrawn.at(-1)?.t ?? null,
       pastEdge: pastEdge.slice(0, 60),
+      gaps: shotGaps(windows, info.fps),
       ...(args.includes('--keep') ? { kept: film } : {}),
     }
   } finally {
@@ -267,8 +284,9 @@ const verdicts = {
   edges: (r) => [
     `${r.framesPastEdge} of ${r.framesJudged} shot frames show the page past the footage edge` +
       (r.footageMissing ? '; FAIL: most shot frames show only the page, so the footage did not load and nothing was tested' : '') +
-      (r.framesNotDrawn ? `; ${r.framesNotDrawn} frames (${r.notDrawnFrom} to ${r.notDrawnTo} s) show page on every side: a fade from nothing or missing footage, check by eye` : ''),
-    r.framesPastEdge === 0 && !r.footageMissing,
+      (r.framesNotDrawn ? `; ${r.framesNotDrawn} frames (${r.notDrawnFrom} to ${r.notDrawnTo} s) show page on every side: a fade from nothing or missing footage, check by eye` : '') +
+      (r.gaps.length ? `; FAIL: no shot on screen ${r.gaps.map((g) => `from ${g.from} to ${g.to} s`).join(', ')}, fix data-duration` : ''),
+    r.framesPastEdge === 0 && !r.footageMissing && !r.gaps.length,
   ],
 }
 const commands = { probe, cuts, sheet, edges }

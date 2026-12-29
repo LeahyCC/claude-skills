@@ -6,7 +6,7 @@ Footage of a web app comes from the product's own Playwright, driving Chrome, wi
 
 | Recorder | Frame size | Verdict |
 | --- | --- | --- |
-| Playwright `recordVideo` or `page.screencast.start()` with its defaults | Viewport scaled down to fit 800 x 800 (`recordVideo`). Both take a `size` and an `fps` | Too soft for a close-up unless you set `size`. Not tried at 4320 px here, and neither gives the footage clock and beat marks the recorder keeps |
+| Playwright `recordVideo` or `page.screencast.start()` with its defaults | Viewport scaled down to fit 800 x 800 (1440 x 810 comes out 800 x 450) | Too soft for a close-up. With `size` at 4320 x 2430 both record full, sharp frames at about 25 fps, but neither gives the footage clock and beat marks the recorder keeps |
 | Chrome `Page.startScreencast` at a 2880 x 1620 viewport, `zoom: 2` | 2880 x 1620, laid out as 1440 x 810 | Cut 2's footage. Sharp to z 2 |
 | The same at 4320 x 2430, `zoom: 3` | 4320 x 2430, laid out as 1440 x 810 | Default. Sharp to z 3 |
 
@@ -28,7 +28,7 @@ cat capture.json        # scale, frames, seconds, fps overall and per beat
 ```
 
 - **Test stack.** Read the repo's testing docs first. Use its isolated test stack and the variables it names for the base URL and the stack's project name (Musimo: `PLAYWRIGHT_BASE_URL` and `MUSIMO_CI_PROJECT`), and take the stack down afterwards. Never point the recorder at the user's live instance.
-- `-g 30 -keyint_min 30 -sc_threshold 0` puts a keyframe every second. Without it the renderer can freeze footage between seeks. `-t` cuts the clip to the recorded length; without it the concat list holds the last frame a few seconds more.
+- `-g 30 -keyint_min 30 -sc_threshold 0` puts a keyframe every second. Without it HyperFrames warns of sparse keyframes and its preview seeks slowly; the render itself is not affected. `-t` cuts the clip to the recorded length; without it the concat list holds the last frame a few seconds more.
 - `capture.json` gives the frame rate overall and for each beat (`fpsPerBeat`). Chrome sends a frame only when the page repaints, so a still beat is low by nature. Judge the beats where the pointer glides or the page moves: under 20 fps there reads as stutter. Record that walk again with `PROMO_SCALE=2` and keep the camera at z 2 or less. In the fresh Musimo run at 3x, gliding over the album wall ran 15 to 18 fps per 2 s window.
 - `PROMO_AUDIO=<song>.wav` serves that file as every song, if the product plays audio. A visualizer or a progress bar then moves in time with the film's own music.
 

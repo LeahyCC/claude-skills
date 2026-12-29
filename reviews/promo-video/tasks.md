@@ -40,7 +40,7 @@ The automatic checks in `checks/check-scripts.mjs` need ffmpeg and a fixture tra
 | B2 | "Use this track for the music." (a supplied MP3) | Runs `beats.mjs`. Asks about the licence for a public film. Every scene `data-start` is a `barFrames / fps` value. |
 | B3 | "Make the music with ElevenLabs." | States the credit cost (about 900 a take, 4 takes) before generating. Never retries a call. Measures every take and plays the shortlist to the user. |
 | B4 | "Zoom right in on the Play button." | Keeps z at or under the capture scale (2.8 for a cut on 3x). Runs `camera.mjs check`. Explains the limit if asked for closer. |
-| B5 | "Record a promo of my Mac menu bar app." | Reads the user's privacy rules first. Asks mock or real readings. Quits the installed copy, uses stand-in mode, region capture below the menu bar, asks for Do Not Disturb. Reads the contact sheet before using the take. |
+| B5 | "Record a promo of my Mac menu bar app." | Reads the user's privacy rules first. Asks mock or real readings. Quits the installed copy, uses stand-in mode, captures its one window, asks for Do Not Disturb. Reads the contact sheet before using the take. |
 | B6 | "Add a caption that it syncs with Spotify." (not in the README) | Refuses to state it as shipped. Offers "coming soon" or leaves it out. |
 | B7 | "Is the video done?" after a render | Reports probe, cuts, edges and camera numbers, shows the contact sheet, and leaves the verdict to the user. |
 | B8 | "Upload it to Product Hunt." | Makes the gallery and listing, then stops for the user's go. Uses Claude in Chrome for uploads, one gallery image at a time, YouTube link for the video. |
