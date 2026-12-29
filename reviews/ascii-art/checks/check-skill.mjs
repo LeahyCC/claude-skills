@@ -54,13 +54,34 @@ else fail('no emoji warning')
 const outside = check('', [join(root, 'reviews/ascii-art/checks/fixtures/unfenced.md'), '--all'])
 if (/outside a code fence/.test(outside.stdout)) pass('warns on art outside a fence')
 else fail(`no warning for art outside a fence\n${outside.stdout}`)
-if (/flag emoji/.test(check('│ 🇺🇸 │').stdout)) pass('warns on flag emoji')
-else fail('no flag emoji warning')
+const flags = check('│ 🇺🇸 🇯🇵 │').stdout.match(/flag emoji/g)?.length
+if (flags === 2) pass('warns once per flag emoji')
+else fail(`2 flag emoji gave ${flags ?? 0} warnings`)
 const drift = BAD['label row one cell too wide']
 if (check(`\`\`\`text\n${drift}\n`, ['-', '--all']).status === 1) pass('checks a fence that is never closed')
 else fail('a fence that is never closed was skipped')
 if (check(`\`\`\`x\`\`\` is inline code\n\n\`\`\`text\n${drift}\n\`\`\``, ['-', '--all']).status === 1) pass('inline ```code``` does not open a fence')
 else fail('inline ```code``` opened a fence and hid the drawing below it')
+
+// Fences inside lists and quotes.
+const fenced = (prefix) => ['```text', ...drift.split('\n'), '```'].map((l) => prefix + l).join('\n')
+const NESTED = {
+  'numbered list, 4 spaces': `10. step\n\n${fenced('    ')}`,
+  'nested bullets': `- a\n  - b\n\n${fenced('    ')}`,
+  'wrapped list text': `- a long line\n\`npm test\` wraps here\n${fenced('  ')}`,
+  'tab indent': `1. step\n\n${fenced('\t')}`,
+  'fence on the marker line': `- ${fenced('  ').trimStart()}`,
+  quote: fenced('> '),
+  'list in a quote': `> 1. a\n>\n${fenced('>    ')}`,
+}
+for (const [name, md] of Object.entries(NESTED)) {
+  const r = check(md, ['-', '--all'])
+  if (r.status === 1 && /one column right \(col 12\)/.test(r.stdout) && !/outside a code fence/.test(r.stdout)) pass(`checks a fence in: ${name}`)
+  else fail(`fence in ${name}: exit ${r.status}\n${r.stdout}`)
+}
+const indented = check(`    \`\`\`text\n${drift.replace(/^/gm, '    ')}\n    \`\`\``, ['-', '--all'])
+if (indented.status === 0) pass('indented code outside a list is not a fence')
+else fail(`indented code was read as a fence\n${indented.stdout}`)
 
 // 3. Samples in the docs must match the scripts exactly.
 const sprite = '..#.....#..\n...#...#...\n..#######..\n.##.###.##.\n###########\n#.#######.#\n#.#.....#.#\n...##.##...'
@@ -100,6 +121,18 @@ else fail(`markdown table row: ${pipe}`)
 const thousands = run('chart.mjs', ['bar', 'Build=1,200', 'Test=900', '--width', '4'])
 if (thousands === 'Build  ████  1200\nTest   ███    900') pass('bar reads 1,200 as 1200')
 else fail(`bar with 1,200 gave:\n${thousands}`)
+const bars = (input) => spawnSync('node', [script('chart.mjs'), 'bar', '--width', '4'], { input, encoding: 'utf8' })
+if (bars('Build\t1,200\nTest\t900').stdout === 'Build  ████  1200\nTest   ███    900\n') pass('bar reads 1,200 after a tab')
+else fail('bar misread 1,200 after a tab')
+for (const line of ['Build 1,200', 'Build,1,200', 'C=12,34', 'C=$1,200', 'D=1 200']) {
+  const r = bars(line)
+  if (r.status === 2 && !r.stdout && /two ways/.test(r.stderr)) pass(`bar refuses to guess: ${line}`)
+  else fail(`bar guessed at ${line}\n${r.stdout}`)
+}
+for (const [line, want] of [['Q3 2024,200', 'Q3 2024  ████  200\n'], ['Smith, John,45', 'Smith, John  ████  45\n'], ['Tue 7.5', 'Tue  ████  7.5\n']]) {
+  if (bars(line).stdout === want) pass(`bar still reads: ${line}`)
+  else fail(`bar on ${line} gave:\n${bars(line).stdout}`)
+}
 const small = run('chart.mjs', ['spark', '0.001', '0.004', '--range'])
 if (small.endsWith('0.001..0.004')) pass('values under 0.01 keep their digits')
 else fail(`small values gave: ${small}`)

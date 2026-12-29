@@ -72,7 +72,7 @@ def shrug():
 | JSX | Put the art in a string inside `<pre>{...}</pre>`. Bare `{` and `}` are JSX syntax |
 | Python | `r"""..."""` |
 | JSON | Escape `\` as `\\` and line breaks as `\n`. JSON has no multi-line strings |
-| YAML | A literal block with the indent stated, `key: \|2`, and every line indented 2 past the key. Plain `\|` takes its indent from the first line, so art that starts with spaces fails to parse |
+| YAML | A literal block with the indent stated, `key: \|2`, and every line indented 2 past the key. Plain `\|` takes its indent from the first line, so art that starts with spaces fails to parse or loses its left margin |
 | TOML | Literal multi-line string, `'''...'''` |
 
 ## Commit messages
@@ -83,7 +83,7 @@ def shrug():
 
 ## Chat apps
 
-Slack, Discord and Teams use a proportional font for normal text, so art only lines up inside a code block. All three take three backticks. In Teams, pick Plain Text as the language, and note that its mobile app wraps long lines. Its old code snippet button is gone.
+Slack, Discord and Teams use a proportional font for normal text, so art only lines up inside a code block. All three take three backticks. In Teams, create the block on desktop, pick Plain Text as the language, and note that the mobile app wraps long lines. Its old code snippet button is gone.
 
 ## Email
 

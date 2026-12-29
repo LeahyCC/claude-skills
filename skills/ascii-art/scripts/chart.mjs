@@ -11,6 +11,7 @@
 //   plot:  --width 60  --height 10  (in characters)
 //
 // Values on stdin work for every mode: numbers split by spaces, commas or lines.
+// So in spark and plot 1,200 is two values, 1 and 200. Write 1200.
 
 import { readFileSync } from 'node:fs'
 import { padEnd, padStart, strWidth } from './width.mjs'
@@ -49,13 +50,18 @@ function numbers() {
 }
 
 // Accepts label=value, label,value, or a line whose last word is the value.
-// After = a comma can only be a thousands separator, so Build=1,200 is 1200.
+// 1,200 is 1200 after = or a tab. "Day 1,200" could be Day 1 with 200 or Day with 1200,
+// so anything that reads two ways is an error and never a guess.
 function pairs() {
   const items = positional.length ? positional : input.join('\n').split('\n')
   const out = []
   for (const raw of items) {
-    const line = raw.trim().replace(/=\s*-?\d{1,3}(,\d{3})+(\.\d+)?$/, (n) => n.replaceAll(',', ''))
+    const line = raw.trim().replace(/[=\t]\s*-?\d{1,3}(,\d{3})+(\.\d+)?$/, (n) => n.replaceAll(',', ''))
     if (!line) continue
+    const afterSep = line.match(/[=\t]([^=\t]*)$/)?.[1].trim()
+    const twoNumbers = afterSep !== undefined && /^[-+$€£]*\d.*[\s,]/.test(afterSep)
+    const thousands = /[\s,][-+$€£]*\d{1,3}(,\d{3})+(\.\d+)?$/.test(line) || /,-?[\d.]+,-?[\d.]+$/.test(line)
+    if (twoNumbers || thousands) usage(`"${line}" can be read two ways, use label=value`)
     const m = line.match(/^(.*?)(?:\s*[=,\t]\s*|\s+)(-?[\d.]+)$/)
     if (!m || Number.isNaN(Number(m[2]))) usage(`cannot read "${line}", use label=value`)
     out.push({ label: m[1], value: Number(m[2]) })

@@ -107,7 +107,9 @@ function checkDrawing(lines, firstLine) {
     if (/[  ]+$/.test(line)) add('warn', r, grid[r].length, 'trailing spaces: editors strip them')
     if (grid[r].length > maxWidth) add('warn', r, maxWidth + 1, `${grid[r].length} cells wide, over the ${maxWidth} limit`)
     let col = 0
+    let flagLetters = 0
     for (const ch of line) {
+      flagLetters = /\p{Regional_Indicator}/u.test(ch) ? flagLetters + 1 : 0
       const cp = ch.codePointAt(0)
       if (cp < 0x20 && ch !== '\t') add('error', r, col + 1, `control character U+${cp.toString(16).padStart(4, '0')}`)
       else if (ch === ' ') add('warn', r, col + 1, 'non-breaking space: looks like a space, is not one')
@@ -115,7 +117,7 @@ function checkDrawing(lines, firstLine) {
       else if (ch === '‍') add('warn', r, col, 'zero-width joiner: emoji sequence, width varies by terminal')
       else if (isWide(cp) && /\p{Extended_Pictographic}/u.test(ch))
         add('warn', r, col + 1, `emoji ${ch}: 2 cells, and some fonts draw it wider`)
-      else if (/\p{Regional_Indicator}/u.test(ch)) add('warn', r, col + 1, 'flag emoji: a pair of letters, width varies by terminal')
+      else if (flagLetters % 2 === 1) add('warn', r, col + 1, 'flag emoji: a pair of letters, width varies by terminal')
       if (isAmbiguous(cp)) ambiguous++
       col += charWidth(ch, cjk)
     }
@@ -152,25 +154,81 @@ function checkDrawing(lines, firstLine) {
   return { issues, width, ambiguous }
 }
 
+// Tabs at the start of a line, and after list markers, count to the next multiple of 4.
+function detab(text) {
+  const start = text.match(/^(?:[ \t]*(?:[-*+]|\d{1,9}[.)])(?=[ \t]))*[ \t]*/)[0]
+  let out = ''
+  for (const ch of start) out += ch === '\t' ? ' '.repeat(4 - (out.length % 4)) : ch
+  return out + text.slice(start.length)
+}
+const indentOf = (text) => detab(text).match(/^ */)[0].length
+
+// Removes up to n columns of indent. Tabs further in stay, so the tab check still sees them.
+function dedent(text, n) {
+  const lead = text.match(/^[ \t]*/)[0]
+  let col = 0
+  let i = 0
+  while (i < lead.length && col < n) col += lead[i++] === '\t' ? 4 - (col % 4) : 1
+  return ' '.repeat(Math.max(0, col - n)) + text.slice(i)
+}
+
 // Fenced blocks per CommonMark: 3+ backticks or tildes, closed by the same run or longer.
 // Backticks later on the line make it inline code. A fence never closed runs to the end.
-function fencedBlocks(text) {
-  const lines = text.split('\n')
+// A quote or list item is read as a document of its own, with its prefix taken off.
+function fencedBlocks(rows) {
   const blocks = []
   const outside = []
   let open = null
-  lines.forEach((line, i) => {
-    const m = line.match(/^ {0,3}(`{3,}(?=[^`]*$)|~{3,})\s*(.*)$/)
-    if (!open && m) open = { fence: m[1], info: m[2].trim(), start: i + 2, body: [] }
-    else if (open && m && m[1][0] === open.fence[0] && m[1].length >= open.fence.length && !m[2]) {
-      blocks.push(open)
-      open = null
-    } else if (open) open.body.push(line)
-    else outside.push({ line: i + 1, text: line })
-  })
+  let i = 0
+  while (i < rows.length) {
+    const { text, line } = rows[i]
+    if (open) {
+      const end = text.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/)
+      if (end && end[1][0] === open.fence[0] && end[1].length >= open.fence.length) {
+        blocks.push(open)
+        open = null
+      } else open.body.push(dedent(text, open.indent))
+      i++
+      continue
+    }
+    const flat = detab(text)
+    const m = flat.match(/^( {0,3})(`{3,}(?=[^`]*$)|~{3,})\s*(.*)$/)
+    if (m) {
+      open = { fence: m[2], info: m[3].trim(), start: line + 1, body: [], indent: m[1].length }
+      i++
+      continue
+    }
+    const inner = []
+    const item = flat.match(/^ {0,3}(?:[-*+]|\d{1,9}[.)])(?= |$)/)
+    if (/^ {0,3}>/.test(flat)) {
+      for (; i < rows.length && /^ {0,3}>/.test(rows[i].text); i++)
+        inner.push({ text: rows[i].text.replace(/^ {0,3}> ?/, ''), line: rows[i].line })
+    } else if (item) {
+      // The text after the marker sets the item's indent. 5 or more spaces is code inside the item.
+      const gap = flat.slice(item[0].length).match(/^( {1,4})[^ ]/)?.[1].length ?? 1
+      const indent = item[0].length + gap
+      inner.push({ text: flat.slice(indent), line })
+      for (i++; i < rows.length; i++) {
+        const next = rows[i].text
+        if (next.trim() && indentOf(next) < indent) {
+          // A paragraph may wrap without its indent and still belong to the item.
+          const wraps = inner.at(-1).text.trim() && !/^ {0,3}(?:>|#{1,6} |(?:[-*+]|\d+[.)])(?: |$)|~{3}|`{3,}[^`]*$)/.test(next)
+          if (!wraps || fencedBlocks(inner).open) break
+        }
+        inner.push({ text: dedent(next, indent), line: rows[i].line })
+      }
+    } else {
+      outside.push(rows[i++])
+      continue
+    }
+    const nested = fencedBlocks(inner)
+    blocks.push(...nested.blocks)
+    outside.push(...nested.outside)
+  }
   if (open) blocks.push(open)
-  return { blocks, outside }
+  return { blocks, outside, open: open !== null }
 }
+const toRows = (text) => text.split('\n').map((t, i) => ({ text: t, line: i + 1 }))
 
 const ART_LANGS = new Set(['', 'text', 'txt', 'plain', 'plaintext', 'ascii', 'art', 'diagram'])
 
@@ -189,7 +247,7 @@ const text = readFileSync(file === '-' ? 0 : file, 'utf8').replace(/\r\n/g, '\n'
 let failed = 0
 
 if (flag('--all')) {
-  const { blocks, outside } = fencedBlocks(text)
+  const { blocks, outside } = fencedBlocks(toRows(text))
   let skipped = 0
   blocks.forEach((b, n) => {
     const words = b.info.split(/\s+/)
@@ -218,7 +276,7 @@ if (flag('--all')) {
   }
   if (skipped) console.log(`${skipped} code block(s) skipped (not text)`)
 } else if (blockNo) {
-  const { blocks } = fencedBlocks(text)
+  const { blocks } = fencedBlocks(toRows(text))
   const b = blocks[Number(blockNo) - 1]
   if (!b) {
     console.error(`no fenced block ${blockNo}, the file has ${blocks.length}`)

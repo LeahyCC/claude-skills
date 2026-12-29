@@ -203,12 +203,12 @@ Turning an image into text needs the pixels, which a model cannot read exactly. 
 
 | Tool | Command |
 | --- | --- |
-| chafa | `chafa -f symbols -c none --symbols ascii --size 60x30 photo.jpg` |
+| chafa | `chafa -f symbols -c none --symbols ascii --dither ordered --size 60x30 photo.jpg` |
 | jp2a | `jp2a --width=60 photo.jpg` |
 
 Nothing installed? Draw a simple line-art version from what the picture shows, and say that is what it is.
 
-Without `-c none`, chafa prints colour codes that show up as junk when pasted.
+Without `-c none`, chafa prints colour codes that show up as junk when pasted. Without `--dither ordered`, it draws black and white only, with no shades between.
 
 Every converter maps brightness to a ramp like ` .:-=+*#%@`. Both of these assume a dark terminal, where `@` is the brightest. For a light background, add `--invert`. Check which background the reader has.
 
