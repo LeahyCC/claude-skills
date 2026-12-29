@@ -492,7 +492,7 @@
         "typescript"
       ],
       "metadata": {
-        "verified_against": "StrykerJS 10.2.0 and fast-check 5.0.1 docs. CI builds a project from the pages, type-checks it, runs the tests, and re-measures every count with Stryker. Scoped in skills/test-strength/SOURCES.md (checked 2026-12-27).",
+        "verified_against": "StrykerJS 10.3.0 and fast-check 5.0.1 docs. CI builds a project from the pages, type-checks it, runs the tests, and re-measures every count with Stryker. Scoped in skills/test-strength/SOURCES.md (checked 2026-12-29).",
         "resource_files": 3,
         "install": "npx skills add LeahyCC/claude-skills@test-strength"
       }

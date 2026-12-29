@@ -132,7 +132,7 @@ test('any list of steps does what the rules say', async () => {
 })
 ```
 
-If the system under test holds its own state (a class, a store, a database), use fast-check's `commands` with `modelRun` or `asyncModelRun`. `scheduledModelRun` also shuffles the order in which async work finishes, which helps find races.
+If the system under test holds its own state (a class, a store, a database), use fast-check's `commands` with `modelRun` or `asyncModelRun`. `scheduledModelRun` also shuffles the order in which async work finishes, which helps find races. To replay a `commands` failure, also pass the printed `replayPath`: `fc.commands(all, { replayPath: 'AP:C' })`. With only `seed` and `path`, a failure that was cut down stops with "Unable to replay", or passes as if it were fixed.
 
 ## Rules that always hold are not enough
 

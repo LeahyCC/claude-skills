@@ -9,6 +9,7 @@ Stryker makes a copy of your code, changes one small thing at a time (`<` to `<=
 - [Set up Stryker](#set-up-stryker)
 - [Run it on little](#run-it-on-little)
 - [Read the result](#read-the-result)
+- [Survivors that are not real](#survivors-that-are-not-real)
 - [What to do with a survivor](#what-to-do-with-a-survivor)
 - [Incremental runs and CI](#incremental-runs-and-ci)
 - [Sources](#sources)
@@ -135,8 +136,10 @@ npm i -D @stryker-mutator/core @stryker-mutator/vitest-runner
 
 - Name the files in `mutate`. The default is everything under `src` and `lib`, which is slow and mostly noise.
 - Add `.stryker-tmp` and `reports` to `.gitignore`. Stryker works in a copy, so your own files are not edited unless you set `inPlace`.
+- A run that stops on an error leaves its copy behind, and plain `vitest` then runs the old tests in it. Set Vitest's `exclude` to `[...configDefaults.exclude, '**/.stryker-tmp/**']`, with `configDefaults` from `vitest/config`.
 - Your tests must pass first. Stryker does a dry run and stops if any test fails.
-- Integration tests that call a running server instead of importing the source need `"vitest": { "related": false }`.
+- "No tests were executed" usually means Vitest could not follow an import from your tests to the file. Set `"vitest": { "related": false }`.
+- To test a server, import the app and start it inside the test. A server in another process never gets the planted bugs, see [below](#survivors-that-are-not-real).
 - Another runner: use its plugin (Jest, Mocha, Jasmine, Karma, Tap). With no plugin, `"testRunner": "command"` runs `npm test` for each mutant. It works with anything, but it runs the whole suite every time.
 
 ## Run it on little
@@ -164,6 +167,20 @@ npx stryker run --concurrency 4                      # leave the machine usable
 
 The first percentage (`total`) counts untested code as missed. The second (`covered`) leaves it out. Quote the first, with the counts: "68 of 71", not "96%".
 
+## Survivors that are not real
+
+Before you write tests for a long list of survivors, rule these out. In each one the test is fine and Stryker still says Survived.
+
+| Cause | Do |
+| --- | --- |
+| Vitest 5 with Stryker older than 10.1. Tests inside a `describe` are skipped, except for code that runs while the file loads | Update Stryker |
+| The test name changes on every run, as with `test.prop` | Fix the seed, see [properties.md](./properties.md#fast-check-under-stryker) |
+| `--testFiles`, and the code runs while the file loads, such as a list at the top ([open bug](https://github.com/stryker-mutator/stryker-js/issues/6144)) | Run again without `--testFiles` |
+| `--incremental`, and the code runs while the file loads. The old result is kept after you add a test | Add `--force` |
+| The test calls a server in another process, where the bug is never switched on | Start the app inside the test. Or let the test command start the server, and use the `command` runner |
+
+If every test is hit by one of the first two, the summary says `Ran 0.00 tests per mutant on average`, or more if some of the code runs while the file loads.
+
 ## What to do with a survivor
 
 ```text
@@ -189,6 +206,8 @@ export function max(a: number, b: number): number {
 }
 ```
 
+The comment ignores every `EqualityOperator` mutant on that line. Here that also drops `a >= b`, a real bug the tests would catch. Check what went to Ignored.
+
 Do not switch a mutator off for the whole project to raise the score. `StringLiteral` looks like noise because it blanks error messages. It also blanks `'paid'` in `order.status !== 'paid'`, which is a real bug.
 
 There is no right score. A number worth having is one where somebody read every survivor.
@@ -197,7 +216,7 @@ There is no right score. A number worth having is one where somebody read every 
 
 `npx stryker run --incremental` keeps the last result in `reports/stryker-incremental.json` and re-tests only what changed. It sees changes in the mutated files and the test files, and nothing else. After changing a helper, a dependency, a snapshot or an environment variable, add `--force`.
 
-To fail a build, set `break`. The default is `null`, so a bad score passes CI. All three values are needed:
+To fail a build, set `break`. The default is `null`, so a bad score passes CI:
 
 ```json
 { "thresholds": { "high": 90, "low": 75, "break": 75 } }

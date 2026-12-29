@@ -1,12 +1,13 @@
 // Builds a project from the `file=` code blocks in skills/test-strength,
 // type-checks it, runs the tests, then runs Stryker once per test file and
 // compares what each one catches with the numbers printed in the skill.
+// Then reproduces the false survivors the skill warns about.
 // Also checks links, anchors and the resource count.
 //
 //   node reviews/test-strength/checks/check-skill.mjs
 //   SHOW_MISSED=1 node ...   also lists every planted bug a test missed
 //
-// Needs network (npm install into a temp folder). Takes about a minute.
+// Needs network (npm install into a temp folder). Takes a minute or two.
 
 import { execFile } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -20,8 +21,8 @@ const skill = join(root, 'skills/test-strength')
 // Keep in step with the versions named in skills/test-strength/SOURCES.md.
 const stack = {
   '@fast-check/vitest': '0.6.2',
-  '@stryker-mutator/core': '10.2.0',
-  '@stryker-mutator/vitest-runner': '10.2.0',
+  '@stryker-mutator/core': '10.3.0',
+  '@stryker-mutator/vitest-runner': '10.3.0',
   '@types/node': '22',
   '@vitest/coverage-v8': '5.1.2',
   'fast-check': '5.0.1',
@@ -106,31 +107,102 @@ const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx'
 
 // ---- What each test file catches ----
 const base = JSON.parse(files.get('stryker.config.json') ?? '{}')
-async function caught(test, { bare = false } = {}) {
-  const id = `${test.replace(/\W/g, '-')}${bare ? '-bare' : ''}`
+async function stryker(id, config, flags = []) {
   const report = join('out', `${id}.json`)
   writeFileSync(
     join(work, `${id}.stryker.json`),
     JSON.stringify({
       ...base,
-      testFiles: [`src/${test}`],
+      ...config,
       reporters: ['json'],
       jsonReporter: { fileName: report.replaceAll('\\', '/') },
       concurrency: 2,
       tempDirName: `.tmp-${id}`,
       // Runs share a folder, so none may copy another's sandbox.
       ignorePatterns: ['.tmp-*', 'out', '*.stryker.json'],
-      vitest: { configFile: bare ? 'vitest.bare.config.ts' : 'vitest.config.ts' },
     }),
   )
-  const { out } = await run(npx, ['stryker', 'run', `${id}.stryker.json`])
+  const { out } = await run(npx, ['stryker', 'run', `${id}.stryker.json`, ...flags])
   if (!existsSync(join(work, report))) {
     failures.push(`${id}: Stryker wrote no report\n${out.slice(-1500)}`)
     return undefined
   }
-  const mutants = Object.values(JSON.parse(read(join(work, report))).files).flatMap((f) => f.mutants)
+  return Object.values(JSON.parse(read(join(work, report))).files).flatMap((f) => f.mutants)
+}
+
+async function caught(test, { bare = false } = {}) {
+  const mutants = await stryker(`${test.replace(/\W/g, '-')}${bare ? '-bare' : ''}`, {
+    testFiles: [`src/${test}`],
+    vitest: { configFile: bare ? 'vitest.bare.config.ts' : 'vitest.config.ts' },
+  })
+  if (!mutants) return undefined
   const missed = mutants.filter((m) => !['Killed', 'Timeout'].includes(m.status))
   return { killed: mutants.length - missed.length, total: mutants.length, missed }
+}
+
+// ---- Survivors that are not real ----
+// `codes` runs while the file loads. The strong test catches every change to it.
+const codesTest = (more) => `import { expect, test } from 'vitest'
+import { allowed } from '../src/codes'
+test('codes', () => { expect(allowed('A')).toBe(true); ${more} })
+`
+const strong = "expect(allowed('B')).toBe(true); expect(allowed('')).toBe(false)"
+const fixtures = {
+  'src/codes.ts': "const codes = ['A', 'B']\nexport const allowed = (code: string): boolean => codes.includes(code)\n",
+  'probe/codes.test.ts': codesTest(strong),
+  'probe/max.test.ts': `import { expect, test } from 'vitest'
+import { max } from '../src/max'
+test('max', () => { expect([max(4, 3), max(3, 4)]).toEqual([4, 4]) })
+`,
+  'src/price.ts': `import { createServer } from 'node:http'
+export const app = createServer((req, res) => { res.end(Number(req.url?.slice(1)) > 10 ? '90' : '100') })
+if (process.argv[2] === 'listen') app.listen(0, () => { process.stdout.write(JSON.stringify(app.address())) })
+`,
+  'probe/price.test.ts': `import { spawn } from 'node:child_process'
+import { expect, test } from 'vitest'
+test('price', async () => {
+  const server = spawn(process.execPath, ['--experimental-strip-types', 'src/price.ts', 'listen'])
+  try {
+    const { port } = await new Promise<{ port: number }>((done) => { server.stdout.once('data', (text) => { done(JSON.parse(String(text))) }) })
+    const price = async (count: number) => (await fetch(\`http://localhost:\${port}/\${count}\`)).text()
+    expect([await price(10), await price(11)]).toEqual(['100', '90'])
+  } finally { server.kill() }
+})
+`,
+}
+for (const [name, code] of Object.entries(fixtures)) {
+  mkdirSync(dirname(join(work, name)), { recursive: true })
+  writeFileSync(join(work, name), code)
+}
+const statuses = (mutants) => [...new Set(mutants?.map((m) => m.status))].sort().join()
+const codesOnLoad = (mutants) => statuses(mutants?.filter((m) => m.static))
+const expectStatuses = (what, got, want) => {
+  if (got !== want) failures.push(`${what}: the skill expects ${want}, Stryker says ${got}`)
+}
+
+async function falseSurvivors() {
+  const codes = { mutate: ['src/codes.ts'], vitest: { configFile: 'vitest.bare.config.ts' } }
+  expectStatuses('load-time code, no testFiles', codesOnLoad(await stryker('codes', codes)), 'Killed')
+  expectStatuses('load-time code with testFiles', codesOnLoad(await stryker('codes-files', { ...codes, testFiles: ['probe/codes.test.ts'] })), 'Survived')
+
+  const incremental = { ...codes, incremental: true, incrementalFile: 'out/codes-incremental.json' }
+  writeFileSync(join(work, 'probe/codes.test.ts'), codesTest(''))
+  await stryker('codes-weak', incremental)
+  writeFileSync(join(work, 'probe/codes.test.ts'), codesTest(strong))
+  if (!codesOnLoad(await stryker('codes-stale', incremental)).includes('Survived')) failures.push('an incremental run should keep an old load-time survivor')
+  expectStatuses('incremental with --force', codesOnLoad(await stryker('codes-force', incremental, ['--force'])), 'Killed')
+}
+
+async function otherProcess() {
+  const price = { mutate: ['src/price.ts:2-2'], testFiles: ['probe/price.test.ts'], vitest: { configFile: 'vitest.bare.config.ts', related: false } }
+  expectStatuses('a server in another process', statuses(await stryker('price', price)), 'Survived')
+  const command = { mutate: price.mutate, testRunner: 'command', commandRunner: { command: 'npx vitest run probe/price.test.ts --config vitest.bare.config.ts' } }
+  if (!statuses(await stryker('price-command', command)).includes('Killed')) failures.push('the command runner should reach a server in another process')
+}
+
+async function disableComment() {
+  const ignored = (await stryker('max', { mutate: ['src/max.ts'] }))?.filter((m) => m.status === 'Ignored').map((m) => m.replacement).sort().join()
+  expectStatuses('the disable comment in max.ts ignores', ignored, 'a <= b,a >= b')
 }
 
 async function pool(jobs, size) {
@@ -181,6 +253,9 @@ const jobs = [
   claim('order.prop.test.ts', Number(properties.match(/the same file catches (\d+) of 71/)?.[1])),
   claim('awaited.test.ts', Number(properties.match(/the same test catches (\d+)\./)?.[1])),
   claim('order.prop.test.ts', 0, { bare: true }),
+  falseSurvivors,
+  otherProcess,
+  disableComment,
 ]
 await pool(jobs, Math.max(2, Math.min(5, Math.floor(availableParallelism() / 2))))
 

@@ -77,6 +77,7 @@ This is one small module, not a benchmark. CI re-runs it, so the numbers match t
 | --- | --- | --- |
 | Property tests never fail, or Vitest prints "Unhandled Rejection" beside a green test | fast-check 5 made every property async, and `fc.assert` was not awaited | [properties.md](./resources/properties.md#await-every-assert) |
 | Stryker says every mutant survived, but the property tests work | `@fast-check/vitest` puts a random seed in the test name, so Stryker cannot find the test again | [properties.md](./resources/properties.md#fast-check-under-stryker) |
+| A mutant survives although a test clearly checks it | An old Stryker with Vitest 5, `--testFiles`, `--incremental`, or a server in another process | [mutation-testing.md](./resources/mutation-testing.md#survivors-that-are-not-real) |
 | The score changes between runs with no code change | Property tests draw new values each run | [properties.md](./resources/properties.md#fast-check-under-stryker) |
 | Many mutants in the `# errors` column | The run crashed instead of failing a test. They are left out of the score | [mutation-testing.md](./resources/mutation-testing.md#read-the-result) |
 | Coverage is 100% and a guard can be deleted with no test failing | The guard ran, but no test sent a value it refuses | [mutation-testing.md](./resources/mutation-testing.md#the-table-comes-first) |
