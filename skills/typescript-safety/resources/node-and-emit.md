@@ -59,7 +59,7 @@ In `package.json`, a `#/*` subpath import replaces tsconfig `@/*` `paths` with a
 }
 ```
 
-With `"./src/*"` as the target and the tsconfig below, no import works in both tools. `#/db.ts` is TS2877, because `rewriteRelativeImportExtensions` only rewrites relative paths, and `#/db.js` type-checks but Node cannot find the file. If you ship `tsc` output instead, map to `"./dist/*.js"`.
+With `"./src/*"` as the target and the tsconfig below, no import works in both tools. `#/db.ts` is TS2877, because `rewriteRelativeImportExtensions` only rewrites relative paths, and `#/db.js` type-checks but Node cannot find the file. If you ship `tsc` output instead, map to `"./dist/*.js"`, drop `noEmit`, and set `outDir` to `dist` and `rootDir` to `src`, so `tsc` can map `dist` back to `src` before the first build.
 
 The tsconfig that makes `tsc` agree with Node:
 
@@ -76,12 +76,12 @@ The tsconfig that makes `tsc` agree with Node:
 }
 ```
 
-`erasableSyntaxOnly` makes `tsc` report every construct Node would reject. `rewriteRelativeImportExtensions` allows `.ts` in relative imports, and rewrites them to `.js` if you later emit with `tsc`.
+`erasableSyntaxOnly` makes `tsc` report enums, runtime namespaces, parameter properties, `import =`, `export =`, and `<T>x` casts. It does not report decorators or `accessor` fields, which Node also rejects. `rewriteRelativeImportExtensions` allows `.ts` in relative imports, and rewrites them to `.js` if you later emit with `tsc`.
 
 ## Erasable syntax
 
 Use `erasableSyntaxOnly` when: Node or a strip-only tool runs the code, or the code should stay portable to them.
-Not when: an existing codebase leans on enums and decorators and is always built by `tsc` or a full transpiler. Turn it on for new packages first.
+Not when: an existing codebase leans on enums and parameter properties and is always built by `tsc` or a full transpiler. Turn it on for new packages first.
 
 FAIL under `erasableSyntaxOnly`. Each of these generates JavaScript:
 

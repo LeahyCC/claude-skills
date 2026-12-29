@@ -234,9 +234,11 @@ Always write the reason after the directive. typescript-eslint's `ban-ts-comment
 ## Finding them
 
 ```bash
-# Every hatch except a plain `as T`, for a review. Works with the grep shipped on macOS.
-find src \( -name '*.ts' -o -name '*.tsx' \) -print0 \
-  | xargs -0 grep -nE ': any([^A-Za-z0-9_]|$)|as any([^A-Za-z0-9_]|$)|[<,] *any *[],>[]|as unknown as|@ts-ignore|@ts-nocheck|[]A-Za-z0-9_)]!([^=]|$)'
+# Most hatches, for a review. It does not find a plain `as T` or `<T>x`, or a cast split
+# over two lines, and it matches some comments and strings. The lint rules below catch more.
+# POSIX syntax only. Run with GNU and BusyBox grep, not yet with the grep shipped on macOS.
+find src \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \) -print0 \
+  | xargs -0 grep -nE '(^|[]:<,|&=(>[]) *any([^A-Za-z0-9_]|$)|(as|is|extends|keyof|readonly) +any([^A-Za-z0-9_]|$)|as +unknown +as|@ts-(ignore|nocheck|expect-error)|[]A-Za-z0-9_)]!([^=]|$)'
 ```
 
 The lint rules that report them as you write are in [linting.md](./linting.md): `no-explicit-any`, the five `no-unsafe-*` rules in `recommendedTypeChecked` (`argument`, `assignment`, `call`, `member-access`, `return`), `no-non-null-assertion` once you use `strictTypeChecked`, `no-unsafe-type-assertion` if you turn it on, and `ban-ts-comment`.

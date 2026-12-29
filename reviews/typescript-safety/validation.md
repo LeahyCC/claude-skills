@@ -89,6 +89,8 @@ Node 26.12.1 on Windows, plus the Node binaries named below from the `node` npm 
 | Lib contents | One file per method under `es2025`, `es2026`, and `esnext` |
 | `#/` imports, type stripping, and built-in methods | Node 20.20.2, 22.17.0, 22.18.0, 22.24.0, 24.13.0, 24.14.0, 24.24.0, 26.0.0 (methods only), 26.15.1 |
 | `ts5to6 --fixBaseUrl` and `--fixRootDir` | `@andrewbranch/ts5to6` 1.1.1 on a scratch project: rebased `paths`, removed `baseUrl`, added `rootDir` |
+| The hatch search in escape-hatches.md, copied out of the file | GNU grep 3.0, the same under `LC_ALL=C` and `POSIXLY_CORRECT`, and BusyBox 1.37.0 grep. Same 29 lines from each. |
+| Decorators and `accessor` fields pass `erasableSyntaxOnly` and fail in Node | `tsc` 7.1.2, 7.0.2, 6.0.3, and Node 24.24.0 and 26.15.1 |
 | `stableTypeOrdering` changes union order on 6.0.3 | `"b" \| "a"` becomes `"a" \| "b"` in the `.d.ts` |
 
 The CI job sets `TS_VERSIONS` twice on purpose. The job-level list is for the gotchas step, and the step-level list is for this skill.

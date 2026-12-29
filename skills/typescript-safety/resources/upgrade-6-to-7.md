@@ -1,6 +1,6 @@
 # Upgrading to TS 6 and 7
 
-TS 6.0 (March 2026) is the last compiler written in TypeScript. TS 7.0 (July 2026) is the Go compiler, installed as plain `typescript`. 7.1 (December 2026) is the current release. Code that compiles cleanly on 6.0, with no `ignoreDeprecations` and with `stableTypeOrdering` on, should type-check the same on 7.0. The 7.0 announcement lists the exceptions: template literal inference (below), and in `.js` files a value is not a type, `@enum` and `@class` are dropped, a bare `?` is dropped, postfix `!` is dropped, Closure `function()` types are dropped, and a `@typedef` must hold its own type name. So the upgrade is two steps, and the work is all in the first.
+TS 6.0 (March 2026) is the last compiler written in TypeScript. TS 7.0 (July 2026) is the Go compiler, installed as plain `typescript`. 7.1 (December 2026) is the current release. Code that compiles cleanly on 6.0, with no `ignoreDeprecations` and with `stableTypeOrdering` on, should type-check the same on 7.0. The 7.0 announcement lists the main exceptions: template literal inference (below), and in `.js` files a value is not a type, `@enum` and `@class` are dropped, a bare `?` is dropped, postfix `!` is dropped, Closure `function()` types are dropped, a `@typedef` must hold its own type name, and aliasing `this` or replacing a function's whole `prototype` gets no special treatment. So the upgrade is two steps, and the work is all in the first.
 
 Sources are in [SOURCES.md](../SOURCES.md).
 
