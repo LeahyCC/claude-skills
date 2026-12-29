@@ -37,10 +37,11 @@ ffmpeg -ss <end card + 4 s> -i renders/film.mp4 -frames:v 1 -q:v 2 renders/poste
 
 ## YouTube thumbnail
 
-`templates/thumbnail.html` is a one-second HyperFrames composition in its own folder, `thumb/`. It is rendered with `snapshot`, so it fails loudly if a font or image is missing.
+`templates/thumbnail.html` is a one-second HyperFrames composition in its own folder, `thumb/`. It is rendered with `snapshot`, which names any font or image that did not load (`Fonts FAILED`, `failed to load`) but still writes the picture and exits 0: read its output.
 
 ```bash
 mkdir -p $P/thumb && cp <skill>/templates/thumbnail.html $P/thumb/index.html     # then fill it
+cp $P/<font>.woff2 $P/thumb/                                                      # it cannot load from ../
 ffmpeg -ss <hero moment> -i $P/capture.mp4 -frames:v 1 $P/thumb/hero.png
 (cd $P/thumb && npx --yes hyperframes@0.9.106 snapshot . --at 0.5 --no-end -o out)
 ffmpeg -i $P/thumb/out/frame-00-at-0.5s.png -q:v 3 $P/renders/thumbnail.jpg
@@ -53,11 +54,11 @@ YouTube recommends 3840x2160 at 16:9, with at least 640 px wide, as JPG or PNG, 
 
 Images:
 
-- **Icon**: 240x240 PNG of the product's mark. Put the real mark SVG in a one-second 240x240 composition (like `thumb/`, with `data-width="240" data-height="240"`) and `hyperframes snapshot` it, so it is drawn sharp, not scaled down from a frame.
-- **Gallery**: 1270x760 PNGs, up to about 6, from the film's own frames with the caption landed. The film is 16:9 and the gallery 5:3, so scale to the height and crop the sides: `ffmpeg -ss <t> -i renders/film.mp4 -frames:v 1 -vf "scale=-2:760,crop=1270:760" gallery-2.png`. Check the caption still fits after the crop.
+- **Icon**: 240x240 PNG of the product's mark, 2 MB at most. Put the real mark SVG in a one-second 240x240 composition (like `thumb/`, with `data-width="240" data-height="240"`) and `hyperframes snapshot` it, so it is drawn sharp, not scaled down from a frame.
+- **Gallery**: 1270x760 PNGs, 3 to 6 of them (one is required, and Product Hunt's checklist asks for 3 or more), from the film's own frames with the caption landed. The film is 16:9 and the gallery 5:3, so scale to the height and crop the sides: `ffmpeg -ss <t> -i renders/film.mp4 -frames:v 1 -vf "scale=-2:760,crop=1270:760" gallery-2.png`. Check the caption still fits after the crop.
 - **The first gallery image is the share image**: it shows when the launch is shared. Make it the thumbnail's layout at 1270x760 (the thumbnail composition with `data-width="1270" data-height="760"`): the product, the logo and the one message.
 
-Listing (`listing.md`), from the brief: a tagline under 60 characters, a description from the README's own claims, and the maker's first comment (why it exists, who it is for, what is free). Name anything not shipped.
+Listing (`listing.md`), from the brief: a name of 40 characters at most, a tagline of 60, a description of 500 from the README's own claims, and the maker's first comment (why it exists, who it is for, what is free). Name anything not shipped.
 
 Lessons from uploading cut 2:
 

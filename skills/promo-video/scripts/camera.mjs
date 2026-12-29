@@ -104,7 +104,7 @@ function check(file, args) {
         cy,
         z,
         kind: backdrop ? 'backdrop' : isCut ? 'cut' : 'move',
-        sourcePxPerOutPx: Math.round((peak / layout.scale) * 1000) / 1000,
+        outPxPerSourcePx: Math.round((peak / layout.scale) * 1000) / 1000,
         clampShiftPx: shift,
         tooClose: !backdrop && peak > layout.scale + 1e-9,
         // Below this zoom the recording is smaller than the frame and the page shows beside it.

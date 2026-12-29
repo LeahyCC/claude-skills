@@ -1,6 +1,6 @@
 # Sources
 
-Checked 2026-12-17. The skill was written 2026-11-28 and 29.
+Checked 2026-12-29. The skill was written 2026-11-28 and 29.
 
 ## Taken from skill-video-studio
 
@@ -9,7 +9,7 @@ Checked 2026-12-17. The skill was written 2026-11-28 and 29.
 | File there | Read | Taken into | What |
 | --- | --- | --- | --- |
 | `SKILL.md` | in full | SKILL.md, render-qa.md | The thin-orchestrator idea (drive HyperFrames and ffmpeg, do not reimplement them), "gather, never guess" for inputs, claims only from the product, skipping `hyperframes init` for a folder that already holds the capture |
-| `references/production-notes.md` | in full | edit.md, render-qa.md, capture-web.md | The composition contract (sibling `class="clip"` elements, a paused timeline on `window.__timelines["main"]`, a stable `id` on every animated element), the telemetry and skills-download variables, vendoring GSAP and fonts for confidential work, dense keyframes (`-g 30 -keyint_min 30 -sc_threshold 0`) so the renderer does not freeze footage |
+| `references/production-notes.md` | in full | edit.md, render-qa.md, capture-web.md | The composition contract (sibling `class="clip"` elements, a paused timeline on `window.__timelines["main"]`, a stable `id` on every animated element), the telemetry and skills-download variables, vendoring GSAP and fonts for confidential work, dense keyframes (`-g 30 -keyint_min 30 -sc_threshold 0`) so the renderer does not freeze footage (its reason no longer holds on 0.9.106, see 2026-12-29) |
 | `templates/composition.html` | in full | templates/composition.html | The HyperFrames skeleton: root `data-composition-id`, clips on tracks, `<audio class="clip">` for the music |
 | `templates/thumbnail.html` | in full | templates/thumbnail.html | The 1280x720 layout: brand, headline, sub-line on the left, a tilted hero shot with a play button on the right |
 | `scripts/render-qa.sh` | in full | render-qa.md, `scripts/qa.mjs` | Lint, check, render, ffprobe, contact sheet, read the sheet before done |
@@ -61,11 +61,43 @@ Changed on purpose:
 
 Checks run 2026-12-17: frontmatter check and strict plugin validate pass. `reviews/promo-video/checks/check-scripts.mjs` was not run to the end on Windows: it needs a symlink, which is refused without elevation, and its dynamic import of a Windows path fails first. Run it on the Mac.
 
+## Review record, 2026-12-29
+
+Everything that runs without a Mac or a private app was run, on Windows 11 with Node 26.12.1, ffmpeg 9.1, Playwright 1.66.1 and HyperFrames 0.9.106: a small invented web app recorded with `capture.spec.ts`, a 41.9 s film from `composition.html` on a synthetic 120 BPM track, the thumbnail, a gallery image and an icon.
+
+| Section | Verdict | What and why | Source |
+| --- | --- | --- | --- |
+| capture.spec.ts: default output folder | FIXED | `import.meta.url` stopped the file loading in a repo without `"type": "module"` ("Cannot use 'import.meta' outside a module", then "No tests found"). The default is now `promo-footage`: Playwright empties `test-results`, the first choice, on its next run. | Run on Playwright 1.66.1, in a CommonJS and an ES module project |
+| capture.spec.ts: frame ack | FIXED | A frame arriving as the page closes left a rejected promise, and Playwright failed a finished take: 2 of 3 runs. With the catch, 11 runs passed. | The same runs |
+| composition.html: `words()` | FIXED | `querySelectorAll` with a template literal is a lint error (`template_literal_selector`), so the template failed the skill's own gate. 0 errors now. | `hyperframes lint`, 0.9.106 and 0.10.81 |
+| composition.html, edit.md: `data-duration` | FIXED | Bars snap to 59, 60 or 61 frames, so a typed 4.0 left one bare frame at 24.0 s. The logo stayed one frame over the first shot, and the devices covered the end card for two frames (its cut landed at 34.1, not 34.033). Each scene now lasts until the next one starts. | Rendered film before and after. HyperFrames says the same: "Let the next scene start where the last one ends" ([v0.10.66](https://github.com/heygen-com/hyperframes/releases/tag/v0.10.66)) |
+| `qa.mjs edges` | FIXED | Could not start `npx` on Windows (ENOENT). It also passed the film with the bare frame, since no shot is on screen there. It now lists `gaps` and fails. Any frame that is mostly page fails too: one 2 s Mac window in a full film used to exit 0. Fades are held open in the probe, because the cold open over half dark, half light footage failed a clean film at 0.133 s. | Run on films with and without the gap, the window, the fade, and a real page edge in the first second (26 frames flagged, narrow and over half the frame) |
+| thumbnail.html, deliverables.md | FIXED | The font came from `../`, which HyperFrames does not serve, so the thumbnail used a system font. `snapshot` names what did not load but exits 0, so "fails loudly" was wrong. | `snapshot` with the font and image missing, then present |
+| capture-web.md: keyframes | FIXED | Footage with one keyframe in 12 s rendered with no frozen frame. HyperFrames warns "rendering is unaffected": only preview seeking is slow. | Render on 0.9.106, ffmpeg `freezedetect` |
+| capture-web.md: Playwright's own video | FIXED | Now tried at 4320 x 2430: both `recordVideo` and `page.screencast.start()` give full, sharp frames at about 25 fps (35 with `fps: 60`). Both default to 800 x 450 for a 1440 x 810 viewport. | Run on 1.66.1, [Screencast API](https://playwright.dev/docs/api/class-screencast) |
+| capture-mac.md: small windows | FIXED | No allowed zoom lets a window under 960 x 540 points fill the frame, and `view()` pins it to the corner. The plate layout was rendered with 734 x 968 test footage. | `camera.mjs`, `qa.mjs edges`, a render |
+| edit.md FAIL sample, `camera.mjs` | FIXED | z over scale is output pixels per recorded pixel. The comment and the JSON field name had it the other way round. | Arithmetic, `camera.mjs check` on both samples |
+| deliverables.md: Product Hunt | FIXED | Product Hunt now publishes its sizes: logo 240x240 up to 2 MB, images 1270x760, one required and three or more asked for, name 40, tagline 60, description 500 characters. | [Build your product page](https://help.producthunt.com/en/articles/17834537-4-build-your-product-page) |
+| music.md: ElevenLabs | FIXED | The connector in Claude's directory has no music, so it needs the custom one. Download links last about two hours. The Free plan may not download music, and plans up to Pro are for individuals. | [ElevenCreative MCP](https://elevenlabs.io/docs/eleven-creative/mcp), [music terms](https://elevenlabs.io/music-terms) |
+| render-qa.md: `measure cuts` | FIXED | It does not list word reveals or every change. It lists hard cuts, with flashes and fast moves apart as `not_cuts`. A reviewer of this change saw two real cuts land there; ours were all in `cuts`. | `measure cuts --help` on 0.9.106, two rendered films |
+| music.md: credits | FIXED | About 900 a minute, not a take. The exact cost varies by plan. | [ElevenLabs pricing](https://elevenlabs.io/pricing) |
+| render-qa.md: `hyperframes init` | KEEP | Refuses a folder with files: "Directory already exists and is not empty", exit 1. | Run by a reviewer of this change, not re-run here |
+| README, tasks B5 | FIXED | Both still said "region" for the Mac capture, which records one window. | capture-mac.md |
+| `beats.mjs` | KEEP | Against librosa 1.0.1 itself on two synthetic tracks (120 and 121 BPM): all 82 and 61 of librosa's beats matched, worst 0.024 s. | `beats.mjs compare` |
+| Recorder sizes, zoom, pointer, phones, live feed | KEEP | 4320 x 2430 at 29.6 fps and 2880 x 1620 at 59.8 fps on this PC, pointer on target at 3x, media queries saw 4320 px, stills 1170 x 2532. | Run on 1.66.1 |
+| HyperFrames pin 0.9.106 | KEEP | The same film on 0.10.81 (2026-12-29) has the same cuts and matches at SSIM 0.9986. None of the breaking changes listed in the 0.9.107 to 0.10.81 notes touches this template. 0.10 asks for Node 22.19. | [Releases](https://github.com/heygen-com/hyperframes/releases) |
+| YouTube thumbnail, chapters, SRT | KEEP | Unchanged. | [Thumbnails](https://support.google.com/youtube/answer/72431), [chapters](https://support.google.com/youtube/answer/9884579), [subtitle files](https://support.google.com/youtube/answer/2734698) |
+| window-capture.swift API names | KEEP | Names and macOS versions match Apple's reference, none deprecated. Not compiled: no Mac here. | [SCRecordingOutputDelegate](https://developer.apple.com/documentation/screencapturekit/screcordingoutputdelegate), [pointPixelScale](https://developer.apple.com/documentation/screencapturekit/sccontentfilter/pointpixelscale) |
+
+`check-scripts.mjs` now runs to the end on Windows (12 checks pass). It imports `camera.mjs` by file URL, links with a junction, and skips that step with a message if the link is refused. Planted errors that failed as they should: a broken clamp, a shot at z 1.1 (48 frames flagged), a bare frame between shots, a missing font and image.
+
+Not checked: anything on a Mac (compiling and running `window-capture.swift`, `screencapture`, launch arguments, Do Not Disturb), and ElevenLabs behind a login (the `eleven_music_v2_5` node id; the public API calls the model `music_v2_5`).
+
 ## Specs and docs
 
 | Source | Read | Used for |
 | --- | --- | --- |
-| [librosa beat_track and onset_strength](https://librosa.org/doc/main/generated/librosa.beat.beat_track.html) | method and defaults | `beats.mjs`: 22050 Hz, 2048 FFT, 512 hop, 128 Slaney mel bands, 80 dB floor, mean positive flux, the `n_fft / (2 * hop)` centring delay, 120 BPM log-normal tempo prior, tightness 100, trim at half the RMS |
+| [librosa beat_track and onset_strength](https://librosa.org/doc/latest/api/generated/librosa.beat.beat_track.html) | method and defaults | `beats.mjs`: 22050 Hz, 2048 FFT, 512 hop, 128 Slaney mel bands, 80 dB floor, mean positive flux, the `n_fft / (2 * hop)` centring delay, 120 BPM log-normal tempo prior, tightness 100, trim at half the RMS |
 | Ellis, D. "Beat Tracking by Dynamic Programming", Journal of New Music Research 36(1), 2007 | algorithm | The dynamic programme in `beats.mjs` |
 | [Chrome DevTools Protocol, Page.startScreencast](https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-startScreencast) | method, `maxWidth`, `maxHeight`, frame ack | The recorder; frames come at the page's CSS size |
 | HyperFrames 0.9.106 CLI help (`render`, `snapshot`, `measure`, `beats`, `lint`, `check`) | `npx hyperframes <command> --help` | Commands and flags in render-qa.md and deliverables.md |
@@ -78,14 +110,14 @@ Checks run 2026-12-17: frontmatter check and strict plugin validate pass. `revie
 ## Not taken
 
 - `capture.sh`: records through Playwright's video, which scales frames to 800 px wide. Too soft for close-ups.
-- `thumbnail.sh`: drives `playwright-cli`, and fails silently when that has no browser installed. The thumbnail here renders with `hyperframes snapshot`, which errors when something is missing.
+- `thumbnail.sh`: drives `playwright-cli`, and fails silently when that has no browser installed. The thumbnail here renders with `hyperframes snapshot`, which names what did not load.
 - `gen-bgm.py`: synth music generated by code. It sounds cheap, so this skill uses only ElevenLabs or a supplied track.
 - Narration, avatar, subtitles burned in, terminal capture (`tts.sh`, `avatar.sh`, `narrate.py`, `retime.py`, `capture-terminal.sh`): a launch film here has no voice, so they are out of scope.
 - The browser-frame chrome (fake address bar around the footage): the camera frames the product itself.
 
 ## Not claimed
 
-- Product Hunt sizes come from third-party guides and cut 2's own upload, not a Product Hunt spec page: 1270 x 760 gallery images and a 240 x 240 icon. Guides disagree on the square size (240 x 240 or a 240 x 180 crop of the first image). Check the form on the day.
-- ElevenLabs credits (about 900 a take) and the need for 4 takes come from the Musimo session, not ElevenLabs' price list. Commercial use depends on the user's plan.
-- The 24 fps floor for a 3x walk is a judgement, not a measurement: a page that repaints rarely sends fewer frames without looking worse.
+- That the first gallery image is the share image, and that the video field takes only YouTube or Loom, come from cut 2's own upload. Product Hunt's guide says neither. Check the form on the day.
+- The need for 4 takes comes from the Musimo session.
+- The 20 fps floor for a 3x walk is a judgement, not a measurement: a page that repaints rarely sends fewer frames without looking worse.
 - `qa.mjs cuts` misses cuts hidden by a flash and blur (cut 2's 24.03, 30.03, 34.03). The composition's `BAR[i]` times are the record for those.

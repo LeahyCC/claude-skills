@@ -16,6 +16,8 @@
       Every cut is on a bar line. Every data-start below that starts a scene is a value from grid.json's
       cutTimes (8.033, not 8.034), so the cut lands on a whole frame. HyperFrames reads data-start as
       written, so type those numbers; the timeline below uses BAR[i], built from the same grid.
+      A scene's data-duration is the next scene's data-start minus its own. The ones below fit the times
+      below: work them out again for your grid, or a bare frame shows between two shots.
 
       The shape (resources/edit.md), for a 120 BPM track with the drop at 8.03 s. BAR[0] is the drop:
         0.00          cold open: blurred footage, a hero crop, two lines one word per beat
@@ -107,7 +109,7 @@
 
       <!-- ===== Cold open, 0 to the drop ===== -->
       <!-- Slow footage of the one moving thing, blurred as the backdrop and cropped as the hero. -->
-      <video id="intro-bg" class="clip shot" src="capture.mp4" muted playsinline data-start="0" data-duration="8.05" data-playback-start="{{HERO_AT}}" data-playback-rate="0.45" data-track-index="1"></video>
+      <video id="intro-bg" class="clip shot" src="capture.mp4" muted playsinline data-start="0" data-duration="8.033" data-playback-start="{{HERO_AT}}" data-playback-rate="0.45" data-track-index="1"></video>
       <video id="intro-stage" class="clip shot" src="capture.mp4" muted playsinline data-start="0" data-duration="6.4" data-playback-start="{{HERO_AT}}" data-playback-rate="0.45" data-track-index="2"></video>
       <!-- Two lines from the README's own pitch, one word per intro beat. -->
       <div id="intro-1" class="clip intro-copy" data-start="0.6" data-duration="3.1" data-track-index="3">
@@ -116,7 +118,7 @@
       <div id="intro-2" class="clip intro-copy" data-start="3.7" data-duration="2.3" data-track-index="3">
         <div class="h"><span class="line"><span class="w">{{W6}}</span> <span class="w">{{W7}}</span></span><span class="line"><span class="w">{{W8}}</span> <span class="w">{{W9}}<span class="dot">.</span></span></span></div>
       </div>
-      <div id="intro-lockup" class="clip lockup" data-start="5.95" data-duration="2.1" data-track-index="4">
+      <div id="intro-lockup" class="clip lockup" data-start="5.95" data-duration="2.083" data-track-index="4">
         <svg class="mark" id="il-mark"><use href="#logo-mark" /></svg>
         <!-- FILL: the wordmark SVG, its strokes or letters in <g id="il-word">, so they can arrive one by one. -->
         {{WORDMARK_SVG_IL}}
@@ -165,7 +167,7 @@
       </div>
 
       <!-- ===== Devices (optional): phone screens from the capture's phone-*.png ===== -->
-      <div id="devices" class="clip fill glow" data-start="30.033" data-duration="4.05" data-track-index="11">
+      <div id="devices" class="clip fill glow" data-start="30.033" data-duration="4.0" data-track-index="11">
         <div id="d-title" class="d-title">{{DEVICES_TITLE_HTML}}</div>
         <div class="devices-row">
           <div class="phone" id="ph1"><img src="phone-1.png" alt="" /></div>
@@ -229,7 +231,8 @@
       function words(id, t, gap = 0.07) {
         tl.from(`${id} .w`, { yPercent: 115, duration: 0.55, ease: "power4.out", stagger: gap }, t);
         // Only the sub-lines this caption has, so GSAP does not warn about missing targets.
-        const subs = document.querySelectorAll(`${id} .s, ${id} .t`);
+        // Joined with +, not a template literal: hyperframes lint fails a querySelector that holds one.
+        const subs = document.querySelectorAll(id + " .s, " + id + " .t");
         if (subs.length) tl.from(subs, { opacity: 0, y: 18, duration: 0.5, ease: "power2.out", stagger: 0.12 }, t + 0.35);
       }
       function leave(id, t) { tl.to(id, { opacity: 0, y: -14, duration: 0.25, ease: "power2.in" }, t - 0.25); }

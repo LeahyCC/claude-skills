@@ -6,9 +6,10 @@
     <!--
       TEMPLATE: the YouTube thumbnail, 1280 x 720. Layout adapted from skill-video-studio's
       templates/thumbnail.html (MIT, Aitor Argomaniz). Here it is a one-second HyperFrames composition,
-      so it renders with the same tool as the film and fails loudly instead of silently.
+      so it renders with the same tool as the film. Read what snapshot prints: a font or image that did
+      not load is named there, but the picture is still written.
 
-      Lives in its own folder, thumb/index.html, next to hero.png:
+      Lives in its own folder, thumb/index.html, next to hero.png and the font (a "../" path does not load):
         ffmpeg -ss <moment> -i ../capture.mp4 -frames:v 1 hero.png      (a sharp frame of the hero moment)
         npx --yes hyperframes@0.9.106 snapshot . --at 0.5 --no-end -o out
         ffmpeg -i out/<the png> -q:v 3 ../renders/thumbnail.jpg          (check: 1280x720)
@@ -17,7 +18,7 @@
       logo, one claim from the README, and the product on screen. No faces you do not have rights to.
     -->
     <style>
-      @font-face { font-family: "{{FONT}}"; src: url("../{{FONT_FILE}}") format("woff2"); font-weight: 100 900; font-display: block; }
+      @font-face { font-family: "{{FONT}}"; src: url("{{FONT_FILE}}") format("woff2"); font-weight: 100 900; font-display: block; }
       :root { --deep: {{DEEP}}; --canvas: {{CANVAS}}; --accent: {{ACCENT}}; --muted: {{MUTED}}; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 1280px; height: 720px; overflow: hidden; }
