@@ -14,7 +14,7 @@
 
 Verified against: Nielsen Norman Group, Atlassian Design System, Shopify Polaris, Carbon Design System
 
-Toast samples call Sonner, which shadcn installs for Radix projects. shadcn's Base UI set has its own toast: `toast.add({ title: "Changes saved" })`, with the button in `actionProps` and the time in `timeout`. The older `<Toast>` and `<ToastTitle>` components are deprecated, so don't write new code with them.
+Toast samples call Sonner, which shadcn installs for Radix projects. shadcn's Base UI set has its own toast: `toast.add({ title: "Changes saved" })`, with the button in `actionProps` and the time in `timeout`. Its button doesn't close the toast, so call `toast.close(id)` in `onClick`, with the id `toast.add()` returned. The older Radix `<Toast>` and `<ToastTitle>` components are deprecated. Base UI's toast file has parts with the same names, and those are fine: `<Toaster />` renders them for you.
 
 ## Notification Type Decision Matrix
 
@@ -278,14 +278,14 @@ grep -rn '[">]\(Success!\|Error!\|Warning!\|Important\)' src/ --include="*.tsx"
 grep -rn 'successfully\|has been.*saved\|has been.*created\|has been.*sent' src/ --include="*.tsx"
 
 # Find notifications without actions (files with a toast or alert and no action at all)
-grep -rl 'toast[.(]\|AlertTitle' src/ --include="*.tsx" | xargs grep -L 'Button\|action'
+grep -rl 'toast[.(]\|AlertTitle' src/ --include="*.tsx" | xargs -r grep -L 'Button\|action'
 ```
 
 ## Sources
 
 - Nielsen Norman Group — [Indicators, Validations, and Notifications](https://www.nngroup.com/articles/indicators-validations-notifications/)
 - Atlassian Design System — [Designing Messages](https://atlassian.design/foundations/content/designing-messages)
-- Shopify Polaris — [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
-- Shopify Polaris — [Toast content guidelines](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/components/deprecated/toast.mdx) (3 words, noun + verb, 10 seconds or more with an action)
-- Carbon Design System — [Notifications](https://www.carbondesignsystem.com/building-blocks/core/patterns/notifications)
+- Shopify Polaris: [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
+- Shopify Polaris: [Toast content guidelines](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/components/deprecated/toast.mdx) (3 words, noun + verb, 10 seconds or more with an action)
+- Carbon Design System: [Notifications](https://www.carbondesignsystem.com/building-blocks/core/patterns/notifications)
 - Apple HIG — [Notifications](https://developer.apple.com/design/human-interface-guidelines/notifications)

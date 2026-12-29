@@ -227,19 +227,19 @@ NN/g's limit for an uninterrupted flow is about 1 second, and for attention abou
 
 ```bash
 # Find generic empty states
-grep -rn '[">]\(No data\|No results found\|Nothing here\|Empty["<.]\|0 items\)' src/ --include="*.tsx"
+grep -rn '[">]\(No data\|No results[.!"<]\|No results found\|Nothing here\|Empty["<.]\|0 items\)' src/ --include="*.tsx"
 
 # Find generic loading text
 grep -rn '[">]\(Loading\.\.\.\|Please wait\|Fetching["<.]\)' src/ --include="*.tsx"
 
 # Find empty states without CTAs (files with muted text and no button at all)
-grep -rl 'text-muted-foreground' src/ --include="*.tsx" | xargs grep -L 'Button\|button'
+grep -rl 'text-muted-foreground' src/ --include="*.tsx" | xargs -r grep -L 'Button\|button'
 ```
 
 ## Sources
 
 - Nielsen Norman Group — [Empty State Interface Design](https://www.nngroup.com/articles/empty-state-interface-design/)
-- Nielsen Norman Group — [Response Times](https://www.nngroup.com/articles/response-times-3-important-limits/), [Progress Indicators](https://www.nngroup.com/articles/progress-indicators/), [Skeleton Screens](https://www.nngroup.com/articles/skeleton-screens/)
+- Nielsen Norman Group: [Response Times](https://www.nngroup.com/articles/response-times-3-important-limits/), [Progress Indicators](https://www.nngroup.com/articles/progress-indicators/), [Skeleton Screens](https://www.nngroup.com/articles/skeleton-screens/)
 - Apple HIG — [Writing (empty states section)](https://developer.apple.com/design/human-interface-guidelines/writing)
 - Atlassian Design System — [Designing Messages (empty states)](https://atlassian.design/foundations/content/designing-messages)
-- Shopify Polaris — [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
+- Shopify Polaris: [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)

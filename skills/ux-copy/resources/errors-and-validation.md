@@ -281,14 +281,14 @@ grep -rn '[">]\(Something went wrong\|An error occurred\|Error[!."<]\|Please try
 grep -rn 'text-destructive\|variant="destructive"' src/ --include="*.tsx"
 
 # Check for aria-invalid on error fields
-grep -rn 'text-destructive' src/ --include="*.tsx" -l | xargs grep -L 'aria-invalid'
+grep -rn 'text-destructive' src/ --include="*.tsx" -l | xargs -r grep -L 'aria-invalid'
 ```
 
 ## Sources
 
 - Nielsen Norman Group — [Error-Message Guidelines](https://www.nngroup.com/articles/error-message-guidelines/)
 - Nielsen Norman Group — [Errors in Forms](https://www.nngroup.com/articles/errors-forms-design-guidelines/)
-- Shopify Polaris — [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
+- Shopify Polaris: [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
 - Apple HIG — [Writing](https://developer.apple.com/design/human-interface-guidelines/writing)
 - Microsoft — [Top 10 tips](https://learn.microsoft.com/en-us/style-guide/top-10-tips-style-voice)
 - Smashing Magazine — [Inline Validation in Forms](https://www.smashingmagazine.com/2022/09/inline-validation-web-forms-ux/)

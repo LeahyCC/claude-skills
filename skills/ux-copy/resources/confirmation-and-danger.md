@@ -35,8 +35,9 @@ Verified against: Nielsen Norman Group, Apple HIG, Shopify Polaris, Atlassian De
   </AlertDialogContent>
 </AlertDialog>
 
-// PASS — specific consequences, specific actions
-<AlertDialog>
+// PASS: specific consequences, specific actions. setOpen(false) is for Base UI,
+// where AlertDialogAction is a plain button and leaves the dialog open.
+<AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogContent>
     <AlertDialogHeader>
       <AlertDialogTitle>Delete 3 projects?</AlertDialogTitle>
@@ -47,7 +48,10 @@ Verified against: Nielsen Norman Group, Apple HIG, Shopify Polaris, Atlassian De
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel>Keep projects</AlertDialogCancel>
-      <AlertDialogAction variant="destructive">
+      <AlertDialogAction
+        variant="destructive"
+        onClick={() => { deleteProjects(); setOpen(false) }}
+      >
         Delete 3 projects
       </AlertDialogAction>
     </AlertDialogFooter>
@@ -84,7 +88,7 @@ Tell the user what they might not know. If the consequences are obvious, keep it
   They'll be removed from all synced devices. Shared albums will lose these items.
 </AlertDialogDescription>
 
-// Multiple consequences — use a list. The description renders a <p>, which
+// Multiple consequences: use a list. The description renders a <p>, which
 // can't hold a <ul>, so swap it for a <div>.
 <AlertDialogDescription asChild>
   <div>
@@ -137,7 +141,7 @@ toast("Conversation archived", {
 Examples: removing a team member, canceling a subscription, publishing to production, sending a mass email.
 
 ```tsx
-<AlertDialog>
+<AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogContent>
     <AlertDialogHeader>
       <AlertDialogTitle>Remove Alex from the team?</AlertDialogTitle>
@@ -148,7 +152,9 @@ Examples: removing a team member, canceling a subscription, publishing to produc
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel>Cancel</AlertDialogCancel>
-      <AlertDialogAction>Remove from team</AlertDialogAction>
+      <AlertDialogAction onClick={() => { removeMember(); setOpen(false) }}>
+        Remove from team
+      </AlertDialogAction>
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>
@@ -161,7 +167,7 @@ Examples: removing a team member, canceling a subscription, publishing to produc
 Examples: deleting a repository, deleting an account, purging all data, revoking all API keys.
 
 ```tsx
-<AlertDialog>
+<AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogContent>
     <AlertDialogHeader>
       <AlertDialogTitle>Permanently delete this repository?</AlertDialogTitle>
@@ -186,6 +192,7 @@ Examples: deleting a repository, deleting an account, purging all data, revoking
       <AlertDialogAction
         disabled={confirmText !== 'acme/web-app'}
         variant="destructive"
+        onClick={() => { deleteRepository(); setOpen(false) }}
       >
         Delete this repository
       </AlertDialogAction>
@@ -289,5 +296,5 @@ grep -rn '>Confirm<' src/ --include="*.tsx"
 
 - Nielsen Norman Group — [Confirmation Dialogs](https://www.nngroup.com/articles/confirmation-dialog/)
 - Apple HIG — [Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)
-- Shopify Polaris — [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
+- Shopify Polaris: [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
 - Atlassian Design System — [Designing Messages](https://atlassian.design/foundations/content/designing-messages)

@@ -150,7 +150,7 @@ When a section holds an interactive demo next to its controls, stack them (demo 
 
 ### Sign-Up Forms
 
-Keep sign-up forms minimal. Every extra field is more work, and people abandon forms that feel tedious.
+Keep sign-up forms minimal. Every extra field is more work, and many forms are abandoned because filling them in is [too hard or too tedious](https://www.nngroup.com/articles/required-fields/).
 
 ```tsx
 // FAIL — asks too much upfront
@@ -370,7 +370,7 @@ grep -rn '[">]\([Uu]pgrade required\|[Ff]eature locked\|[Pp]ay to\|[Uu]nlock\)' 
 grep -rn '[">]\([Ss]ign in\|[Ll]og in\|[Ss]ign up\|[Ll]ogin\|[Ss]ignup\)' src/ --include="*.tsx"
 
 # List step labels, then check each shows how many steps there are
-grep -rn '[">][Ss]tep ' src/ --include="*.tsx"
+grep -rn '[">][Ss]tep' src/ --include="*.tsx"
 ```
 
 ## Sources

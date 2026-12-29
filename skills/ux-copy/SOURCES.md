@@ -8,8 +8,8 @@ Every cited page was downloaded and each credited rule or quote looked up in its
 
 | Section | What changed and why | Source |
 | --- | --- | --- |
-| Toast samples (confirmation, notifications) | `<Toast>` and `<ToastTitle>` are deprecated and `shadcn add toast` refuses to install them on Radix. Samples now call Sonner. `altText`, which repeated the button label, went with them. | [shadcn Toast, Radix](https://ui.shadcn.com/docs/components/radix/toast), [Radix Toast](https://www.radix-ui.com/primitives/docs/components/toast) |
-| SKILL.md: component set | New shadcn projects use Base UI by default. It has no `asChild`, and its own `toast.add()`. | [Base UI as the default](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default) |
+| Toast samples (confirmation, notifications) | The Radix `<Toast>` and `<ToastTitle>` are deprecated and `shadcn add toast` refuses to install them on Radix. Samples now call Sonner. `altText`, which repeated the button label, went with them. | [shadcn Toast, Radix](https://ui.shadcn.com/docs/components/radix/toast), [Radix Toast](https://www.radix-ui.com/primitives/docs/components/toast) |
+| SKILL.md: component set | New shadcn projects use Base UI by default. It has no `asChild`, and its own `toast.add()`. Its dialog and toast action buttons don't close anything by themselves, so the PASS dialogs now close in `onClick`. | [Base UI as the default](https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default) |
 | confirmation: danger button | `bg-destructive text-destructive-foreground` on `AlertDialogAction` rendered black on Radix, and red with black text on Base UI. The theme has no `destructive-foreground` token. Now `variant="destructive"`. | Run, below |
 | confirmation: list in the description | `<ul>` inside a `<p>` is a hydration error. Now `asChild` with a `<div>`. | Run, below |
 | confirmation: three buttons | "AlertDialog only supports a cancel/action pair" was false. The difference is that it ignores clicks outside. | Run, below |
@@ -27,7 +27,7 @@ Every cited page was downloaded and each credited rule or quote looked up in its
 | Quotes | Microsoft, Atlassian (two) and NN/g quotes were paraphrases. Now the page's own words. | Pages linked in each file |
 | auditing: metrics | The metrics are from a different NN/g article. Linked. | [Content Standards in Design Systems](https://www.nngroup.com/articles/content-design-systems/) |
 | auditing: i18n sample | Labelled TypeScript but did not parse. next-intl can't resolve flat dotted keys. Now nested `jsonc`. | Run, below |
-| Audit commands, all files | They matched quoted strings only, so they missed JSX text such as `<Button>Submit</Button>`. Two that filtered lines instead of files now list files. | Run, below |
+| Audit commands, all files | They matched quoted strings only, so they missed JSX text such as `<Button>Submit</Button>`. Two that filtered lines instead of files now list files, with `xargs -r` so no match prints nothing. | Run, below. [Apple's xargs page](https://github.com/apple-oss-distributions/shell_cmds/blob/main/xargs/xargs.1) lists `-r` as accepted and doing nothing, in macOS 13 and in the current source |
 | SKILL.md: "we" | Apple's change of December 16, 2025 says to avoid "we". Atlassian prefers it. Added to the split. | [HIG, Writing](https://developer.apple.com/design/human-interface-guidelines/writing), [Atlassian style](https://atlassian.design/foundations/content/language-and-grammar) |
 | voice-and-tone: contractions | "Never contract in destructive action consequences" went against every dialog sample. Removed. Added GOV.UK's rule on negative contractions. | [GOV.UK, Use clear language](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-language/) |
 | Polaris links | The repo is archived and renamed `polaris-react-archive`. Its voice and tone page is gone. | [polaris-react-archive](https://github.com/Shopify/polaris-react-archive) |
@@ -36,16 +36,18 @@ Every cited page was downloaded and each credited rule or quote looked up in its
 
 - shadcn CLI 4.24.1 (nova style), radix-ui 1.10.1, @base-ui/react 1.10.0, Sonner 2.0.8, React 19.3.1, TypeScript 6.0.3, in scratch projects outside the repo.
 - All 69 TSX blocks, split into 144 samples, were type-checked and rendered in Chromium. Before the edits, 10 of 143 failed on Radix. Now none do. A planted typo in a prop failed the type-check.
-- On Base UI, the only samples that still fail are the ones using `asChild` or Sonner calls, as the notes in SKILL.md and notifications-and-status.md say.
+- On Base UI, the only samples that still fail are the ones using `asChild` or Sonner calls, as the notes in SKILL.md and notifications-and-status.md say. Rendering doesn't show what a button does, so every dialog and a toast with a button were also clicked, on both sets. The PASS dialogs close on both, by mouse, by Enter and by Escape.
 - FAIL samples are FAIL for their wording or layout, not because they break, so they compile too.
 - axe-core 4.14.1 for labels and contrast. The tooltip sample measured 4.17:1 and was fixed.
 - The 4 TypeScript and JSON samples, and the message file in next-intl 4.17.5 and intl-messageformat 13.0.0.
-- All 48 audit commands, against files made from the samples. Before the edits 28 found nothing. Now each matches a sample or a planted line.
+- All 48 audit commands, against files made from the samples. Before the edits 28 found nothing. Now each matches a sample or a planted line. The old and new commands were also run on one list of UI strings, and the new ones find all the text the old ones did.
 
 ### Not checked, or not fixed here
 
 - Kinneret Yifrah's book, credited for "one entity = one term". No page to read, so the credit was replaced with Microsoft's.
-- "Every extra field reduces conversion" had no source. Reworded.
+- "Every extra field reduces conversion" had no source. Replaced with what NN/g says about abandoned forms in [Marking Required Fields](https://www.nngroup.com/articles/required-fields/).
+- A fast double click on the delete button runs its handler twice, on both sets, because the dialog is still fading out. The samples don't guard against it.
+- `xargs -r` on a Mac. Only Apple's page was read, nothing was run there.
 - Material 3 content design. The page needs JavaScript and its HTML has no text.
 - shadcn's own colours in the nova style: destructive buttons measure 3.97:1 and `Alert` text 4.49:1 in the light theme, under the 4.5:1 that WCAG asks for. That is a theme setting, not copy.
 - House rules with no guide behind them: the neutral trigger button before a red confirm (Apple only uses the destructive style when the person didn't choose the action), the voice scores for named brands, and the landing page section.

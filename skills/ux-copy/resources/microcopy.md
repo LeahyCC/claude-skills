@@ -137,19 +137,19 @@ Source: Microsoft (sentence-style capitalization most of the time), Atlassian ("
 Never leave people to guess. The guides split on how: GOV.UK marks only the optional fields and never uses asterisks. NN/g marks every required field, because people don't notice what isn't marked. Pick one for the whole product:
 
 ```tsx
-// FAIL — nothing says which fields can be skipped
+// FAIL: nothing says which fields can be skipped
 <Label>Email address</Label>
 <Label>Password</Label>
 <Label>Company name</Label>
 <Label>Phone number</Label>
 
-// PASS — marks every required field (NN/g). Set `required` on the input too
+// PASS: marks every required field (NN/g). Set `required` on the input too
 <Label>Email address *</Label>
 <Label>Password *</Label>
 <Label>Company name *</Label>
 <Label>Phone number</Label>
 
-// PASS — marks only the optional ones (GOV.UK)
+// PASS: marks only the optional ones (GOV.UK)
 <Label>Email address</Label>
 <Label>Password</Label>
 <Label>Company name</Label>
@@ -165,7 +165,7 @@ Source: NN/g, [Marking Required Fields in Forms](https://www.nngroup.com/article
 - **Label** = what the field is (always visible)
 - **Placeholder** = format hint or example (disappears on the first keystroke)
 
-Never use a placeholder as a label replacement — it vanishes when the user starts typing. For the same reason, put a format people must follow in help text under the field. GOV.UK skips placeholders altogether.
+Never use a placeholder as a label replacement: it vanishes when the user starts typing. For the same reason, put a format people must follow in help text under the field. GOV.UK skips placeholders altogether.
 
 ```tsx
 // FAIL — placeholder is the only label
@@ -199,7 +199,7 @@ Never use a placeholder as a label replacement — it vanishes when the user sta
 // FAIL — too generic
 <Input placeholder="Search..." />
 
-// PASS — tells what you can search. With no visible label, add an aria-label
+// PASS: tells what you can search. With no visible label, add an aria-label
 <Input aria-label="Search projects" placeholder="Search projects by name..." />
 <Input aria-label="Search members" placeholder="Search members..." />
 <Input aria-label="Filter tasks" placeholder="Filter by status or assignee..." />
@@ -306,7 +306,7 @@ Source: Apple HIG, [Writing](https://developer.apple.com/design/human-interface-
   </SelectTrigger>
 </Select>
 
-// PASS — specific, with a label that stays once a role is chosen
+// PASS: specific, with a label that stays once a role is chosen
 <Label htmlFor="role">Role</Label>
 <Select>
   <SelectTrigger id="role">

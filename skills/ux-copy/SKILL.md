@@ -17,7 +17,7 @@ description: >
 
 Production-ready UX copy patterns for React and Next.js applications. Every pattern includes real JSX examples — not just advice, but copy you can use directly in components.
 
-The samples use shadcn/ui on Radix. New shadcn projects get Base UI unless you ask for Radix. There, write `render` where a sample has `asChild`, and see [Notifications and Status](./resources/notifications-and-status.md) for toasts.
+The samples use shadcn/ui on Radix. New shadcn projects get Base UI unless you ask for Radix. There, write `render` where a sample has `asChild`, and see [Notifications and Status](./resources/notifications-and-status.md) for toasts. `AlertDialogAction` doesn't close the dialog there either, so control `open` and close it in `onClick`, as the PASS dialogs in [Confirmation and Danger](./resources/confirmation-and-danger.md) do.
 
 **This skill works in two modes:**
 - **Greenfield** — establishing voice, writing first copy, setting up copy architecture

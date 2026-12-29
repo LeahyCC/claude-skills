@@ -182,7 +182,7 @@ grep -rn "don't\|can't\|won't\|isn't\|we're\|you'll" src/ --include="*.tsx" | he
 grep -rn '[">][Pp]lease ' src/ --include="*.tsx" | wc -l
 
 # Check for exclamation marks in UI text — indicates enthusiasm
-grep -rn '[a-z]!['"'"'"`<]' src/ --include="*.tsx" | head -20
+grep -rn '[^ (=&|]!['"'"'"`<]' src/ --include="*.tsx" | head -20
 
 # Check error message patterns
 grep -rn 'error\|Error\|invalid\|Invalid\|failed\|Failed' src/ --include="*.tsx" | head -20
@@ -191,7 +191,7 @@ grep -rn 'error\|Error\|invalid\|Invalid\|failed\|Failed' src/ --include="*.tsx"
 grep -rn -i 'no .* yet\|nothing\|empty\|get started\|create your first' src/ --include="*.tsx" | head -20
 
 # Check for mixed terminology — look for synonyms
-grep -rn '[">]\([Pp]roject\|[Ww]orkspace\|[Ss]pace\)' src/ --include="*.tsx" | head -20
+grep -rn '[">][^"<>]*[Pp]roject\|[Ww]orkspace\|[Ss]pace[s "<.]' src/ --include="*.tsx" | head -20
 ```
 
 ### After Inference

@@ -27,7 +27,7 @@ Verified against: Nielsen Norman Group (content inventory methodology), GOV.UK (
 
 Scan the codebase to find all user-facing copy. Build a picture of what exists.
 
-In these patterns `[">]` matches the start of a quoted string or of JSX text, so both `"Submit"` and `<Button>Submit</Button>` are found. Text on its own line under a tag is not, so read those files by eye.
+In these patterns `[">]` matches the start of a double-quoted string or of JSX text, so both `"Submit"` and `<Button>Submit</Button>` are found. Text in single quotes, or on its own line under a tag, is not, so read those files by eye.
 
 ```bash
 # Find string literals and JSX text (potential UI text)
@@ -52,7 +52,7 @@ Run these targeted searches to categorize issues by type:
 ```bash
 # Find terms that might be used inconsistently
 # Replace with your project's key concepts
-grep -rn '[">]\([Pp]roject\|[Ww]orkspace\|[Ss]pace\)' src/ --include="*.tsx" | sort
+grep -rn '[">][^"<>]*[Pp]roject\|[Ww]orkspace\|[Ss]pace[s "<.]' src/ --include="*.tsx" | sort
 grep -rn '[">]\([Dd]elete\|[Rr]emove\|[Tt]rash\)' src/ --include="*.tsx" | sort
 grep -rn '[">]\([Uu]ser\|[Mm]ember\|[Aa]ccount\)' src/ --include="*.tsx" | sort
 ```
@@ -66,7 +66,7 @@ grep -rn '>[Ss]ubmit<\|>[Oo][Kk]<\|>[Yy]es<\|>[Nn]o<\|>[Cc]lick [Hh]ere' src/ --
 grep -rn '[">]\([Ii]nvalid\|[Ii]llegal\|[Ii]ncorrect\|Something went wrong\|An error occurred\|Error[!."<]\)' src/ --include="*.tsx"
 
 # Generic empty states
-grep -rn '[">]\(No data\|No results found\|Nothing here\|Empty["<.]\)' src/ --include="*.tsx"
+grep -rn '[">]\(No data\|No results[.!"<]\|No results found\|Nothing here\|Empty["<.]\)' src/ --include="*.tsx"
 
 # Generic confirmations
 grep -rn '[">]Are you sure\|>[Cc]onfirm<' src/ --include="*.tsx"
@@ -81,19 +81,19 @@ grep -rn '[">][Pp]lease ' src/ --include="*.tsx"
 grep -rn '[">]\([Oo]ops\|[Uu]h.oh\|[Ww]hoops\|[Yy]ikes\)' src/ --include="*.tsx"
 
 # Exclamation marks (often excessive)
-grep -rn '[a-z]!["< ]' src/ --include="*.tsx" | head -30
+grep -rn '[^ (=&|]!["< ]' src/ --include="*.tsx" | head -30
 
 # ALL CAPS (harder to read, signals shouting)
 grep -rn '[">][A-Z][A-Z][A-Z]' src/ --include="*.tsx" | head -20
 
 # Passive voice markers
-grep -rn 'has been\|have been\| was \| were ' src/ --include="*.tsx" | head -20
+grep -rn '\b\(been\|was\|were\) ' src/ --include="*.tsx" | head -20
 ```
 
 **Accessibility problems:**
 ```bash
 # Error fields without aria-invalid
-grep -rn 'text-destructive' src/ --include="*.tsx" -l | xargs grep -L 'aria-invalid'
+grep -rn 'text-destructive' src/ --include="*.tsx" -l | xargs -r grep -L 'aria-invalid'
 
 # Images without alt text
 grep -rn '<img\|<Image' src/ --include="*.tsx" | grep -v 'alt='
