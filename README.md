@@ -60,7 +60,7 @@ curl -sL https://raw.githubusercontent.com/LeahyCC/claude-skills/main/.claude/co
 | [tailwind-design-system](./skills/tailwind-design-system/) | A design system on Tailwind v4: tokens, themes, contrast, component APIs |
 | [wcag-accessibility](./skills/wcag-accessibility/) | WCAG 2.2 AA with React, Next.js and Tailwind examples |
 | [webgpu](./skills/webgpu/) | WebGPU and WGSL: setup, buffers, shaders, pipelines, compute, device loss |
-| [rust-correctness](./skills/rust-correctness/) | Rust that compiles, passes Clippy and tests, and is current for 1.100 and edition 2024 |
+| [rust-correctness](./skills/rust-correctness/) | Rust that compiles, passes Clippy and tests, and is current for 1.101 and edition 2024 |
 
 ### Test and secure
 
@@ -94,7 +94,7 @@ curl -sL https://raw.githubusercontent.com/LeahyCC/claude-skills/main/.claude/co
 ## How they are checked
 
 - **Sources.** Each skill has a `SOURCES.md` that says which page backs each claim and when it was read.
-- **Examples.** Where a skill has code that can run, CI compiles or runs it on every pull request.
+- **Examples.** For some skills, CI compiles or runs the code on every pull request. For the rest, `SOURCES.md` says what was run by hand and what was not.
 - **No dependencies.** Skills are plain markdown. The few helper scripts use only Node built-ins.
 
 ## Contributing
