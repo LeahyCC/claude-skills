@@ -39,7 +39,6 @@ Where L1 is the lighter color's luminance and L2 is the darker's.
 - **Figma**: Stark or A11y plugins
 - **Automated**: the axe `color-contrast` rule (see [Testing and Auditing](./testing-and-auditing.md)). It cannot measure text over images or gradients, so check those by hand.
 - **Online**: WebAIM Contrast Checker (webaim.org/resources/contrastchecker)
-- **VS Code**: Color Highlight extension shows ratios
 
 ## Common Failures and Fixes
 
@@ -60,7 +59,7 @@ The most common failure pattern in Tailwind projects is reducing text opacity be
 | Token | What to do |
 | --- | --- |
 | `text-foreground` | Measure. A /30 modifier on near-black text over white is far below 4.5:1. |
-| `text-muted-foreground` | Measure the token itself before adding an opacity modifier. |
+| `text-muted-foreground` | Measure the token itself before adding an opacity modifier. The default shadcn value is 4.7:1 on white but only 4.3:1 on `bg-muted`, which fails for normal text. |
 | `text-primary` | Measure. The ratio depends on the primary color. |
 
 ### Gray Text on White/Light Backgrounds
@@ -85,10 +84,10 @@ Placeholder text is NOT exempt from contrast requirements. WCAG treats it as reg
 <input className="placeholder:text-gray-300" />
 
 // PASS — sufficient contrast placeholder
-<input className="placeholder:text-muted-foreground" />
+<input aria-label="Search" className="placeholder:text-muted-foreground" />
 ```
 
-Tailwind v4 changed the default. Placeholder text is now the current text color at 50% opacity, where v3 used gray-400. Near-black text at 50% over white measures about 3.7:1, so an input with no `placeholder:` class can fail 1.4.3 as soon as you upgrade. Set the color on every input component.
+Tailwind v4 changed the default. Placeholder text is now the current text color at 50% opacity, where v3 used gray-400 (`#9ca3af`). Near-black text at 50% over white measures about 3.7:1, and v3's `gray-400` on white is 2.5:1, so neither default passes 1.4.3. Set the color on every input component.
 
 ### Colored Backgrounds
 

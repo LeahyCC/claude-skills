@@ -68,7 +68,8 @@ export async function generateMetadata({ params }: Props) {
   }
 }
 
-// Next.js — template pattern for consistent format
+// Next.js: template pattern for consistent format. It adds the site name to every page
+// below it, so drop "| Carzilly" from the two titles above or it shows twice
 // layout.tsx
 export const metadata = {
   title: {
@@ -105,8 +106,8 @@ DOM order must match visual reading order. Assistive tech reads the DOM, not the
 
 // FAIL — CSS Grid or Flexbox order property
 <div className="flex">
-  <div className="order-2">Read second by screen reader, appears first visually</div>
-  <div className="order-1">Read first by screen reader, appears second visually</div>
+  <div className="order-2">Read first by screen reader, appears second visually</div>
+  <div className="order-1">Read second by screen reader, appears first visually</div>
 </div>
 
 // PASS — DOM order matches visual order
@@ -133,7 +134,7 @@ DOM order must match visual reading order. Assistive tech reads the DOM, not the
 
 ## Sensory Characteristics (1.3.3)
 
-Don't rely solely on shape, size, visual location, orientation, or sound:
+Don't rely solely on shape, color, size, visual location, orientation, or sound:
 
 ```tsx
 // FAIL — relies on visual position
@@ -159,14 +160,16 @@ Don't rely solely on shape, size, visual location, orientation, or sound:
 
 Don't lock to portrait or landscape unless essential:
 
-```tsx
-// FAIL — CSS locks orientation
-@media (orientation: portrait) {
+```css
+/* FAIL: the app disappears in landscape */
+@media (orientation: landscape) {
   .app {
-    /* Don't hide or disable content in landscape */
+    display: none;
   }
 }
+```
 
+```tsx
 // FAIL — JavaScript orientation lock
 screen.orientation.lock('portrait')  // Only acceptable if essential
 
@@ -194,9 +197,9 @@ Text must be resizable to 200% without loss of content or functionality:
   Content that may overflow
 </div>
 
-// FAIL — fixed height containers clip enlarged text
+// FAIL: at 200% zoom the viewport is half as wide, so text wraps onto more lines than fit
 <div className="h-16 overflow-hidden">
-  This text will be clipped when zoomed
+  A paragraph that fills two lines before zooming is clipped here
 </div>
 
 // PASS — min-height allows growth
@@ -247,7 +250,7 @@ Content must reflow at 320px CSS width (equivalent to 400% zoom on 1280px viewpo
 Horizontal scrolling is acceptable for:
 - Data tables (with scrollable container)
 - Maps and diagrams
-- Toolbars with icon groups
+- Interfaces that must keep a toolbar in view while the user edits content
 - Code blocks
 
 ## Text Spacing (1.4.12)

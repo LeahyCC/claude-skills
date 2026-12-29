@@ -98,36 +98,61 @@ Tooltips, popovers, and any content triggered by hover or focus must be:
 // Persistent — stays visible until user dismisses, moves focus, or info becomes invalid
 
 // PASS — Radix UI Tooltip handles all three requirements
-<Tooltip>
-  <TooltipTrigger>Hover me</TooltipTrigger>
-  <TooltipContent>
-    This tooltip is dismissible, hoverable, and persistent
-  </TooltipContent>
-</Tooltip>
+// It throws without a TooltipProvider above it. One near the app root is enough.
+<TooltipProvider>
+  <Tooltip>
+    <TooltipTrigger>Hover me</TooltipTrigger>
+    <TooltipContent>
+      This tooltip is dismissible, hoverable, and persistent
+    </TooltipContent>
+  </Tooltip>
+</TooltipProvider>
 
-// FAIL — disappears when pointer moves away from trigger
-<div
-  onMouseEnter={() => setShow(true)}
-  onMouseLeave={() => setShow(false)}  // Can't hover the tooltip content
->
-  {show && <div className="absolute">Tooltip content</div>}
-</div>
-
-// PASS — tooltip stays visible when hovering its content
-<div
-  onMouseEnter={() => setShow(true)}
-  onMouseLeave={() => setShow(false)}
->
+// FAIL: the tooltip is outside the element with the handlers, so moving onto it closes it.
+// Escape does nothing, and keyboard focus never opens it.
+<button onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)}>
   Trigger
-  {show && (
-    <div
-      onMouseEnter={() => setShow(true)}   // Keep open when hovering content
-      onMouseLeave={() => setShow(false)}
+</button>
+{show && <div className="absolute">Tooltip content</div>}
+
+// PASS: the tooltip is inside the element with the handlers, so the pointer can move onto it
+function HoverTip() {
+  // Two states, so moving the pointer away does not close it while the button still has focus
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const show = hovered || focused
+  const tipId = useId()
+
+  // Listen on the document. A mouse user has no focus inside the tooltip to catch the key.
+  useEffect(() => {
+    if (!show) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      setHovered(false)
+      setFocused(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [show])
+
+  return (
+    <span
+      className="relative inline-block"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
-      Tooltip content
-    </div>
-  )}
-</div>
+      <button aria-describedby={show ? tipId : undefined}>Trigger</button>
+      {show && (
+        // Padding, not margin. A gap between the two would close it on the way over.
+        <span role="tooltip" id={tipId} className="absolute top-full left-0 pt-2">
+          Tooltip content
+        </span>
+      )}
+    </span>
+  )
+}
 ```
 
 ### Status Messages (WCAG 4.1.3)
