@@ -6,7 +6,7 @@ Choose the intended target version before running install commands or codemods. 
 
 | Surface | Change / action |
 | --- | --- |
-| Request APIs | Await params, page searchParams, cookies, headers and draftMode; 15 introduced async APIs with temporary sync compatibility, 16 removes sync access |
+| Request APIs | Await params, page searchParams, cookies, headers and draftMode; 15 introduced async APIs with temporary sync compatibility, 16 removes sync access. 16 also makes `params` and `id` promises in `opengraph-image`, `twitter-image`, `icon` and `apple-icon` functions, and `id` in `sitemap` functions (`generateImageMetadata` still gets plain params). Old code with hand-written sync types can still type-check and build, then read `undefined` or `NaN`, so search for it |
 | Runtime baseline | Next 16 requires Node >=20.9 and TS >=5.1; these minimums are not a recommendation to run an unsupported Node release |
 | Bundler | Turbopack default for dev/build; inspect custom webpack config and choose migration or supported --webpack option. Next.js 17 is set to remove webpack |
 | Middleware | Deprecated convention renamed to proxy; Proxy is Node-only, so don't blindly rename an Edge integration |
@@ -21,11 +21,11 @@ Codemods help but are code changes: run in a clean/recoverable checkout, target 
 
 ## Minor versions matter
 
-- Next.js 16.2+ bundles version-matched docs under `node_modules/next/dist/docs/`; resolve them from the affected app. 16.3+ `next dev` can maintain an `AGENTS.md` block pointing at them (default from 16.5, `agentRules: false` to stop it).
+- Next.js 16.2+ bundles version-matched docs under `node_modules/next/dist/docs/`; resolve them from the affected app. 16.3+ `next dev` maintains an `AGENTS.md` block pointing at them (16.3 and 16.4 only when a coding agent runs it, 16.5 always; `agentRules: false` to stop it).
 - Error recovery: 16.2 adds experimental `unstable_retry` and `unstable_catchError`, 16.3 stabilizes `retry` and `catchError`. Earlier supported versions use `reset` with different refetch behavior. See [errors](error-handling.md).
 - Cache Components: 16.3 adds the `partialPrefetching` option (set it explicitly when the flag is on); 16.4 ships React 19.3, recommends Cache Components, enables it in new `create-next-app` projects and adds the `ensureStatic` segment export; 16.5 adds `<Link prefetch="navigation">` and cross-deployment reuse for `'use cache: remote'`. Use only options supported by the installed minor; plan cache migration separately. Existing fetch and unstable_cache caching need not be rewritten just to enable Cache Components.
 - Next.js 16 becomes LTS when 17 ships, with critical fixes and security updates for at least 18 months after that. Staying on 16 is a valid choice; keep it on the latest patch.
-- Security floor: 16.5.2 (or 15.5.31 on 15) fixes the proxy auth bypass, `distDir` key exposure, streaming HEAD and image optimizer denial of service, `Link` prefetch XSS and the Turbopack font certificate issue; 16.4.5 fixed the `'use cache'` key and fallback shell bugs. Check the [advisory list](https://github.com/vercel/next.js/security/advisories) before picking a target patch.
+- Security floor: 16.5.2 (or 15.5.31 on 15) fixes the proxy auth bypass, `distDir` key exposure, streaming HEAD and image optimizer denial of service, `Link` prefetch XSS, the Turbopack font certificate issue and, on Vercel, platform credentials leaking when a Server Action redirects to a route of the same app that redirects to an outside host; 16.4.5 fixed the `'use cache'` key and fallback shell bugs. Below 16.4.1 (or 15.5.28 on 15) there are published critical remote code execution bugs, in `'use cache'` functions that return typed arrays (16 only) and in image optimization, so tell the user even when the task is not an upgrade. Check the [advisory list](https://github.com/vercel/next.js/security/advisories) before picking a target patch.
 - New or experimental APIs in current docs are not universal defaults for “Next.js 16.” Check version history, project config and deployment support; keep unsupported-feature advice out of ordinary fixes.
 
 For Cache Components adoption, remove or migrate incompatible route segment exports per the official migration guide, place runtime work under Suspense and check metadata separately. `generateStaticParams` requirements differ by mode. Don't invent placeholder params merely to make a build pass without explaining weakened validation.

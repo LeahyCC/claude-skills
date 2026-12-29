@@ -14,7 +14,7 @@ Reserve layout space with intrinsic width/height or a sized positioned parent fo
 | Below fold | Default lazy loading |
 | Older version | Use supported prop; don't backport preload blindly |
 
-Don't combine preload with loading/fetchPriority as interchangeable knobs. Multiple viewport-dependent LCP candidates make indiscriminate preloading wasteful; there is no invariant “exactly one priority image per page.” Measure LCP/bytes under the relevant viewport/network.
+Don't set `loading` on an image that has `preload`. `preload` sets no priority of its own, so add `fetchPriority="high"` to it when the image must also go first. Multiple viewport-dependent LCP candidates make indiscriminate preloading wasteful; there is no invariant “exactly one priority image per page.” Measure LCP/bytes under the relevant viewport/network.
 
 ```tsx
 // app/page.tsx; Next.js 16, eager/high priority rather than preload
@@ -42,7 +42,7 @@ Next.js 16 changed defaults including qualities `[75]`, image size presets, mini
 Choose subsets/weights or variable fonts based on use; preload only needed faces. A CSS variable must actually be used by font-family. Font helpers can reduce layout shift, but cannot guarantee zero CLS or no visible font swap for all designs.
 
 ```css
-/* When the layout applies a next/font variable named --font-brand */
+/* The root layout must put the next/font variable --font-brand on <html> or <body>. Lower down, this whole rule is dropped, fallbacks included. */
 body { font-family: var(--font-brand), system-ui, sans-serif; }
 ```
 
