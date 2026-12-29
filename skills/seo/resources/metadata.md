@@ -19,6 +19,7 @@ Every Next.js app should configure metadata in the root layout:
 ```tsx
 // app/layout.tsx
 import type { Metadata } from 'next'
+import { sharedOpenGraph } from '@/lib/shared-metadata' // Defined below
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://example.com'),  // Base for relative URLs in metadata fields
@@ -27,11 +28,7 @@ export const metadata: Metadata = {
     template: '%s | My App',          // Template for child pages
   },
   description: 'One-sentence description of what the app does.',
-  openGraph: {
-    type: 'website',
-    siteName: 'My App',
-    locale: 'en_US',
-  },
+  openGraph: sharedOpenGraph,  // Type, site name and locale only. A title here would show on every page.
   twitter: {
     card: 'summary_large_image',
     creator: '@handle',
@@ -72,7 +69,7 @@ export const metadata: Metadata = {
 
 ## Nested Fields Are Replaced, Not Merged
 
-A page that sets `openGraph`, `twitter`, `robots` or `alternates` replaces the layout's whole object. An `openGraph` with only a title drops the layout's `type`, `siteName` and `locale`. Leave the field out to inherit it, since Next fills `og:title` and `og:description` from `title` and `description`. When a page needs its own value, spread the shared ones:
+A page that sets `openGraph`, `twitter`, `robots` or `alternates` replaces the layout's whole object. An `openGraph` with only a title drops the layout's `type`, `siteName` and `locale`. Leave the field out to inherit the layout's object. Next then fills `og:title` and `og:description` from the page, but only if the layout sets `openGraph` without them. So keep `title` and `description` out of every layout's `openGraph` and `twitter`, or each page shares under the layout's title. If no layout sets `openGraph`, the page gets no `og:title`. When a page needs its own value, spread the shared ones:
 
 ```tsx
 // lib/shared-metadata.ts
@@ -96,7 +93,8 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'About Us',
   description: 'Learn about our team, mission, and values.',
-  // No openGraph here: og:title and og:description come from the two fields above.
+  // No openGraph here: og:title and og:description come from the two fields above,
+  // as long as no layout sets openGraph.title or openGraph.description.
 }
 
 export default function AboutPage() {
@@ -131,13 +129,22 @@ export async function generateMetadata(
     return { title: 'Listing Not Found' }
   }
 
+  const title = `${listing.year} ${listing.make} ${listing.model}`
+  // Skip what is missing, or the tag says "undefined miles".
+  const description = [
+    title,
+    listing.price != null && `$${listing.price.toLocaleString()}`,
+    listing.mileage != null && `${listing.mileage.toLocaleString()} miles`,
+    listing.dealership_name,
+  ].filter(Boolean).join(', ')
+
   return {
-    title: `${listing.year} ${listing.make} ${listing.model}`,
-    description: `${listing.year} ${listing.make} ${listing.model} — ${listing.mileage?.toLocaleString()} miles, $${listing.price?.toLocaleString()}. ${listing.dealership_name}.`,
+    title,
+    description,
     openGraph: {
       ...sharedOpenGraph,
-      title: `${listing.year} ${listing.make} ${listing.model}`,
-      description: `$${listing.price?.toLocaleString()} — ${listing.mileage?.toLocaleString()} miles`,
+      title,
+      description,
       // Without a photo, leave the key out so opengraph-image.tsx still applies. [] and undefined both remove it.
       // Add width and height only if you know the photo's real size.
       ...(listing.images?.[0] ? { images: [listing.images[0]] } : {}),
@@ -151,7 +158,7 @@ export async function generateMetadata(
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const listing = await getCachedListing(id)  // Same cache — no duplicate fetch
-  if (!listing) notFound()  // 404 plus noindex. Without it, a missing listing is an indexable 200.
+  if (!listing) notFound()  // Adds noindex, and a 404 unless loading.tsx or Suspense already started the response as a 200.
   // ...
 }
 ```
@@ -225,7 +232,7 @@ Alternates that do not link back to each other are ignored. See [Sitemap with i1
 
 ### When to Set Canonical
 
-- Query parameters that do not change the content (e.g., `/listings?utm_source=x` → canonical `/listings`). For filtered or sorted lists, Google says to use noindex or a robots.txt rule instead. Source: [Pagination](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading)
+- Query parameters that do not change the content (e.g., `/listings?utm_source=x` → canonical `/listings`). For filtered or sorted lists you do not want indexed, Google recommends noindex or a robots.txt rule. A canonical to the unfiltered list also works but is less effective over time. Sources: [Pagination](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading), [Faceted navigation](https://developers.google.com/crawling/docs/faceted-navigation)
 - Pages accessible with/without trailing slash
 - HTTP/HTTPS variants (handle with redirect, not canonical)
 - Paginated content: each page canonicals to itself. Do not point page 2 at page 1. Google ignores rel prev/next.

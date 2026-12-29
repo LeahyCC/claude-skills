@@ -65,7 +65,7 @@ export default function robots(): MetadataRoute.Robots {
 
 **Search and training are separate rules.** Allow `OAI-SearchBot`, `Claude-SearchBot`, and `PerplexityBot` if you want citations. Disallow `GPTBot`, `ClaudeBot`, or `Google-Extended` on its own if you want out of training. `ChatGPT-User` and `Perplexity-User` are user fetches, and robots.txt may not apply to them.
 
-**One training opt-out for many vendors is on its way.** Disallow under the token `__usage_ai-training` states "no AI training" for a path. Anthropic started honoring it in October 2026, and Google plans to in 2027. A group that names `ClaudeBot` or `Google-Extended` wins over it, so an `allow` there cancels it, and `*` does not count as setting it. It is an early IETF draft, so keep the named rules too. Sources: [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Google](https://developers.google.com/search/blog/2026/10/ai-training-control), [draft](https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/).
+**One training opt-out for many vendors is on its way.** Disallow under the token `__usage_ai-training` states "no AI training" for a path. Anthropic started honoring it in October 2026, and Google aims to in 2027. A group that names `ClaudeBot` or `Google-Extended` wins over it, so an `allow` there cancels it, and `*` does not count as setting it. It is one author's Internet-Draft, not an IETF standard, so keep the named rules too. Sources: [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Google](https://developers.google.com/search/blog/2026/10/ai-training-control), [draft](https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/).
 
 **AI Overviews and AI Mode are not controlled by `Google-Extended`.** A page appears there only if it is indexed and eligible to show with a snippet, so `nosnippet`, `max-snippet` and `data-nosnippet` limit it. The Search generative AI control in Search Console is the opt-out for grounding in those features. Sources: [Google-Extended](https://developers.google.com/crawling/docs/google-extended), [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
 
@@ -104,6 +104,11 @@ import { db } from '@/lib/db'
 // With cacheComponents on, use 'use cache' and cacheLife() inside the function instead.
 export const revalidate = 3600
 
+// Next writes these strings into the XML unescaped, and one bare & or < makes the whole file invalid.
+// An & already written as &amp; stays as it is.
+const xmlUrl = (url: string) =>
+  url.replace(/&(?!amp;)/g, '&amp;').replace(/[<>"]/g, encodeURIComponent)
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [
@@ -121,7 +126,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const listingPages: MetadataRoute.Sitemap = listings.map((listing) => ({
     url: `https://example.com/listings/${listing.id}`,
     lastModified: listing.updatedAt,
-    images: listing.images,  // Absolute image URLs. Next.js image sitemap.
+    images: listing.images?.map(xmlUrl),  // Absolute image URLs. Wrap url and alternates too if they can hold & or <.
   }))
 
   return [...staticPages, ...listingPages]
@@ -208,7 +213,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 }
 ```
 
-Values are an ISO 639-1 language code with an optional ISO 3166-1 Alpha 2 region (`en`, `en-GB`). Chinese can also name the script (`zh-Hant`, `zh-Hans`). A bare country code or a code such as `es-419` is not supported. URLs must be fully qualified (`https://...`). HTML `<link>` tags, a `Link` header and a sitemap are equivalent to Google, so pick one. Google does not use hreflang or the `lang` attribute to detect a page's language. Source: [Localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions).
+Values are an ISO 639-1 language code with an optional ISO 3166-1 Alpha 2 region (`en`, `en-GB`). You can also name the script with an ISO 15924 code (`zh-Hant`, `zh-Hans`). A bare country code or a code such as `es-419` is not supported. URLs must be fully qualified (`https://...`). HTML `<link>` tags, a `Link` header and a sitemap are equivalent to Google, so pick one. Google does not use hreflang or the `lang` attribute to detect a page's language. Source: [Localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions).
 
 ## Internal Linking
 

@@ -39,6 +39,7 @@ Generate images on-the-fly using `ImageResponse`:
 ```tsx
 // app/blog/[slug]/opengraph-image.tsx
 import { ImageResponse } from 'next/og'
+import { notFound } from 'next/navigation'
 import { getPost } from '@/lib/db'
 
 export const alt = 'Blog post cover'
@@ -48,6 +49,7 @@ export const contentType = 'image/png'
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const post = await getPost(slug)
+  if (!post) notFound() // The image has its own URL, so it needs its own 404.
 
   return new ImageResponse(
     (
@@ -87,6 +89,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 ```tsx
 // app/listings/[id]/opengraph-image.tsx
 import { ImageResponse } from 'next/og'
+import { notFound } from 'next/navigation'
 import { getListing } from '@/lib/db'
 
 export const alt = 'Vehicle listing'
@@ -96,6 +99,7 @@ export const contentType = 'image/png'
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const listing = await getListing(id)
+  if (!listing) notFound()
 
   return new ImageResponse(
     (
@@ -126,10 +130,13 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             {`${listing.make} ${listing.model}`}
           </div>
           <div style={{ fontSize: 40, color: '#22c55e', marginTop: 24 }}>
-            {`$${listing.price?.toLocaleString()}`}
+            {listing.price != null ? `$${listing.price.toLocaleString()}` : 'Price on request'}
           </div>
           <div style={{ fontSize: 20, color: '#64748b', marginTop: 16 }}>
-            {`${listing.mileage?.toLocaleString()} miles · ${listing.dealershipName}`}
+            {[
+              listing.mileage != null && `${listing.mileage.toLocaleString()} miles`,
+              listing.dealershipName,
+            ].filter(Boolean).join(' · ')}
           </div>
         </div>
       </div>
@@ -138,6 +145,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   )
 }
 ```
+
+If a photo URL fails to load, the whole image fails with it. Leave the `<img>` out when you are not sure of the photo.
 
 ### Using Custom Fonts
 
@@ -181,8 +190,13 @@ export default async function Image() {
 For cases where you have existing images (not generated):
 
 ```tsx
+import type { Metadata } from 'next'
+import { sharedOpenGraph } from '@/lib/shared-metadata' // See metadata.md
+
+// These replace the layout's openGraph and twitter objects, so repeat the shared fields.
 export const metadata: Metadata = {
   openGraph: {
+    ...sharedOpenGraph,
     images: [
       {
         url: '/og-default.png',       // Resolved against metadataBase
@@ -194,6 +208,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
+    creator: '@handle',
     images: ['/twitter-default.png'],
   },
 }

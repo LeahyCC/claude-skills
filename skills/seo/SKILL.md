@@ -40,7 +40,7 @@ Production-ready SEO patterns for Next.js applications. Covers traditional SEO (
     └── Internal linking
               ↓
 [Performance (Ranking Factor)]
-    ├── LCP — eager or preloaded hero image, Server Components
+    ├── LCP: eager or preloaded hero image, Server Components
     ├── INP — useTransition, code splitting
     └── CLS — next/font, image dimensions
               ↓
