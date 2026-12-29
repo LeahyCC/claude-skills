@@ -104,7 +104,7 @@ When a measurement arrives, `delta` is the measured height minus the height you 
 
 Write the new `scrollTop` and the new row positions in the same frame. If the scroll moves and the rows translate a frame later, the viewport jumps by `delta` and snaps back.
 
-TanStack Virtual's current `resizeItem` (main, fetched 2026-10-22) does this. On a first measure it also corrects a row that crosses the top edge. On a later measure it only corrects a row that sits entirely above the fold, and it skips the correction while the user is scrolling upward, because that correction was feeding a jump. The geometric rule is the anchor. The upward-scroll skip is their guard against that loop.
+TanStack Virtual's current `resizeItem` (virtual-core 3.22.3) does this. On a first measure it also corrects a row that crosses the top edge. On a later measure it only corrects a row that sits entirely above the fold, and it skips the correction while the user is scrolling upward, because that correction was feeding a jump. The geometric rule is the anchor. The upward-scroll skip is their guard against that loop.
 
 AG Grid measures auto-height rows when they are rendered, not before. Their docs describe the uncorrected scrollbar: the thumb lags or jumps while the range changes, and a row revealed at the top pushes every row below it by the delta. Viewport and infinite row models cannot do variable height at all, because a row that is not loaded has no position unless the height is fixed.
 
@@ -153,6 +153,7 @@ function placeEditor(
   editInput.oninput = () => editing.onChange(editInput.value)
   editInput.style.position = 'absolute'
   // Without these, the origin is wherever the input sits in the flow, such as below the spacer.
+  // The scroll container needs `position: relative`, or the origin is the page and nothing clips it.
   editInput.style.top = '0'
   editInput.style.left = '0'
   editInput.style.transform = `translate(${editing.x}px, ${editing.y}px)`

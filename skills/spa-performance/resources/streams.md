@@ -354,6 +354,8 @@ What this script checks is `"long-animation-frame"`. A long animation frame is t
 `buffered: false` so frames from before the burst stay out of the list. Run it headed, as [measure.md](./measure.md) requires.
 
 ```ts
+import { afterPaint } from './measure' // the script in measure.md
+
 export function burstAsTasks(count: number, onSample: (i: number) => void): Promise<void> {
   return new Promise((resolve) => {
     const channel = new MessageChannel()
@@ -382,16 +384,22 @@ export async function runBurst(count: number, onSample: (i: number) => void): Pr
   observer.observe({ type: 'long-animation-frame', buffered: false })
   await burstAsTasks(count, onSample)
   // The entry is recorded after the frame is presented, and the observer runs
-  // as a later task. Two frames is too short on a fresh page, so wait.
-  await new Promise<void>((resolve) => {
-    setTimeout(resolve, 200)
-  })
+  // as a later task. Two frames alone is too short, and so is a fixed wait alone.
+  const painted = await afterPaint()
+  for (const entry of observer.takeRecords()) durations.push(entry.duration)
   observer.disconnect()
+  if (durations.length === 0) {
+    console.warn(
+      painted
+        ? 'runBurst: recorded no entries. No frame passed 50 ms, or its paint is over a second late.'
+        : 'runBurst: recorded no entries. The tab painted no frame, so this is not a pass.',
+    )
+  }
   return durations
 }
 ```
 
-`count` is how big the burst is. It is not a budget. Time the burst as well. A cheap render per message can record no long animation frame, because the browser paints between tasks, and still fall behind the socket. In Chromium 161, 20,000 renders of 50 rows took 3 s or more and recorded none in most runs. The feed took 0.1 s. A render that is slow on its own does record them. If the feed records them too, the task queue itself is the cost. Cut `count` until the feed stays under the line in [measure.md](./measure.md), and keep that count for both runs.
+`count` is how big the burst is. It is not a budget. Time the burst as well. `runBurst` waits about a second at the end, so take the time when the last sample arrives. A cheap render per message can record no long animation frame, because the browser paints between tasks, and still fall behind the socket. In Chromium 161, 20,000 small renders took many times longer than the feed and recorded none in most runs. A render that is slow on its own does record them. If the feed records them too, the task queue itself is the cost. Cut `count` until the feed stays under the line in [measure.md](./measure.md), and keep that count for both runs.
 
 ```ts
 await runBurst(count, (i) => renderPrice(i))

@@ -202,15 +202,28 @@ Run two configurations, same frame count, same pixel size. Raise the frame count
 Quote a rerun with DevTools closed, headed, production build. The pass is a main thread that stays inside the long-task line on the worker run and does not on the control. If the worker run still shows a main-thread long task, frame construction or the callback is still on the window. `longtask` is a Chromium entry type. Where `supportedEntryTypes` does not include it, use the frame sampler in [measure.md](./measure.md).
 
 ```ts
-export function watchLongTasks(onDuration: (ms: number) => void): () => void {
+import { afterPaint } from './measure' // the script in measure.md
+
+// Await the returned function. Stopping at once loses the last long task.
+export function watchLongTasks(onDuration: (ms: number) => void): () => Promise<void> {
   if (!PerformanceObserver.supportedEntryTypes.includes('longtask')) {
-    return () => {}
+    throw new Error('longtask is missing. Record gaps with the sampler in measure.md.')
   }
-  const observer = new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) onDuration(entry.duration)
-  })
+  let seen = 0
+  const report = (list: PerformanceEntryList) => {
+    for (const entry of list) {
+      seen++
+      onDuration(entry.duration)
+    }
+  }
+  const observer = new PerformanceObserver((list) => report(list.getEntries()))
   observer.observe({ entryTypes: ['longtask'] })
-  return () => observer.disconnect()
+  return async () => {
+    await afterPaint()
+    report(observer.takeRecords())
+    observer.disconnect()
+    if (seen === 0) console.warn('watchLongTasks: recorded no entries. No task passed 50 ms.')
+  }
 }
 ```
 
