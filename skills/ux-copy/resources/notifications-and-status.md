@@ -14,13 +14,15 @@
 
 Verified against: Nielsen Norman Group, Atlassian Design System, Shopify Polaris, Carbon Design System
 
+Toast samples call Sonner, which shadcn installs for Radix projects. shadcn's Base UI set has its own toast: `toast.add({ title: "Changes saved" })`, with the button in `actionProps` and the time in `timeout`. The older `<Toast>` and `<ToastTitle>` components are deprecated, so don't write new code with them.
+
 ## Notification Type Decision Matrix
 
 Choose the right notification component based on urgency, persistence, and context:
 
 | Type | Use When | Persistence | Position | Component |
 |------|----------|-------------|----------|-----------|
-| **Toast** | Confirming a completed action; non-critical info | Auto-dismiss (3-8s) | Corner (bottom-right or top-right) | Toast / Sonner |
+| **Toast** | Confirming a completed action; non-critical info | Auto-dismiss (3-8s, 10s or more with a button) | Corner (bottom-right or top-right) | Toast / Sonner |
 | **Banner** | System-wide issues; important updates; expiring trials | Until dismissed or resolved | Top of page, below nav | Alert |
 | **Inline** | Field-level errors; contextual warnings for a specific section | Until condition is resolved | Adjacent to relevant content | Inline text / Alert |
 | **Modal** | Critical errors requiring user decision; blocking issues | Until user responds | Center, with overlay | AlertDialog |
@@ -42,14 +44,10 @@ Choose the right notification component based on urgency, persistence, and conte
 
 ```tsx
 // FAIL — verbose, redundant
-<Toast>
-  <ToastTitle>Success! Your changes have been successfully saved!</ToastTitle>
-</Toast>
+toast("Success! Your changes have been successfully saved!")
 
 // PASS — brief, specific
-<Toast>
-  <ToastTitle>Changes saved</ToastTitle>
-</Toast>
+toast("Changes saved")
 ```
 
 **Patterns for success toasts:**
@@ -71,9 +69,7 @@ Choose the right notification component based on urgency, persistence, and conte
 
 ```tsx
 // FAIL — toast disappears before user can act
-<Toast variant="destructive">
-  <ToastTitle>Error saving changes</ToastTitle>
-</Toast>
+toast.error("Error saving changes")
 
 // PASS — persistent, with recovery path
 <Alert variant="destructive">
@@ -158,7 +154,7 @@ Choose the right notification component based on urgency, persistence, and conte
 | **Warning** | Yellow / `text-yellow-*` | Triangle | No | Sometimes |
 | **Info** | Blue / `text-blue-*` or muted | Info circle | No | No |
 
-Source: Atlassian ("Align message type, component, color, and icon for clarity")
+Source: Atlassian ("Messages use colors and icons to help indicate content and urgency")
 
 ## Actionable Notifications
 
@@ -166,15 +162,13 @@ The best notifications include a direct action that resolves the situation:
 
 ```tsx
 // Without action — user must figure out what to do
-<Toast>
-  <ToastTitle>Export complete</ToastTitle>
-</Toast>
+toast("Export complete")
 
 // With action — one click to the result
-<Toast>
-  <ToastTitle>Export complete</ToastTitle>
-  <ToastAction altText="Download">Download</ToastAction>
-</Toast>
+toast("Export complete", {
+  duration: 10000,
+  action: { label: "Download", onClick: downloadExport },
+})
 ```
 
 ```tsx
@@ -199,14 +193,14 @@ The best notifications include a direct action that resolves the situation:
 | Content | Auto-dismiss | Duration | Why |
 |---------|-------------|----------|-----|
 | Success confirmation | Yes | 3-5 seconds | User already saw the result in UI |
-| Undo opportunity | Yes | 5-8 seconds | Enough time to undo, not so long it clutters |
+| Toast with a button (Undo) | Yes | 10 seconds or more | Time to read, reach and press it. Carbon keeps these until dismissed |
 | Non-critical info | Yes | 5-8 seconds | Optional reading |
 | Error the user must act on | Never | — | User needs time to read and act |
 | Short status ("You're offline") | Yes | 3-5 seconds | Nothing to do. Keep it to about 3 words. |
 | Warning | Never | — | Condition persists until resolved |
 | Action required | Never | — | User must take action |
 
-**Accessibility**: Pause auto-dismiss on hover/focus so users with motor or cognitive disabilities have time to read.
+**Accessibility**: Pause auto-dismiss on hover/focus so users with motor or cognitive disabilities have time to read. Anything a toast says or offers must also exist somewhere that stays, such as a Trash folder for Undo. If the toast is the only way to do it, the time limit has to meet [WCAG 2.2 SC 2.2.1](https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html).
 
 ## Notification Copy Patterns
 
@@ -216,19 +210,16 @@ For multi-step or long-running operations:
 
 ```tsx
 // Phase 1 — Started
-<Toast>
-  <ToastTitle>Export started</ToastTitle>
-  <ToastDescription>We'll notify you when it's ready.</ToastDescription>
-</Toast>
+toast("Export started", { description: "We'll notify you when it's ready." })
 
 // Phase 2 — Complete (new notification, not an edit)
-<Toast>
-  <ToastTitle>Export complete</ToastTitle>
-  <ToastAction altText="Download">Download CSV</ToastAction>
-</Toast>
+toast("Export complete", {
+  duration: 10000,
+  action: { label: "Download CSV", onClick: downloadExport },
+})
 ```
 
-**Send a new notification when a long task completes** — don't update the original. New notifications trigger push notifications and grab attention. Updates don't.
+**Send a new notification when a long task completes.** The first toast has already gone, so there is nothing left to update. For a task of a few seconds, update one toast instead (`toast.promise`).
 
 ### Stacking / Grouping
 
@@ -239,9 +230,7 @@ When multiple notifications arrive, group them:
 // "File uploaded" × 5 toasts
 
 // PASS — grouped
-<Toast>
-  <ToastTitle>5 files uploaded</ToastTitle>
-</Toast>
+toast("5 files uploaded")
 ```
 
 ### Permission Requests
@@ -263,12 +252,14 @@ When requesting system permissions (notifications, location, camera):
 </Alert>
 ```
 
-**Why**: Permission priming (explaining value before triggering the OS prompt) significantly improves opt-in rates compared to showing the OS dialog cold.
+**Why**: People say yes more often when they know the reason. In a study of 15 mobile apps cited by [NN/g](https://www.nngroup.com/articles/permission-requests/), they were 12% more likely to grant a request that gave one.
+
+In an iOS app, drop "Not now". Apple wants [one button](https://developer.apple.com/design/human-interface-guidelines/privacy) on a screen shown before the system prompt, titled "Continue" or "Next".
 
 ## Greenfield Checklist
 
-1. Choose a toast library (Sonner is common with shadcn)
-2. Define auto-dismiss duration per severity (success: 3-5s, undo: 5-8s)
+1. Choose a toast library (with shadcn: Sonner on Radix, its own Toast on Base UI)
+2. Define auto-dismiss duration per severity (success: 3-5s, any toast with a button: 10s or more)
 3. Write success toast templates at about 3 words
 4. Use Alert for errors the user must act on. A 3-word status can be a toast.
 5. Add actions to notifications where possible
@@ -281,19 +272,20 @@ When requesting system permissions (notifications, location, camera):
 grep -rn 'toast.*error\|toast.*fail\|toast.*destructive' src/ --include="*.tsx" -i
 
 # Find generic notification text
-grep -rn '"Success!"\|"Error!"\|"Warning!"\|"Important"' src/ --include="*.tsx"
+grep -rn '[">]\(Success!\|Error!\|Warning!\|Important\)' src/ --include="*.tsx"
 
 # Find verbose success messages
 grep -rn 'successfully\|has been.*saved\|has been.*created\|has been.*sent' src/ --include="*.tsx"
 
-# Find notifications without actions
-grep -rn 'ToastTitle\|AlertTitle' src/ --include="*.tsx" -A 5 | grep -v 'Action\|Button\|action'
+# Find notifications without actions (files with a toast or alert and no action at all)
+grep -rl 'toast[.(]\|AlertTitle' src/ --include="*.tsx" | xargs grep -L 'Button\|action'
 ```
 
 ## Sources
 
 - Nielsen Norman Group — [Indicators, Validations, and Notifications](https://www.nngroup.com/articles/indicators-validations-notifications/)
 - Atlassian Design System — [Designing Messages](https://atlassian.design/foundations/content/designing-messages)
-- Shopify Polaris — [Error messages](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
-- Shopify Polaris — [Toast content guidelines](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/components/deprecated/toast.mdx) (3 words, noun + verb)
+- Shopify Polaris — [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
+- Shopify Polaris — [Toast content guidelines](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/components/deprecated/toast.mdx) (3 words, noun + verb, 10 seconds or more with an action)
+- Carbon Design System — [Notifications](https://www.carbondesignsystem.com/building-blocks/core/patterns/notifications)
 - Apple HIG — [Notifications](https://developer.apple.com/design/human-interface-guidelines/notifications)

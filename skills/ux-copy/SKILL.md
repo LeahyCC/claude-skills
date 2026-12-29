@@ -17,6 +17,8 @@ description: >
 
 Production-ready UX copy patterns for React and Next.js applications. Every pattern includes real JSX examples — not just advice, but copy you can use directly in components.
 
+The samples use shadcn/ui on Radix. New shadcn projects get Base UI unless you ask for Radix. There, write `render` where a sample has `asChild`, and see [Notifications and Status](./resources/notifications-and-status.md) for toasts.
+
 **This skill works in two modes:**
 - **Greenfield** — establishing voice, writing first copy, setting up copy architecture
 - **Mature codebase** — auditing existing copy, fixing inconsistencies, refactoring for clarity
@@ -132,7 +134,7 @@ Instructions can address the user as "you". An error should name the problem and
 <p>Password reset.</p>
 ```
 
-Source: NN/g (do not use phrasing that blames users). Polaris (say what went wrong and what to do, and keep "we" out of it unless the product caused the problem). GOV.UK and Apple address the person as "you" in instructions. The six sources are NN/g, GOV.UK, Apple, Microsoft, Shopify, and Atlassian. They do not all agree on voice.
+Source: NN/g (do not use phrasing that blames users). Polaris (say what went wrong and what to do, and keep "we" out of it unless the product caused the problem). On "we", the guides split: Apple avoids it altogether ("Unable to load content"), Atlassian prefers it ("We couldn't load your page"). Pick one for the product. GOV.UK and Apple address the person as "you" in instructions. The six sources are NN/g, GOV.UK, Apple, Microsoft, Shopify, and Atlassian. They do not all agree on voice.
 
 ### 3. Front-load important information
 
@@ -195,7 +197,7 @@ Source: Apple HIG, Writing (set the app's voice, then vary tone by situation), M
 
 If you call it "project" in the sidebar, don't call it "workspace" in the settings page and "space" in the empty state. Pick one term per concept and use it everywhere.
 
-Source: Kinneret Yifrah, Microsoft ("use one word for a concept consistently; avoid synonyms for the same feature")
+Source: Microsoft, [Use simple words, concise sentences](https://learn.microsoft.com/en-us/style-guide/word-choice/use-simple-words-concise-sentences) ("Use one term consistently to represent one concept")
 
 ### 8. Read it aloud
 
