@@ -279,10 +279,11 @@ const IS_ROOT = /^(:root|html|:host)$/
 const isRoot = (block) => !block.media && block.selector.split(',').some((s) => IS_ROOT.test(s.trim()))
 
 // The attributes, classes and media query a block needs, one set per selector
-// alternative: `[data-theme="dark"] [data-brand="x"]` needs two.
+// alternative: `[data-theme="dark"] [data-brand="x"]` needs two. Quotes are
+// dropped, so `[data-theme=dark]` is the same condition.
 function conditions({ selector, media }) {
-  const bare = selector.replace(/:not\([^)]*\)/g, '').replaceAll("'", '"')
-  return bare.split(/,(?![^(]*\))/).map((s) => new Set([...(s.match(/\[[^\]]+\]|\.[a-z][\w-]*/gi) ?? []), ...(media ? [media] : [])]))
+  const bare = selector.replace(/:not\([^)]*\)/g, '')
+  return bare.split(/,(?![^(]*\))/).map((s) => new Set([...(s.match(/\[[^\]]+\]|\.[a-z][\w-]*/gi) ?? []).map((c) => c.replace(/["'\s]/g, '')), ...(media ? [media] : [])]))
 }
 
 // True when `a` applies wherever `b` does: each alternative of `b` has every

@@ -52,8 +52,10 @@ const PALETTE = 'red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|i
 const COLOR_UTIL = 'bg|text|border(?:-(?:[trblsexy]|bs|be))?|ring|fill|stroke|outline|decoration|accent|caret|divide|placeholder|shadow|from|via|to|inset-ring|ring-offset|inset-shadow|drop-shadow|text-shadow'
 // Utilities with no hyphen or value, so `hidden!` counts and the word `again!` does not.
 const ONE_WORD = 'block|inline|flex|grid|table|contents|hidden|static|fixed|absolute|relative|sticky|visible|invisible|collapse|isolate|italic|underline|uppercase|lowercase|capitalize|truncate|border|rounded|outline|ring|shadow|blur|filter|transition|grow|shrink|resize|container'
-const UTILITY = `(?:-?[a-z]\\w*-[^\\s!"']+|${ONE_WORD})`
-const IMPORTANT_CLASS = new RegExp(`(?<=^|[\\s:"'])(?:!${UTILITY}|${UTILITY}!)(?=[\\s"']|$)`, 'g')
+const HYPHENATED = `-?[a-z]\\w*-(?:\\[[^\\]\\s]*\\]|[^\\s!"'\`[])+`
+const important = (name) => new RegExp(`(?<=^|[\\s:"'\`])(?:!${name}|${name}!)(?=[\\s"'\`]|$)`, 'g')
+const IMPORTANT_HYPHENATED = important(HYPHENATED)
+const IMPORTANT_WORD = important(`(?:${ONE_WORD})`)
 
 const RULES = {
   // `-[` preceded by a utility name, but not an arbitrary variant such as data-[state=open]:
@@ -65,11 +67,17 @@ const RULES = {
   apply: /@apply\b/g,
 }
 
-// In code, `!loading` is a negation and `ref!` an assertion, so only quoted
-// strings are read, and only words shaped like a utility count.
+// In code, `!loading` is a negation and `ref!` an assertion, so only words shaped
+// like a utility count. No identifier has a hyphen, so `!mt-0` counts anywhere.
+// `!hidden` could be either, so it counts only inside a class attribute or a
+// quoted string. Quoted strings are read one line at a time, so a stray quote
+// (`5" pipe`, `/"/g`) cannot hide later lines. Two limits, both for single words
+// only: a stray backtick can hide one in a later template literal, and a
+// `!hidden` negation inside a Vue `:class` counts.
 function countImportant(text) {
-  const strings = text.match(/"[^"]*"|'[^'\n]*'|`[^`]*`/g) ?? []
-  return strings.reduce((n, s) => n + (s.slice(1, -1).match(IMPORTANT_CLASS) ?? []).length, 0)
+  const spans = [/\bclass(?:Name)?\s*=\s*\{?\s*(["'`])[^]*?\1/g, /"[^"\n]*"|'[^'\n]*'|`[^`]*`/g].flatMap((re) => [...text.matchAll(re)].map((m) => [m.index, m.index + m[0].length]))
+  const words = [...text.matchAll(IMPORTANT_WORD)].filter((m) => spans.some(([from, to]) => m.index > from && m.index < to))
+  return words.length + (text.match(IMPORTANT_HYPHENATED) ?? []).length
 }
 
 // Where a rule does not apply: palette only makes sense in class strings, so it

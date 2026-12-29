@@ -50,7 +50,7 @@ Large text, 24px or 18.5px bold and up, needs 3:1 instead of 4.5:1. Do not desig
 node scripts/check-contrast.mjs packages/theme/src/theme.css
 ```
 
-The script reads every `:root`, mode, media query and brand block, resolves `var()` chains, composites alpha over the background, and measures the pairs above. It exits 1 when any pair fails, so it runs in CI. Add pairs your system relies on with `--pair warning-foreground:card`, or `--ui-pair` for the ones that need 3:1.
+The script reads every `:root`, mode, media query and brand block, resolves `var()` chains, composites alpha over the background, and measures the pairs above. It exits 1 when any pair fails, or when a pair you name on the command line cannot be measured, so it runs in CI. Add pairs your system relies on with `--pair warning-foreground:card`, or `--ui-pair` for the ones that need 3:1.
 
 It measures in sRGB after clipping, which is what WCAG and most screens use. A wide-gamut OKLCH value looks a little more saturated on a P3 display than the measured value, and the clipped measure is the conservative one.
 
@@ -74,14 +74,15 @@ Hover and pressed colours derived in CSS stay in step with the base token, so a 
 ```css
 :root {
   --primary: oklch(0.546 0.215 263);
-  --primary-hover: oklch(from var(--primary) calc(l - 0.06) c h);
 }
 
 @theme inline {
   --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
+  --color-primary-hover: oklch(from var(--primary) calc(l - 0.06) c h);
 }
 ```
+
+The expression sits in the inline map, not in `:root`. In `:root` it is worked out once, and a brand or dark area keeps the default hover colour.
 
 Relative colour syntax (`oklch(from ...)`) is Baseline newly available since September 2024 (Safari 18), so it is not in every browser Tailwind v4 supports. For a wider floor, `color-mix(in oklch, var(--primary), black 10%)` has been widely available since November 2025. A derived state still needs measuring: darkening `primary` raises its contrast with white text, lightening it lowers it. The script does not compute `oklch(from ...)` or `color-mix()` and prints those pairs as `skip`, so read the computed colour in a browser and measure that.
 
@@ -135,14 +136,14 @@ Brands are more blocks with the same names. Components never change.
 }
 
 [data-brand="harbor"],
-[data-brand="harbor"] [data-theme="light"] {
+[data-brand="harbor"] [data-theme="light"]:not([data-brand]) {
   --primary: oklch(0.52 0.12 195);
   --primary-foreground: oklch(1 0 0);
 }
 
 [data-brand="harbor"][data-theme="dark"],
-[data-brand="harbor"] [data-theme="dark"],
-[data-theme="dark"] [data-brand="harbor"] {
+[data-brand="harbor"] [data-theme="dark"]:not([data-brand]),
+[data-theme="dark"] [data-brand="harbor"]:not([data-theme]) {
   --primary: oklch(0.78 0.11 195);
   --primary-foreground: oklch(0.13 0.028 262);
 }
@@ -153,7 +154,7 @@ Brands are more blocks with the same names. Components never change.
 }
 ```
 
-The brand selectors cover both nesting orders. Without `[data-brand="harbor"] [data-theme="dark"]`, a dark footer on a harbor page falls back to the default brand.
+The brand selectors handle a dark footer on a harbor page and a harbor panel on a dark page. The `:not()` parts let an element's own attributes win over an ancestor's. CSS cannot ask for the nearest theme, so a harbor panel inside a light area of a dark page still turns dark. Put `data-theme="light"` on the panel too. An element that sets both attributes is always right.
 
 Because the utility map is `@theme inline`, a `data-brand` or `data-theme` attribute on any element re-themes everything inside it: a dark footer, a partner's co-branded panel, a preview of another brand in the admin. Put `bg-background text-foreground` on that element too: text without a colour class inherits the colour already computed on `body`. For a light area inside a dark page, the light values need a selector of their own (`:root, [data-theme="light"]`, as in the starter theme). `dark:` classes still apply in there.
 

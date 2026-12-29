@@ -92,12 +92,12 @@ Claims run again by hand in a scratch folder:
 
 ## Run on 2026-12-29
 
-Node 26.12.1 on Windows, Tailwind CSS 4.3.5. The checker passes, with 7 new checks. Each of the four files they cover was put back to its old version on its own, and the checker failed each time:
+Node 26.12.1 on Windows, Tailwind CSS 4.3.5. The checker passes, with 9 new checks. Each of the four files they cover was put back to its old version on its own, and the checker failed each time:
 
 | Old file | Failures |
 | --- | --- |
-| `check-contrast.mjs` | 5: the light `:root` hidden by a media query, the `:root` inside it, a brand reading a primitive from another file, a dark brand on the dark background, a named pair that cannot be measured |
-| `audit-classes.mjs` | 1: totals `arbitrary 4, palette 3, important 3`, want `5, 5, 2` |
+| `check-contrast.mjs` | 6: the light `:root` hidden by a media query, the `:root` inside it, a brand reading a primitive from another file, a dark brand on the dark background, the same with unquoted attributes, a named pair that cannot be measured |
+| `audit-classes.mjs` | 2: totals `arbitrary 4, palette 3, important 14`, want `5, 5, 10`, and 11 important classes in `quotes.tsx`, want 8 |
 | `inspect.mjs` | 1: the `.storybook` entry with a one-line `@theme` |
 | `templates/theme.css` | 1: reads `var(--color-ring)`, `var(--color-border)`, `var(--color-background)` and `var(--color-foreground)` |
 
@@ -106,6 +106,8 @@ Run by hand in a scratch folder:
 | What | Result |
 | --- | --- |
 | Starter theme in Chromium, a `data-theme="dark"` area in a light page | Before: border `oklch(0.928 0.006 264)` and focus ring `oklch(0.546 0.215 263)`, both the light values. After: `oklch(0.278 0.033 257)` and `oklch(0.714 0.143 254)`. |
+| The brand, hover and alias samples as published, 13 nestings of theme and brand in Chromium | All as the text says, with one brand and with two |
+| `fixtures/app/components/quotes.tsx`: a quote in a regex, `5" pipe`, `Don't`, a template in a template, a class string over two lines, and negations | 8 important classes, as planted. The first version of the fix on 2026-12-29 paired quotes across lines and missed them. |
 | Every `ts` and `tsx` sample, TypeScript 6.0.3 strict | One failure (`cn.ts`), fixed. A planted `variant="nope"` is reported. |
 | ESLint config, 17 planted class strings | The six the text names are reported, and so are `dark:hover:bg-card`, `hover:dark:bg-card` and `!mt-2` after the pattern fix. A `fix` rule rewrites `hover:text-green-700`. |
 | tailwind-merge 3.7.3, cn 0.5.2, tailwind-variants 4.2.2, cva 0.7.1 | Every merge result in components.md holds |

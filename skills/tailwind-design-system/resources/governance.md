@@ -49,7 +49,7 @@ Atlassian's lifecycle is the clearest model: active, then deprecated (a lint war
 
 | Step | Release | What happens |
 | --- | --- | --- |
-| 1. Mark it | Minor | `$deprecated: "Use {color.primary}. Removed in 6.0."` in DTCG. The old CSS variable becomes an alias: `--accent-legacy: var(--primary);`. |
+| 1. Mark it | Minor | `$deprecated: "Use {color.primary}. Removed in 6.0."` in DTCG. The old CSS variable becomes an alias, declared wherever a theme or brand is set: `--accent-legacy: var(--primary);`. |
 | 2. Warn | Same minor | Add the old class to `no-restricted-classes` with a `fix` to the new one. Lint warns, autofix migrates. |
 | 3. Migrate | Following weeks | Teams run `eslint --fix`. Track remaining uses with the audit script or lint output. |
 | 4. Remove | Next major | Delete the alias and the theme key. `no-unknown-classes` now errors on any leftover. |
@@ -58,7 +58,12 @@ Atlassian's lifecycle is the clearest model: active, then deprecated (a lint war
 ```css
 :root {
   --primary: oklch(0.546 0.215 263);
-  /* Deprecated in 5.4, removed in 6.0. Use --primary. */
+}
+
+/* Deprecated in 5.4, removed in 6.0. Use --primary. In :root alone it would keep the light value in a dark area. */
+:root,
+[data-theme],
+[data-brand] {
   --accent-legacy: var(--primary);
 }
 

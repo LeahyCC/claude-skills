@@ -122,7 +122,7 @@ ESLint can do the same job with `--max-warnings` and the restricted rules set to
 node scripts/check-contrast.mjs packages/theme/src/theme.css packages/theme/src/brands/*.css
 ```
 
-It measures every foreground and surface pair in every mode and brand block and exits 1 on a failure. Run it on any PR that touches token files. A token change that breaks contrast in one brand's dark mode is invisible in review and obvious to this script. Details in [color-and-themes.md](./color-and-themes.md#measure-do-not-eyeball).
+It measures every foreground and surface pair in every mode and brand block and exits 1 on a failure, or when a pair named with `--pair` or `--ui-pair` cannot be measured. Run it on any PR that touches token files. A token change that breaks contrast in one brand's dark mode is invisible in review and obvious to this script. Details in [color-and-themes.md](./color-and-themes.md#measure-do-not-eyeball).
 
 ## Visual regression
 

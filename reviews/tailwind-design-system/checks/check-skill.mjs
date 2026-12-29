@@ -182,6 +182,7 @@ const contrast = (args) => spawnSync('node', [script('check-contrast.mjs'), ...a
   expectRatio(':root inside the media query', pair('--foreground', '--background', '@media (prefers-color-scheme: dark) :root'), 21)
   expectRatio('brand using a primitive from another file', pair('--primary-foreground', '--primary', '[data-brand="harbor"]'), 4.96)
   expectRatio('dark brand on the dark background', pair('--primary', '--background', '[data-theme="dark"] [data-brand="harbor"]'), 1.66)
+  expectRatio('dark brand with unquoted attributes', pair('--primary', '--background', '[data-theme=dark] [data-brand=bay]'), 1.66)
   const typo = contrast([modes[0], '--text', '1', '--pair', 'no-such:background'])
   typo.status === 1 ? pass('check-contrast exits 1 on a named pair it cannot measure') : fail('check-contrast must exit 1 on a named pair it cannot measure')
 
@@ -203,10 +204,12 @@ const contrast = (args) => spawnSync('node', [script('check-contrast.mjs'), ...a
 {
   const r = spawnSync('node', [script('audit-classes.mjs'), join(fixtures, 'app'), '--json'], { encoding: 'utf8' })
   const j = JSON.parse(r.stdout)
-  const want = { arbitrary: 5, palette: 5, literal: 5, 'inline-style': 1, important: 2, apply: 1 }
+  const want = { arbitrary: 5, palette: 5, literal: 5, 'inline-style': 1, important: 10, apply: 1 }
   const wrong = Object.entries(want).filter(([k, v]) => (j.totals[k] ?? 0) !== v)
   if (wrong.length) fail(`audit-classes totals ${JSON.stringify(j.totals)}, want ${JSON.stringify(want)}`)
   else pass('audit-classes counts every planted bypass, and no data-[...] or group-[...] variant or !negation')
+  const quotes = j.files.find((f) => f.file.endsWith('quotes.tsx'))?.important
+  quotes === 8 ? pass('audit-classes finds important classes after a stray quote') : fail(`audit-classes finds ${quotes} important classes in quotes.tsx, want 8`)
   const budget = spawnSync('node', [script('audit-classes.mjs'), join(fixtures, 'app'), '--max-palette', '2'], { encoding: 'utf8' })
   budget.status === 1 ? pass('audit-classes exits 1 over budget') : fail('audit-classes must exit 1 over budget')
 

@@ -7,3 +7,8 @@
 [data-theme="dark"] [data-brand="harbor"] {
   --primary: #333;
 }
+
+/* theme.css quotes the attribute. This must still find its dark background. */
+[data-theme=dark] [data-brand=bay] {
+  --primary: #333;
+}

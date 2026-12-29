@@ -95,7 +95,7 @@ lint + audit budgets + contrast + visual and a11y tests in CI
 | `bg-blue-500` renders nothing | The palette is closed, as intended | Use the semantic token. Lint's unknown-class rule makes this an error. |
 | A class built with a template string never appears | Tailwind reads files as text and never sees `bg-${tone}` | A map of complete class strings ([extending-tailwind.md](./resources/extending-tailwind.md#source-inline-and-dynamic-class-names)) |
 | A custom utility changed after a Tailwind upgrade | Core added the same name (`tab-*` in 4.3) | Prefix system utilities |
-| `@apply` fails in a CSS module or a Vue or Svelte style block | That file is compiled without the theme | `@reference` the theme, or plain `var()` |
+| `@apply` fails in a CSS module or a Vue or Svelte style block | That file is compiled without the theme | `@reference` the app's CSS entry (the file that imports Tailwind and the theme), or plain `var()` |
 | Every system token is "unknown" in lint | No `entryPoint`, or a shared config's `cwd` pointing at the shared package | Pass `entryPoint` and `cwd: import.meta.dirname` from each app ([enforcement.md](./resources/enforcement.md#lint)) |
 | Prettier sorts classes oddly or ignores tokens | No `tailwindStylesheet`, or one root config for several apps | One config per package, pointed at a file that imports Tailwind |
 | Utilities cannot override a system component's CSS | System CSS is unlayered | `@layer components` and `:where()` ([architecture.md](./resources/architecture.md#cascade-layers-and-specificity)) |

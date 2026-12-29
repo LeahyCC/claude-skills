@@ -64,7 +64,7 @@ Version 0.1.0. 11 resource files.
 
 `node reviews/tailwind-design-system/checks/check-skill.mjs` installs Tailwind 4.3.5 and:
 
-- compiles every CSS sample except the few marked skip (they need other files), and asserts the classes each one says exist or must not exist
+- compiles every CSS sample except the few marked skip (they need other files, or show a mistake on purpose), and asserts the classes each one says exist or must not exist
 - checks every class in every TSX and HTML sample against the starter theme, so samples cannot use a utility that does not exist
 - runs the contrast script on the starter theme and on colours with known ratios
 - runs the audit and inspect scripts on fixtures with known counts
