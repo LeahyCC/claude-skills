@@ -40,7 +40,7 @@ Version 0.2.0.
 | --- | --- |
 | [layout.md](./resources/layout.md) | The recommended tree, project vs. global, personal files, imports and nested files, MCP scopes, settings scope |
 | [claude-md.md](./resources/claude-md.md) | What to include and skip, tone, when to use `/init`, size, an example shape, `/context all` and `/doctor prompt-audit` |
-| [multi-tool.md](./resources/multi-tool.md) | `AGENTS.md` with `@AGENTS.md`, how Claude Code reads it, the files Codex, Copilot, Gemini CLI, and Cursor read, path-scoped rules per tool |
+| [multi-tool.md](./resources/multi-tool.md) | `AGENTS.md` with `@AGENTS.md`, how Claude Code reads it, the files Codex, Copilot, Gemini CLI, and Cursor read, path-scoped rules per tool, hooks per tool |
 | [enforcement.md](./resources/enforcement.md) | The fix-the-cause ladder, rules, skills, permissions and path anchoring, what deny rules miss, the sandbox, hooks that fail closed, three tested hook examples |
 | [subagents-and-automation.md](./resources/subagents-and-automation.md) | When subagents pay off, read-only reviewers, `/goal`, `claude -p` flags, safe runs on untrusted repos, `.worktreeinclude`, `/clear` |
 

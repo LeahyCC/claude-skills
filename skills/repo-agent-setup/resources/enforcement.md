@@ -40,6 +40,7 @@ Work down this ladder and stop at the first step that works.
 - Use enforcement only for rules with zero exceptions.
 - Keep the enforced set small, because each hook or deny rule will occasionally fire wrongly.
 - "Prefer named exports" has plenty of exceptions, so it stays guidance.
+- One gap: a [mod](https://code.claude.com/docs/en/plugins/mods/overview) that a person installs (v2.1.287 or later) can approve calls a hook would block and some that a deny rule would. The built-in guard against that loads only with managed settings, a `managed-mcp.json`, or a Team or Enterprise login.
 
 ## Rules
 
@@ -94,12 +95,14 @@ The example `settings.json` from the docs:
 | `ask` | Asks you first |
 | `deny` | Blocked. A deny in any settings file beats an allow in any other |
 
+List every env file you have. This example leaves `.env.production` readable, and `Read(.env.*)` would also block `.env.example`.
+
 How a path in a rule is anchored:
 
 | Pattern | Means |
 | --- | --- |
-| `/migrations/**` | From the folder the session started in, which is the repo root when you start Claude there |
-| `./.env` or `.env` | From the current folder |
+| `/migrations/**` | From the folder the session started in, which is the repo root when you start Claude there. In `~/.claude/settings.json` it means `~/.claude/migrations/` instead |
+| `./.env` or `.env` | From the current folder. In a deny or ask rule, a file name or a single folder (`secrets/**`) also matches in every folder below |
 | `//etc/hosts` | An absolute path |
 | `~/.ssh/**` | From your home folder |
 
@@ -114,7 +117,13 @@ When rules apply: deny and ask rules in the committed `.claude/settings.json` ap
 - a script that opens the file (`node dump-env.js`, `python -c ...`)
 - a search over the whole tree (`grep -r KEY .`)
 
-For an OS-level block, turn on the sandbox with `/sandbox`. It limits Claude's shell commands, picks up your `Read` deny rules, and in strict mode stops Claude asking to retry outside it. It runs on macOS, Linux, and WSL2, not on native Windows.
+`Bash` rules match the command as written. `Bash(git push *)` stops `git push origin main`, but not `git -C . push origin main` or `bash -c 'git push origin main'`. To protect a branch, use branch protection on the server.
+
+For an OS-level block, turn on the sandbox with `/sandbox`. It limits Claude's shell commands and picks up your `Read` and `Edit` deny rules, so it stops the script and the search above. It runs on macOS, Linux, and WSL2, not on native Windows.
+
+Turn on strict mode as well (`"sandbox": { "enabled": true, "allowUnsandboxedCommands": false }`). Without it Claude can ask to rerun a blocked command outside the sandbox, and auto mode can approve that with no prompt. The docs say the sandbox catches mistakes and is not a security boundary. For a repo you do not trust, use a container or a virtual machine.
+
+The sandbox fails open. If it cannot start, Claude Code prints a warning and runs shell commands without it, even in strict mode. Linux and WSL2 need the `bubblewrap` and `socat` packages. Add `"failIfUnavailable": true` to make Claude Code refuse to start instead. That also stops it starting on native Windows, so keep it out of a shared `settings.json` if anyone works there. Strict mode in a shared file has a cost there too: Claude's PowerShell commands are refused, while Bash ones run unsandboxed.
 
 A `.claudeignore` file has no effect. Move its entries into `Read` deny rules.
 
@@ -196,17 +205,26 @@ The deny rule alone already stops Claude's file tools. The hook adds a message t
 
 ```js
 // .claude/hooks/block-migrations.mjs
-// Blocks Claude's file tools from writing under <project>/migrations/.
-import { readFileSync } from 'node:fs'
-import { relative, resolve } from 'node:path'
+// Blocks Claude's file tools from writing under migrations/ at the top of the checkout.
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
 
 const input = JSON.parse(readFileSync(0, 'utf8'))
-const file = input.tool_input?.file_path ?? input.tool_input?.notebook_path
-if (!file) process.exit(0)
+const path = input.tool_input?.file_path ?? input.tool_input?.notebook_path
+if (!path) process.exit(0)
 
-const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd()
-const top = relative(root, resolve(root, file)).split(/[\\/]/)[0]
-if (top === 'migrations') {
+const project = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd()
+const file = resolve(project, path)
+
+// After Claude enters a worktree, CLAUDE_PROJECT_DIR still names the main
+// checkout, so also measure from the git root that holds the file. This also
+// blocks migrations/ in a submodule or nested clone, which the deny rule allows.
+let gitRoot = dirname(file)
+while (!existsSync(join(gitRoot, '.git')) && gitRoot !== dirname(gitRoot)) gitRoot = dirname(gitRoot)
+
+// Lower case, because Migrations/ is the same folder on Windows and macOS.
+const top = (root) => relative(root, file).split(/[\\/]/)[0].toLowerCase()
+if (top(project) === 'migrations' || top(gitRoot) === 'migrations') {
   console.error('migrations/ is read-only. Generate a new migration instead: pnpm db:migrate:new <name>')
   process.exit(2)
 }
@@ -214,7 +232,7 @@ if (top === 'migrations') {
 
 The `Stop` hook is the docs' one-liner. While the typecheck fails it exits 2, which sends Claude back to fix it. Claude Code stops honouring the block after 8 continuations in a row with no tool call between them, so it cannot loop forever; change that with `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`. A missing `pnpm` or `tsc` also exits non-zero, so check the command runs on its own first.
 
-The `PostToolUse` formatter is the docs' example. It needs `jq`. A formatter that fails is harmless, so it does not set `onFailure`.
+The `PostToolUse` formatter is the docs' example. It needs `jq`. Without it no file is formatted, and Claude is not told. A formatter that fails is harmless, so it does not set `onFailure`.
 
 ## Test a hook before you commit it
 

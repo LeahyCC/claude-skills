@@ -2,7 +2,7 @@
 
 Every line in `CLAUDE.md` takes a little of Claude's attention on every task. Include only what Claude cannot work out from the code. The same rules apply to `AGENTS.md`; for how the two files fit together, see [multi-tool.md](./multi-tool.md).
 
-Test each line with one question: could Claude find this by reading the code? If yes, cut it.
+Test each line with two questions: could Claude find this by reading the code, and would it go and look? If both are yes, cut it.
 
 ## Include
 
@@ -49,10 +49,10 @@ Wrap thrown errors with `toAppError()` from `src/lib/errors.ts`. Older files thr
 | No docs, no other agent files | `/init`, then mostly remove lines |
 | A README, docs, or another tool's rules | A near-empty file: the commands, plus lines added as Claude gets things wrong |
 
-- Generated files tend to repeat what the code already says. A study of context files (Gloaguen et al., 2026) found model-written ones raised cost without raising success.
+- Generated files tend to repeat what the code already says. A study of context files (Gloaguen et al., 2026) found they raised cost by over 20% on average and did not generally raise success, whether a model or a developer wrote them. Repo overviews did not help.
 - `CLAUDE_CODE_NEW_INIT=1` makes `/init` ask what to set up (CLAUDE.md, skills, hooks) and show a proposal before writing anything.
 - Block-level HTML comments (`<!-- maintainer notes -->`) are stripped before the file reaches Claude, so notes for people cost no context. Comments inside code blocks stay.
-- Stay under 200 lines. That is a ceiling, not a target: many good files are under 60.
+- Stay under 200 lines. That is a ceiling, not a target: HumanLayer keeps its root file under 60.
 - Grow it from failures. When Claude gets something wrong twice, add one line. When the cause is fixed in code, remove the line.
 
 ## Example shape
