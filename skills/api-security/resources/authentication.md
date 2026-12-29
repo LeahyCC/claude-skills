@@ -101,18 +101,19 @@ export const getCurrentUser = cache(async () => {
     if (typeof payload.sub !== 'string' || typeof payload.sid !== 'string') return null
 
     // jwtVerify does not revoke anything. The session row does.
+    // The role comes from the users row, so a demotion counts on the next request.
     const [session] = await db
-      .select()
+      .select({ id: sessions.id, role: users.role })
       .from(sessions)
+      .innerJoin(users, eq(users.id, sessions.userId))
       .where(and(eq(sessions.id, payload.sid), eq(sessions.userId, payload.sub)))
     if (!session) return null
 
-    const role = typeof payload.role === 'string' ? payload.role : 'user'
     return {
       id: payload.sub,
       sessionId: session.id,
-      role,
-      isAdmin: role === 'admin',
+      role: session.role,
+      isAdmin: session.role === 'admin',
     }
   } catch {
     return null  // expired, tampered, or invalid
@@ -126,6 +127,7 @@ export const getCurrentUser = cache(async () => {
 - Never returns raw database user. Returns a minimal object
 - Catches all JWT errors: expired, tampered, malformed
 - Rejects the token when the session row is gone, so logout and password change revoke it
+- Reads the role from the database, not the token. A role in the JWT stays valid until the token expires
 
 ## Session Management
 
@@ -149,7 +151,7 @@ export async function createSession(userId: string) {
   cookieStore.set('session', token, {
     httpOnly: true,       // prevents XSS from reading the cookie
     secure: true,         // HTTPS only
-    sameSite: 'lax',      // prevents CSRF from foreign origins
+    sameSite: 'lax',      // blocks most cross-site sends, not a full CSRF fix
     path: '/',
     maxAge: 60 * 60 * 24, // 24 hours — not weeks
   })
@@ -209,8 +211,7 @@ const token = await new SignJWT({
 // PASS — minimal claims only
 const token = await new SignJWT({
   sub: user.id,
-  sid: session.id,
-  role: user.role,
+  sid: session.id, // look the role up per request, do not carry it here
 })
   .setProtectedHeader({ alg: 'HS256' })
   .setIssuedAt()
@@ -268,6 +269,7 @@ import crypto from 'crypto'
 const hash = crypto.createHash('md5').update(password).digest('hex')  // crackable in seconds
 
 // PASS — Argon2id at the OWASP minimum
+import { randomUUID } from 'node:crypto'
 import argon2 from 'argon2'
 
 export async function hashPassword(password: string): Promise<string> {
@@ -279,8 +281,12 @@ export async function hashPassword(password: string): Promise<string> {
   })
 }
 
-export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  return argon2.verify(hash, password)
+// Checked when the account does not exist, so that answer takes as long as a real one.
+const DUMMY_HASH = hashPassword(randomUUID())
+
+export async function verifyPassword(password: string, hash: string | undefined): Promise<boolean> {
+  const matches = await argon2.verify(hash ?? (await DUMMY_HASH), password)
+  return hash !== undefined && matches
 }
 ```
 
@@ -328,8 +334,14 @@ export async function changePassword(currentPassword: string, newPassword: strin
 if (!user) return { error: 'No account with that email' }
 if (!validPassword) return { error: 'Wrong password' }
 
-// PASS — same message for both cases
+// FAIL: same message, but no hash is checked for a missing account, so it answers faster
 if (!user || !await verifyPassword(password, user.passwordHash)) {
+  return { error: 'Invalid email or password' }
+}
+
+// PASS: same message and the same work for both cases
+const valid = await verifyPassword(password, user?.passwordHash)
+if (!user || !valid) {
   return { error: 'Invalid email or password' }
 }
 ```
@@ -366,12 +378,13 @@ export async function generateResetToken(userId: string): Promise<string> {
   const token = randomBytes(32).toString('base64url')
 
   // One live token per user. A new request replaces the old link.
-  await db.delete(passwordResets).where(eq(passwordResets.userId, userId))
-  await db.insert(passwordResets).values({
-    userId,
-    tokenHash: hashToken(token),
-    expiresAt: new Date(Date.now() + RESET_TTL_MS),
-  })
+  // One upsert, with a unique index on userId. A delete then an insert lets
+  // parallel requests leave several live links.
+  const fresh = { tokenHash: hashToken(token), expiresAt: new Date(Date.now() + RESET_TTL_MS) }
+  await db
+    .insert(passwordResets)
+    .values({ userId, ...fresh })
+    .onConflictDoUpdate({ target: passwordResets.userId, set: fresh })
 
   return token // goes into the email link only. Never stored or logged in plain form
 }
@@ -425,7 +438,12 @@ export async function resetPassword(formData: FormData) {
     token: formData.get('token'),
     password: formData.get('password'),
   })
-  if (!parsed.success) return { error: 'This reset link is invalid or has expired.' }
+  if (!parsed.success) {
+    // The token is not spent yet, so a password that is too short can be fixed and sent again.
+    return parsed.error.issues.some((issue) => issue.path[0] === 'token')
+      ? { error: 'This reset link is invalid or has expired.' }
+      : { error: 'Use a password of 15 to 128 characters.' }
+  }
 
   const userId = await consumeResetToken(parsed.data.token)
   if (!userId) return { error: 'This reset link is invalid or has expired.' }
@@ -519,6 +537,8 @@ const hashCode = (code: string) => createHash('sha256').update(code).digest('hex
 export async function createBackupCodes(userId: string): Promise<string[]> {
   const codes = Array.from({ length: 10 }, () => randomBytes(16).toString('base64url'))
   await db.transaction(async (tx) => {
+    // Lock the user row, or two parallel requests leave two live sets.
+    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('update')
     await tx.delete(backupCodes).where(eq(backupCodes.userId, userId)) // a new set replaces the old
     await tx.insert(backupCodes).values(codes.map((code) => ({ userId, codeHash: hashCode(code) })))
   })

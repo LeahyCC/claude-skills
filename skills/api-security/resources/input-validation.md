@@ -212,17 +212,17 @@ const result = await db.execute(
 )
 
 // PASS — validate against allowlist
-const ALLOWED_SORT_COLUMNS = new Set(['name', 'email', 'createdAt'])
+const SORT_COLUMNS = { name: users.name, email: users.email, createdAt: users.createdAt }
 
 const sortBy = searchParams.get('sort') ?? 'createdAt'
-if (!ALLOWED_SORT_COLUMNS.has(sortBy)) {
+if (!Object.hasOwn(SORT_COLUMNS, sortBy)) {
   return Response.json({ error: 'Invalid sort field' }, { status: 400 })
 }
 
 const result = await db
   .select()
   .from(users)
-  .orderBy(users[sortBy as keyof typeof users])
+  .orderBy(SORT_COLUMNS[sortBy as keyof typeof SORT_COLUMNS])
 ```
 
 ## Command Injection (A05:2025)
@@ -277,7 +277,7 @@ MongoDB builds queries from objects, so string concatenation is rarely the probl
 export async function POST(request: Request) {
   const { email, password } = await request.json()
   const user = await usersCollection.findOne({ email, password: hash(password) })
-  // Body: { "email": { "$ne": null }, ... } matches the first user in the collection
+  // Body: { "email": { "$ne": null }, "password": "123456" } signs in as any user with that password
 }
 
 // FAIL: a reset token lookup with no type check
@@ -296,7 +296,8 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: 'Invalid email or password' }, { status: 400 })
 
   const user = await usersCollection.findOne({ email: parsed.data.email }) // a string, never an object
-  if (!user || !(await verifyPassword(parsed.data.password, user.passwordHash))) {
+  const valid = await verifyPassword(parsed.data.password, user?.passwordHash) // same work with no account
+  if (!user || !valid) {
     return Response.json({ error: 'Invalid email or password' }, { status: 401 })
   }
   // ...
@@ -336,7 +337,7 @@ function Comment({ html }: { html: string }) {
 import { marked } from 'marked'
 
 function Comment({ markdown }: { markdown: string }) {
-  const html = DOMPurify.sanitize(marked.parse(markdown))
+  const html = DOMPurify.sanitize(marked.parse(markdown, { async: false }))
   return <div dangerouslySetInnerHTML={{ __html: html }} />
 }
 ```
@@ -391,7 +392,8 @@ export async function GET(request: Request) {
 ## Common Zod Patterns for API Input
 
 ```tsx
-// Pagination
+// Pagination. Parse Object.fromEntries(url.searchParams), not searchParams.get():
+// get() returns null for a missing key, and z.coerce turns null into 0, or 1970 for a date.
 const PaginationSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
@@ -405,9 +407,9 @@ const SearchSchema = z.object({
 
 // File upload metadata. These are the client's claims. Check the bytes too: file-uploads.md
 const UploadSchema = z.object({
-  filename: z.string().max(255).regex(/^[a-zA-Z0-9._-]+$/),
+  filename: z.string().max(255).regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/),
   contentType: z.enum(['image/jpeg', 'image/png', 'image/webp', 'application/pdf']),
-  size: z.number().int().max(10 * 1024 * 1024),  // 10MB max
+  size: z.number().int().min(1).max(10 * 1024 * 1024),  // 10MB max
 })
 
 // Date range

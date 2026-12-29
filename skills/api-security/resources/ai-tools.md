@@ -316,7 +316,7 @@ grep -rln "generateText\|streamText\|ToolLoopAgent" --include="*.ts" | \
 grep -rn "execSync\|exec(\|spawn(\|eval(" --include="*.ts" | grep -E "lib/ai|tool"
 
 # MCP client taking a URL or token from the request
-grep -rn "createMCPClient" --include="*.ts" -A 20 | grep -E "request.json|searchParams|headers.get"
+grep -rln "createMCPClient" --include="*.ts" | xargs grep -nE "request.json|searchParams|headers.get"
 
 # Approvals without the signing secret
 grep -rln "toolApproval" --include="*.ts" | xargs grep -L "experimental_toolApprovalSecret"
@@ -328,7 +328,7 @@ grep -rn "userConfirmed\|user_confirmed" --include="*.ts"
 grep -rn "mcpClient.tools()" --include="*.ts"
 
 # Stdio MCP on a route
-grep -rn "StdioClientTransport" --include="*.ts"
+grep -rn "StdioClientTransport\|StdioMCPTransport" --include="*.ts"
 ```
 
 ## What this file does not cover
@@ -343,7 +343,7 @@ Training-data poisoning, embedding stores, and "the model stated a fact that is 
 - [AI SDK `tool()`](https://ai-sdk.dev/docs/reference/ai-sdk-core/tool)
 - [AI SDK tool approvals](https://ai-sdk.dev/docs/agents/tool-approvals)
 - [AI SDK MCP tools](https://ai-sdk.dev/docs/ai-sdk-core/mcp-tools)
-- [MCP security best practices](https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices)
+- [MCP security best practices](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices)
 - [OWASP AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) (approval must match the actor and be spent once)
 - [OWASP MCP Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/MCP_Security_Cheat_Sheet.html) (pin annotations, not only the description)
 - [Vercel: security for durable agent harnesses](https://vercel.com/docs/agent-harnesses/security)

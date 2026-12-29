@@ -1,14 +1,46 @@
 # Sources
 
-Checked 2026-12-17. When a file changes, update its row here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
+Checked 2026-12-29. When a file changes, update its row here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
 
 ## Contents
 
+- Review record, 2026-12-29: samples run
 - Review record, 2026-12-17
 - Sources checked
-- How it was checked
-- Not rechecked
+- How it was checked, 2026-12-17
+- Not checked
 - Earlier records
+
+## Review record, 2026-12-29: samples run
+
+The 2026-12-17 pass read the samples. This one ran them, with hostile and parallel input, and checked each finding a second time before changing text.
+
+| Section | What was wrong | Now | Proof |
+| --- | --- | --- | --- |
+| supply-chain.md: secret scanning | `npx trufflehog` and `npx gitleaks`, one of them in the CI sample. On npm, `trufflehog` is a Reddit search tool by someone else and `gitleaks` 1.0.0 has no command. `detect` and `protect` are deprecated | Real binaries, `gitleaks git`, the official container in CI | `npm view`, `npx` run in a clean container, [Gitleaks README](https://github.com/gitleaks/gitleaks), [TruffleHog README](https://github.com/trufflesecurity/trufflehog) |
+| supply-chain.md: `register()` | Said a throw keeps a bad deploy off traffic. `next start` stays up and answers 500 | Catch and `process.exit(1)`. Also says a build needs the variables | Next.js 16.5.3 run |
+| supply-chain.md: env schema | Only `sk_` keys passed, so a limited `rk_` key stopped the build | Both accepted | Build run, [Stripe keys](https://docs.stripe.com/keys) |
+| supply-chain.md: checklist, CLI, grep | `npm ci` was said to stop a modified lockfile. `vercel env add NAME production preview` is not a documented form. The `NEXT_PUBLIC_` grep missed `.env.local` | Corrected. Added install scripts, which npm 12 blocks by default | [npm config](https://docs.npmjs.com/cli/v12/using-npm/config), [Vercel env](https://vercel.com/docs/cli/env), both run |
+| rate-limiting.md: login | The count was read first and spent after the check, so 60 parallel guesses all got through. Over the limit, the right password was refused and no code accepted a CAPTCHA, which is the lockout the text warns about | Spend first, clear on success, accept a solved CAPTCHA | Postgres 18 and Redis 8 run, [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) |
+| rate-limiting.md: reset request | IP limit only, and a real account waited for the email to send | Also limited per account, sent in `after()` | [Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html), run |
+| authentication.md: `getCurrentUser` | The role came from the JWT. `createSession` never puts one there, so an admin was not an admin, and a token that had one kept it after a demotion | Role read from the users row | Run, [ASVS 5.0 8.3.2](https://github.com/OWASP/ASVS/blob/master/5.0/en/0x17-V8-Authorization.md) |
+| authentication.md, and three login samples | No hash was checked for an unknown account: median 5.8 ms against 23.9 ms | `verifyPassword` checks a dummy hash: 20.6 ms against 21.1 ms | Run, Authentication sheet ("quick exit") |
+| authentication.md: reset tokens | Ten parallel requests left ten live links. A short password was reported as a bad link | One upsert on a unique `userId`. Separate message | Run |
+| authentication.md: backup codes | Four parallel calls left 40 live codes | Locks the user row | Run |
+| data-exposure.md: pagination | With no query, `get()` gives null, coerced to 0, so the sample threw | Parses `Object.fromEntries`, answers 400 on bad input | Run on Zod 4.6.7 |
+| data-exposure.md: select, error leak | `const users = ... from(users)` does not compile. The leaked message was not what Drizzle returns | Renamed. Shows the real message | `tsc`, run on drizzle-orm 0.45.4 |
+| input-validation.md | The sort and `marked` samples did not compile. `{ $ne: null }` was said to match the first user, but the password still has to match. `UploadSchema` took `..` and -1 | Corrected | `tsc`, run on MongoDB 8 |
+| security-headers.md: CSP hosts | The Google, Stripe and Clerk lists were missing required hosts | Copied from each vendor | [Google](https://developers.google.com/tag-platform/security/guides/csp), [Stripe](https://docs.stripe.com/security/guide), [Clerk](https://clerk.com/docs/guides/secure/best-practices/csp-headers), `@vercel/analytics` 2.0.1 source |
+| security-headers.md: `__Host-` | `cookies().delete('__Host-session')` leaves the cookie in the browser | Delete with `secure` and `path` | Chromium run |
+| security-headers.md, access-control.md: CORS | No `Vary: Origin` on answers that depend on `Origin` | Added | [MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin) |
+| ssrf-and-logging.md: deny list | 100.100.100.200, the Alibaba Cloud metadata address, was allowed | Added 100.64/10, 192.0.0/24, 198.18/15 and 240/4 | Run, [IANA registry](https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml), [Alibaba Cloud](https://www.alibabacloud.com/help/en/ecs/user-guide/view-instance-metadata) |
+| ssrf-and-logging.md: other samples | `createWebhook` had no session check and did not compile. A repeated `?redirect=` threw. `log()` let details replace `level` and `event`. `vercel logs <url>` is not a documented form | Corrected | `tsc`, run, [Vercel logs](https://vercel.com/docs/cli/logs) |
+| file-uploads.md | Missed that Next.js 16 cuts a body at 10 MB when `proxy.ts` exists. S3 cannot set `nosniff` from a presigned URL | Both added | Next.js run, [proxyClientMaxBodySize](https://nextjs.org/docs/app/api-reference/config/next-config-js/proxyClientMaxBodySize), [GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html) |
+| access-control.md, ai-tools.md: ids, greps, link | CUID v1 is deprecated for leaking information. Two greps missed the FAIL samples in their own file. The MCP link was one revision old | CUID2. Greps fixed. Link is 2026-07-28 | Greps run on the FAIL samples, [MCP changelog](https://modelcontextprotocol.io/specification/2026-07-28/changelog) |
+
+**Right as written.** TOTP (all six RFC 6238 SHA-1 vectors, replay, 5 parallel tries, hostile codes), reset and backup codes spent once under 20 parallel requests, the ticket reservation lock, tool approval (forged, tampered, copied to another user, replayed, 10 parallel), MCP pinning, `isTrustedRequest`, `readCappedForm`, `saveUpload`, the Stripe webhook, path traversal, `SafeLink`, the nonce CSP, and the Server Action origin rules.
+
+**How it was run.** Node 26.12.1 on Windows, TypeScript 7.1.2. Every `ts` and `tsx` block was extracted from the markdown and type checked against the real packages, with a planted error to prove the check works. The modules were then assembled from the same text and run: 261 assertions, all passing after the edits. Versions: next 16.5.3, react 19.3.1, zod 4.6.7, ai 7.1.22, @ai-sdk/mcp 2.0.122, @upstash/ratelimit 2.2.4, undici 8.14.1, jose 6.3.1, argon2 0.45.3, stripe 23.4.0, drizzle-orm 0.45.4, @clerk/nextjs 7.15.3. Postgres 18, Redis 8 and MongoDB 8 ran in containers. The CSP, cookie, origin, body limit and startup claims ran on a built Next.js app, with Chromium. `next/headers`, `next/server` and `next/navigation` were stubbed in the unit runs. Mail, CAPTCHA, storage and the model were stubs.
 
 ## Review record, 2026-12-17
 
@@ -53,18 +85,20 @@ KEEP, REVISE, ADD or REMOVE per section, with the source read on 2026-12-17.
 
 Advisories read in full and applied: GHSA-v3w4-h9c5-whmh, GHSA-rq6j-fh97-5944, GHSA-88fg-wmqf-r2vf. GHSA-4f2j-f7g9-g3gf (Server Action redirect chains leak Vercel platform credentials, fixed in 16.5.2 and 15.5.31) has no workaround, so it needs no skill text beyond staying on a patched release. The other December advisories (image optimization, Turbopack fonts, prefetch XSS) are about the framework, not API code, and are out of scope.
 
-## How it was checked
+## How it was checked, 2026-12-17
 
 - Every external link in the skill was fetched. Six had moved or died and were fixed. A few return 403 to scripts (securityheaders.com, js.stripe.com, socket.dev) and were left.
 - The `safeFetch` sample ran on Node 26.12 with undici 8.14.1: `localhost` was refused by the pinned lookup, `example.com` returned 200, and the IPv4-mapped and NAT64 literals were refused by `validateUrl`. A `BlockList` check showed the NAT64 rules match the metadata address in NAT64 form.
 - The Server Action origin behaviour was read in `action-handler.ts` at tag v16.5.3.
 - The `ai` 7.1.14 tarball was unpacked into its own folder and its docs and changelog read. Nothing from it was run.
 
-## Not rechecked
+## Not checked
 
-- CSP source lists for Google Analytics, Stripe, Vercel Analytics and Clerk.
-- Postgres locking and aggregate behaviour in data-exposure.md, Drizzle and node-postgres behaviour (nothing in the sources above touches them).
-- The TOTP, backup-code, reset and approval samples were read against their APIs, not run. No Next app, WebAuthn library, Mongo server, upload pipeline or MCP server was run.
+- Anything that needs an account: `vercel env add` and `vercel logs` against a project, a real CAPTCHA, Stripe, Clerk, S3 or model provider. The Clerk sample was type checked only.
+- The CSP host lists were compared with the vendor pages, not loaded in a browser with each vendor's script.
+- The approval button was type checked, not clicked in a running `useChat` app. The MCP server was a small local one, not a third party's.
+- Key rotation and rolling deploys of the Server Actions key, a GraphQL server, and WebAuthn (the skill has no sample for either of the last two).
+- securityheaders.com and socket.dev return 403 to scripts.
 - No model benchmark was run. Test prompts for the new text are in [reviews/api-security/tasks.md](../../reviews/api-security/tasks.md).
 
 ## Earlier records

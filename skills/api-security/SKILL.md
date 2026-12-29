@@ -116,7 +116,7 @@ Notice: the PASS version doesn't accept `userId` as a parameter — it derives i
 | Are login failures counted per account as well as per IP? | Add a per-account limiter that slows, not locks | [Rate Limiting](resources/rate-limiting.md) |
 | Are reset tokens random, hashed, single use, and short-lived? | Use `generateResetToken` and `consumeResetToken` | [Authentication](resources/authentication.md) |
 | Do state-changing Route Handlers reject cross-site requests? | Check `Sec-Fetch-Site`, then `Origin` | [Security Headers](resources/security-headers.md) |
-| Does the app refuse to start with a missing secret? | Zod-parse `process.env` from `instrumentation.ts` | [Supply Chain](resources/supply-chain.md) |
+| Does the app refuse to start with a missing secret? | Zod-parse `process.env` from `instrumentation.ts`, and exit if it fails | [Supply Chain](resources/supply-chain.md) |
 
 ## OWASP API Security Top 10 (2023): Full Mapping
 

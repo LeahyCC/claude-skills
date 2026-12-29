@@ -44,16 +44,20 @@ import dns from 'node:dns'
 import net from 'node:net'
 import { Agent, fetch, type RequestInit } from 'undici'
 
-// OWASP SSRF minimum deny list, plus 169.254.0.0/16 (link-local and cloud metadata).
+// The OWASP SSRF deny list, plus more IPv4 blocks IANA lists as not globally reachable.
 // Add any other ranges your own network uses.
 const blocked = new net.BlockList()
 blocked.addSubnet('0.0.0.0', 8, 'ipv4')
 blocked.addSubnet('10.0.0.0', 8, 'ipv4')
+blocked.addSubnet('100.64.0.0', 10, 'ipv4') // shared space. Alibaba Cloud metadata is 100.100.100.200
 blocked.addSubnet('127.0.0.0', 8, 'ipv4')
 blocked.addSubnet('169.254.0.0', 16, 'ipv4') // 169.254.169.254 metadata
 blocked.addSubnet('172.16.0.0', 12, 'ipv4')
+blocked.addSubnet('192.0.0.0', 24, 'ipv4')
 blocked.addSubnet('192.168.0.0', 16, 'ipv4')
+blocked.addSubnet('198.18.0.0', 15, 'ipv4') // benchmarking
 blocked.addSubnet('224.0.0.0', 4, 'ipv4')
+blocked.addSubnet('240.0.0.0', 4, 'ipv4') // reserved, and broadcast
 blocked.addSubnet('::', 128, 'ipv6')
 blocked.addSubnet('::1', 128, 'ipv6')
 blocked.addSubnet('fc00::', 7, 'ipv6') // unique local
@@ -176,6 +180,9 @@ export async function createWebhook(url: string) {
 
 // PASS: validate, then test through the pinned fetch
 export async function createWebhook(input: string) {
+  const user = await getCurrentUser()
+  if (!user) throw new Error('Unauthorized')
+
   const url = validateUrl(input) // no allowlist: any public HTTPS host
   if (!url) return { error: 'Invalid webhook URL. Must be HTTPS.' }
 
@@ -206,9 +213,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
 // PASS — exact path only. startsWith('/dashboard') also matches /dashboard-extra.
 const ALLOWED_REDIRECT_PATHS = new Set(['/dashboard', '/settings', '/profile'])
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ redirect: string }> }) {
+// A repeated ?redirect= arrives as an array.
+export default async function Page({ searchParams }: { searchParams: Promise<{ redirect?: string | string[] }> }) {
   const { redirect: target } = await searchParams
-  const path = (target ?? '').split(/[?#]/)[0]
+  const path = typeof target === 'string' ? target.split(/[?#]/)[0] : ''
 
   // Reject protocol-relative (//) and backslash. Redirect only a path in the set.
   if (!path || path.includes('\\') || path.startsWith('//') || !ALLOWED_REDIRECT_PATHS.has(path)) {
@@ -278,10 +286,10 @@ interface LogEntry {
 
 export function log(level: LogLevel, event: string, details?: Record<string, unknown>) {
   const entry: LogEntry = {
+    ...details, // first, so a key in details cannot replace level, event or timestamp
     level,
     event,
     timestamp: new Date().toISOString(),
-    ...details,
   }
 
   // Structured JSON — parseable by log aggregators
@@ -312,7 +320,8 @@ export async function login(email: string, password: string) {
   const ip = await getClientIp()
 
   const [user] = await db.select().from(users).where(eq(users.email, email))
-  if (!user || !await verifyPassword(password, user.passwordHash)) {
+  const valid = await verifyPassword(password, user?.passwordHash)
+  if (!user || !valid) {
     securityLog('auth.login.failed', {
       ip,
       email,  // OK to log email (not password)
@@ -405,7 +414,7 @@ Integration with observability platforms:
 
 ```tsx
 // Vercel captures console.log from Functions.
-// Read them with: vercel logs <deployment-url>
+// Read them with: vercel logs --deployment <deployment-url>
 //
 // Drains are not a vercel.json property. Add them in Team Settings → Drains.
 // Pro and Enterprise: https://vercel.com/docs/drains
@@ -438,6 +447,7 @@ grep -rn "console.log\|console.error" --include="*.ts" | grep -i "password\|toke
 - [OWASP A09:2025 — Security Logging and Alerting Failures](https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/)
 - [OWASP Logging Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 - [OWASP SSRF Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html)
+- [IANA IPv4 Special-Purpose Address Registry](https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml)
 - [Node.js `net.BlockList` and the `lookup` connect option](https://nodejs.org/docs/latest-v26.x/api/net.html)
 - [Node.js `dns.lookup`](https://nodejs.org/docs/latest-v26.x/api/dns.html)
 - [undici Client `connect` options](https://github.com/nodejs/undici/blob/main/docs/docs/api/Client.md)
