@@ -13,8 +13,9 @@ import { NextResponse } from 'next/server'
 
 export function proxy(request: NextRequest) {
   const destination = request.nextUrl.clone()
-  // The matcher also hits bare /legacy, so replace without a trailing slash or it redirects to itself.
-  destination.pathname = destination.pathname.replace('/legacy', '/docs')
+  // Replace the whole first segment: the matcher also hits bare /legacy and encoded
+  // forms such as /%6cegacy, and an unchanged path redirects to itself.
+  destination.pathname = destination.pathname.replace(/^\/[^/]+/, '/docs')
   return NextResponse.redirect(destination)
 }
 
