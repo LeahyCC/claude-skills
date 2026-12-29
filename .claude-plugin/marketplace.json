@@ -1,6 +1,6 @@
 {
   "name": "leahycc-skills",
-  "description": "Claude Code skills checked against the spec for each domain.",
+  "description": "Skills for developers who ship with AI agents. They help your agent catch stale APIs, weak tests, security holes and broken accessibility.",
   "owner": {
     "name": "Colin Leahy",
     "url": "https://github.com/LeahyCC"
