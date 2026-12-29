@@ -199,8 +199,9 @@ function CheckoutConfirmation({ order }) {
   )
 }
 
-// Confirmed — require explicit confirmation for destructive actions
-<AlertDialog>
+// Confirmed: require explicit confirmation for destructive actions.
+// Base UI's AlertDialogAction doesn't close the dialog, so onClick does it.
+<AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogTrigger asChild>
     <Button variant="destructive">Delete account</Button>
   </AlertDialogTrigger>
@@ -214,7 +215,7 @@ function CheckoutConfirmation({ order }) {
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel>Cancel</AlertDialogCancel>
-      <AlertDialogAction onClick={deleteAccount}>
+      <AlertDialogAction onClick={() => { deleteAccount(); setOpen(false) }}>
         Yes, delete my account
       </AlertDialogAction>
     </AlertDialogFooter>
