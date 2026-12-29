@@ -17,7 +17,7 @@ function run(file, ...flags) {
   try {
     return { code: 0, out: execFileSync('node', [script, fixture(file), ...flags], { encoding: 'utf8' }) }
   } catch (err) {
-    return { code: err.status, out: String(err.stdout) }
+    return { code: err.status, out: String(err.stdout), err: String(err.stderr) }
   }
 }
 
@@ -77,6 +77,40 @@ check('runtime array struct', () => {
   const out = run('spec-light-storage.wgsl').out
   assert.match(out, /struct PointLight\s+size 32/)
   assert.match(out, /struct LightStorage\s+size 16 \+ 32 per array element/)
+})
+
+// Offsets confirmed on a GPU: a shader wrote a marker into each member.
+check('suffixed and hex @align and @size, and a block opener in a line comment', () => {
+  const s = parse(run('literals-and-comments.wgsl').out)
+  assert.deepEqual(s.Lit, { size: 96, members: { a: 0, b: 16, c: 20, d: 64, e: 68 } })
+  assert.deepEqual(s.Com, { size: 32, members: { a: 0, b: 16, c: 28 } })
+})
+
+// The outer stride is 16, but the inner array<f32, 4> has stride 4, which naga rejects too.
+check('uniform rules reach arrays inside arrays', () => {
+  const r = run('nested-array.wgsl', '--uniform')
+  assert.equal(r.code, 1)
+  assert.match(r.out, /cells: array stride 4 is not a multiple of 16/)
+})
+
+// Printing a guess would be worse than stopping.
+check('refuses an @align it cannot read or that is not a power of 2, and an @size below the type size', () => {
+  const r = run('refused-attributes.wgsl')
+  assert.equal(r.code, 1)
+  assert.doesNotMatch(r.out, /struct/)
+})
+
+// The second struct L is inside a nested comment, so the first one must win.
+check('nested block comments, and each comment kind inside the other', () => {
+  const s = parse(run('nested-comments.wgsl').out)
+  assert.deepEqual(s, { L: { size: 8, members: { p: 0, r: 4 } }, M: { size: 32, members: { p: 0, r: 16 } } })
+})
+
+check('an unclosed block comment stops with the line it opened on', () => {
+  const r = run('unclosed-comment.wgsl')
+  assert.equal(r.code, 1)
+  assert.equal(r.out, '')
+  assert.match(r.err, /^line 3: /)
 })
 
 let failed = 0

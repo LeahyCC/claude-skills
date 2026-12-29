@@ -71,6 +71,8 @@ function createPassTimer(device: GPUDevice) {
         // Values can go backwards. Drop those samples.
         if (end > start) lastMs = Number(end - start) / 1e6
         readback.unmap()
+      }, () => {
+        // The device was lost or destroyed mid-read. Skip the sample.
       })
     },
 
@@ -97,7 +99,7 @@ Keep `resolve()`, `submit()`, and `read()` in the same synchronous block, as abo
 ## Reading the numbers
 
 - **Units are nanoseconds**, as 64-bit unsigned integers.
-- **Precision is reduced on purpose.** The spec requires it, as with other high-resolution timers. Chrome quantizes to 100 microseconds. Its `chrome://flags/#enable-webgpu-developer-features` flag turns that off for local profiling.
+- **Precision is reduced on purpose.** The spec requires it, as with other high-resolution timers. Chrome's docs say 100 microseconds. In practice it clears the low 16 bits, so values step by 65.536 microseconds. Its `chrome://flags/#enable-webgpu-developer-features` flag turns that off for local profiling.
 - **Values can be negative or out of order.** Drop any sample where end is not after start.
 - **A pass shorter than the quantum reads as zero.** A small compute pass run through Dawn on an Apple GPU gave identical start and end values, and the sketch above dropped the sample. Time a group of passes together, or turn on developer features.
 - **Average many frames.** One pass sample is noise. Report a median and a high percentile.

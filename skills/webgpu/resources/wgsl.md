@@ -78,7 +78,7 @@ struct Light  size 32  align 16
      28  range: f32  size 4 align 4  [f32 index 7]
 ```
 
-It follows the WGSL layout rules and matches the spec's worked examples. It exits non-zero on a uniform-rule or `@align` error, so it can run in CI. Write the offsets in a comment next to every struct shared with the CPU.
+It follows the WGSL layout rules and matches the spec's worked examples. It exits non-zero on a uniform-rule or `@align` error, so it can run in CI. It also stops on an `@align`, `@size`, or array count that is not a literal number. Put the number in to get the offsets. Write the offsets in a comment next to every struct shared with the CPU.
 
 ### Uniform buffers are stricter
 
@@ -170,7 +170,7 @@ Subgroups shipped in Chrome 134 and Safari 27.3. Treat them as optional: request
 ## Precision and limits
 
 - **f32 is not exact IEEE.** Add, subtract, and multiply round correctly. Division is within 2.5 ULP. Built-ins have their own error bounds.
-- **No inf or NaN you can count on.** Runtime results that would be inf or NaN are indeterminate. Do not test for NaN to detect a bad value. Clamp the input instead.
+- **No inf or NaN you can count on.** The compiler may assume they never happen, and a runtime result that would be one is a dynamic error: the rest of the shader can misbehave, not only that value. Do not test for NaN to detect a bad value. Clamp the input instead.
 - **Integer divide by zero returns the dividend** at runtime. With constant operands it is a compile error.
 - **No recursion.**
 - **No 64-bit types.** No `f64`, no `i64`. Split a 64-bit value into two `u32`.

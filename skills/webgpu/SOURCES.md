@@ -1,14 +1,43 @@
 # Sources
 
-Checked 2026-12-17. When a file changes, update its row here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
+Checked 2026-12-29. When a file changes, update its row here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
 
 ## Contents
 
+- Review record, 2026-12-29
 - Review record, 2026-12-17
 - By file
 - How the code was checked
 - Not confirmed from a primary source
 - Overlap
+
+## Review record, 2026-12-29
+
+Every claim was checked again, or is listed under "Not confirmed" below, and every code block was run. Sources are the specs at gpuweb commit `375fd01` (28 December 2026). Only sections that changed are listed. Where this record and the one below disagree, this one wins.
+
+| Section | What was wrong, and what it says now | Source |
+| --- | --- | --- |
+| scripts/wgsl-layout.mjs | Printed wrong offsets, with exit 0, for `@align(16u)`, `@align(0x20)` and `@align(N)`, and read commented-out code: a `/*` inside a `//` comment hid members, and a nested block comment let an old struct replace the real one. Accepted `@align(12)` and `@align(0)`. Missed a bad inner stride in an array of arrays. It now reads literals with a suffix or in hex, stops on anything else and on an `@align` that is not a power of 2, follows nested comments, stops on an unclosed one, and checks every array level. Five self-test cases added. | WGSL comments, `align`, memory layout and address space layout constraints. GPU and naga runs below. |
+| errors-and-device-loss.md: `startGpu` | `stop()` during a recovery left a live device. So did a loss while the first `build` was still running, whether that `build` then resolved or rejected, and a `build` that failed for its own reasons. A rejected `requestDevice()` in a recovery was an unhandled rejection and never reached `onFatal`. Now a `build` that fails because of a loss leaves the recovery to finish, any other failure destroys the device and is reported once, and nothing is reported after `stop()`. | Run below |
+| errors-and-device-loss.md and SKILL.md: after loss | "Every call is a no-op" missed `mapAsync()`, which rejects. | [WebGPU editor's draft](https://gpuweb.github.io/gpuweb/), Errors & Debugging. Run below |
+| errors-and-device-loss.md: testing | `chrome://gpucrash` now confirmed. Added `Browser.crashGpuProcess` for scripts. | Run below |
+| buffers-and-textures.md: detached view | The FAIL comment said `TypeError`. Reading a detached view gives `undefined` and throws nothing. | Run below |
+| buffers-and-textures.md: alignment | Added two missing rules: `mapAsync` and `getMappedRange` offsets are multiples of 8, `copyBufferToBuffer` offsets and size are multiples of 4. | [WebGPU editor's draft](https://gpuweb.github.io/gpuweb/), `mapAsync`, `getMappedRange`, `copyBufferToBuffer`. Run below |
+| canvas.md: texture expiry | Said the texture lasts until the next rendering update. The spec lets it expire in the next task, and Chrome does. | [WebGPU editor's draft](https://gpuweb.github.io/gpuweb/), `getCurrentTexture` note. Run below |
+| canvas.md: size and React | The component drew its first frame before the scene had been sized, and painted a blank canvas on every resize step. It now draws from the observer. | [WebGPU editor's draft](https://gpuweb.github.io/gpuweb/), canvas context sizing. Run below |
+| canvas.md: `usage` | Added that setting it drops the default `RENDER_ATTACHMENT`. | [WebGPU editor's draft](https://gpuweb.github.io/gpuweb/), `GPUCanvasConfiguration` |
+| compute.md: bounds | 1000 elements in groups of 64 leaves 24 extra invocations, not 36. | Arithmetic: 16 x 64 - 1000 |
+| compute.md: `linear_indexing` | Chrome 148, not 147. The post covers both versions. | [Chrome Status](https://chromestatus.com/features#webgpu), [BCD `WGSLLanguageFeatures.json`](https://github.com/mdn/browser-compat-data/blob/main/api/WGSLLanguageFeatures.json) |
+| compute.md: atomics | "Only" `u32` and `i32` is out of date. `atomic-vec2u-min-max` adds `atomic<vec2u>`. | [Chrome 157-160](https://developer.chrome.com/blog/new-in-webgpu-157-160), WGSL atomic types. Run below |
+| pipelines.md: immediates | Chrome 150, not 149. | Chrome Status, [BCD `GPURenderPassEncoder.json`](https://github.com/mdn/browser-compat-data/blob/main/api/GPURenderPassEncoder.json) |
+| render-basics.md: texture origin | Said WebGL puts the bottom row of an image at (0, 0). It puts the top row there, as WebGPU does, unless `UNPACK_FLIP_Y_WEBGL` is set. What differs is a texture you rendered to, so that has its own row. | [WebGL 1.0 spec](https://registry.khronos.org/webgl/specs/latest/1.0/), `texImage2D`. Run below |
+| setup.md: compatibility mode | Told readers to check `adapter.features`. A desktop adapter lists `core-features-and-limits` while its device has compatibility limits. Check the device, and request the feature to get core. | [WebGPU editor's draft](https://gpuweb.github.io/gpuweb/), "a new device". [Chrome 146](https://developer.chrome.com/blog/new-in-webgpu-146). Run below |
+| wgsl.md: inf and NaN | "Indeterminate" is out of date. Since 14 December 2026 it is a dynamic error, which can affect the rest of the shader. | [gpuweb pull 11112](https://github.com/gpuweb/gpuweb/pull/11112) |
+| profiling.md: quantization | Chrome's page says 100 microseconds. Measured steps are 65,536 ns, and Dawn's mask is `0xFFFF0000`. | [Dawn `Constants.h`](https://github.com/google/dawn/blob/main/src/dawn/common/Constants.h). Run below |
+| profiling.md: timer sketch | Destroying the device mid-read was an unhandled rejection. Now handled. | Run below |
+| debugging-and-testing.md: Dawn test | `create([])` was not kept, and Node crashed in 3 of 3 runs. The package's README says Dawn lives only as long as that object. Keeping it passes 3 of 3. | [node-webgpu README](https://github.com/dawn-gpu/node-webgpu), Lifetime. Run below |
+| debugging-and-testing.md: headless | Without `channel: 'chromium'` Playwright starts its headless shell, not Chrome. Also says the flags are for Linux. | [Playwright browsers](https://playwright.dev/docs/browsers). Run below |
+| debugging-and-testing.md: TypeScript | 7.1.2 has the usage constants. 6.0.3 and 7.0.2 do not. None has `setImmediates`. | `lib.dom.d.ts` in each release |
 
 ## Review record, 2026-12-17
 
@@ -67,6 +96,27 @@ KEEP, REVISE, ADD, or REMOVE per section, with the source checked on 2026-12-17.
 
 ## How the code was checked
 
+### 2026-12-29, on Windows with an NVIDIA GPU
+
+Chromium 161.0.8219.4 (Playwright 1.66.1, full browser, headless), Edge 159, Node 26, `webgpu` 0.6.2, naga 31.0.1. The TypeScript and WGSL blocks were taken word for word from the markdown and wrapped in the declarations they assume.
+
+| Check | Result |
+| --- | --- |
+| Every TypeScript block, `tsc --strict` 7.1.2 and 6.0.3 with `@webgpu/types` 0.1.74 | Pass. A misspelled property fails it. |
+| 31 page samples covering every TypeScript and WGSL block except the Dawn test and the launch sample, in Chromium and in Edge. Results were read back as pixels or buffer values. | Same result in both, apart from timer values. The faults above came from these and from seven harder tests. All pass after the fixes. |
+| FAIL examples: mappable storage buffer, cached canvas texture, shared auto layout, truncated dispatch, packed `vec3`, `textureSample` in a branch, view after `unmap()` | Each fails for the reason given, except the last, now corrected |
+| React component under Strict Mode | One live device while mounted, none after unmount, loop stopped |
+| Worker example | Ten frames drawn, pixels seen on the main page |
+| Immediates, transient attachments, MSAA, depth, blending, video frames | Correct pixels, no errors |
+| 85 single-rule probes (limits, alignment, immediates, transient, WGSL errors, calls after `destroy()`) | Match the text, except the rows above |
+| GPU process crash, by `chrome://gpucrash` and by `Browser.crashGpuProcess` | `lost` resolved with `'unknown'` and `startGpu` rebuilt |
+| `startGpu` when `build` rejects, in Chromium and Edge: a real GPU process crash while the first `build` awaited `mapAsync()`, and seven simulated cases (loss or its own error, first build or recovery, `stop()` in between, the retry cap) | One live device after a recovery, none after `stop()` or a reported failure |
+| Texture origin in WebGL2 and WebGPU, uploaded and rendered | As the new table says |
+| Dawn test in Vitest 5.1.2 | Passes. With one workgroup too few, it fails. |
+| `wgsl-layout.mjs` on two new structs, against the GPU | All 8 members at the printed offsets. The old script fails all five new self-test cases. naga agrees with the script on which comment and `@align` cases are valid. |
+| `check-wgsl-snippets.mjs`, `layout-selftest.mjs` | 9 compiled, 3 skipped, 0 failed. Pass. |
+| Links in this skill | All resolve |
+
 ### 2026-12-17, on Windows with Node 26 and naga-cli 31.0.1
 
 | Check | Result |
@@ -94,7 +144,7 @@ The snippet check had reported "0 compiled" and passed on this Windows checkout,
 
 Model tasks: six paired tasks and twenty selection prompts ran on 2026-10-22. On Opus the skill scored 19 of 19 against 15 of 19 without it. Sonnet scored 18 against 16, and Haiku 12 against 9. On Opus it loaded on 9 of 10 relevant prompts and 0 of 10 others. Details are in `reviews/webgpu/validation.md`. The description did not change on 2026-12-17, so selection was not rerun.
 
-Not run: the immediates and transient examples on a real device or in a browser, the React component in a browser, the worker example, render-basics in a browser, headless Chrome, and other GPUs or browsers. Two larger compute runs crashed inside the Dawn Node package on 2026-10-22, not in the skill's code, and were not pursued.
+Not run: Safari, Firefox, Android, any mobile GPU, and the headless flags on a Linux machine. A real out-of-memory error was not triggered, so the half-size path in `createTarget` ran on a simulated one. Two larger compute runs crashed inside the Dawn Node package on 2026-10-22. The dropped `create([])` found on 2026-12-29 crashes the same way and is the likely cause, but those runs were not repeated.
 
 ## Not confirmed from a primary source
 
@@ -103,9 +153,10 @@ These are kept, and labeled where they appear.
 - **Firefox WebGPU in `OffscreenCanvas` on macOS.** Compat data for `OffscreenCanvas` still says Windows only, while `GPU.json` lists Apple silicon Macs from 145 and 147. Neither source covers workers on Mac directly.
 - **Immediates and transient attachments outside Chrome and Firefox.** No Safari release notes mention them. The skill tells readers to detect both.
 - **Workgroup size 64 as a starting point.** Community practice. No spec states it.
-- **`chrome://gpucrash`** for testing device loss. A Chrome debug page. Chrome's troubleshooting page does not mention it.
 - **Compressed texture families by device class** (BC on desktop, ETC2 or ASTC on mobile). General practice. Check `adapter.features` on the device.
 - **WebGPU Inspector browser support.** From its repository, not tested.
+- **Xcode, PIX, and RenderDoc captures.** General practice. None was opened for this skill.
+- **Speed remarks with no source:** workgroup memory is usually faster than storage, hot atomics serialize, labels are free in production.
 
 ## Overlap
 

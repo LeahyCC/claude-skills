@@ -71,7 +71,8 @@ const readback = device.createBuffer({
 | --- | --- |
 | `mappedAtCreation` buffer size | Multiple of 4, or a `RangeError` is thrown |
 | `writeBuffer` offset and byte size | Multiple of 4 |
-| `mapAsync` and `getMappedRange` size | Multiple of 4 |
+| `mapAsync` and `getMappedRange` | Offset a multiple of 8, size a multiple of 4 |
+| `copyBufferToBuffer` offsets and size | Multiple of 4 |
 | Bind group buffer offset and dynamic offsets for uniforms | Multiple of `minUniformBufferOffsetAlignment`, default 256 |
 | Same for storage | Multiple of `minStorageBufferOffsetAlignment`, default 256 |
 | `copyBufferToTexture` and `copyTextureToBuffer` `bytesPerRow` | Multiple of 256 |
@@ -138,7 +139,7 @@ FAIL. Keeping a view on the mapped range after `unmap()`.
 ```ts
 const view = new Float32Array(readback.getMappedRange())
 readback.unmap()
-console.log(view[0]) // TypeError: the buffer is detached
+console.log(view[0]) // undefined: the buffer is detached and the view is now empty. Nothing throws.
 ```
 
 Do not read back every frame and wait on it. The CPU then waits for the GPU each frame. If you need a value each frame, keep two or three readback buffers and use whichever finished last.

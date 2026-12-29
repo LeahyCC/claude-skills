@@ -14,7 +14,7 @@ description: >
 
 Writing WebGPU that works on the browsers you ship to, and does not fail silently when it does not. Whether WebGPU is the right fix for a slow page belongs to the `spa-performance` skill.
 
-**WebGPU almost never throws.** A bad call returns an invalid object and reports the error later, and a lost device turns every call into a no-op. Wire up error reporting and device loss before anything else, or a black canvas is all you get.
+**WebGPU almost never throws.** A bad call returns an invalid object and reports the error later, and a lost device turns almost every call into a silent no-op. Wire up error reporting and device loss before anything else, or a black canvas is all you get.
 
 **If an engine owns the device, use the engine.** In three.js, Babylon.js, or a library like TypeGPU, follow that library's API and its docs. Do not mix raw WebGPU calls into its frame unless it documents a way to. This skill is for code that owns its own device.
 
