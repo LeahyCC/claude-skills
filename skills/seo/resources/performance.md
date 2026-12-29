@@ -24,7 +24,7 @@ Core Web Vitals are used by Google's ranking systems. Scores are judged at the 7
 
 ### Hero Images
 
-Next.js 16 deprecates priority in favor of preload. Do not prescribe either for every hero: inspect the installed version and actual LCP/discovery timing. For an image already in markup, eager loading/high fetch priority may suffice; avoid preloading several viewport-specific candidates or combining preload with loading/fetchPriority.
+Next.js 16 deprecates priority in favor of preload. Do not prescribe either for every hero: inspect the installed version and actual LCP/discovery timing. For an image already in markup, eager loading/high fetch priority may suffice; avoid preloading several viewport-specific candidates or combining preload with loading. preload sets no fetch priority, so add fetchPriority="high" to it when the image must also beat other requests.
 
 ```tsx
 import Image from 'next/image'
@@ -129,17 +129,19 @@ Load optional heavy UI only where needed. next/dynamic defaults to supported pre
 'use client'
 import { useReportWebVitals } from 'next/web-vitals'
 
+// Keep this outside the component. A new function on each render sends every metric again.
+const sendToAnalytics: Parameters<typeof useReportWebVitals>[0] = (metric) => {
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon('/api/vitals', JSON.stringify({
+      name: metric.name,
+      value: metric.value,
+      rating: metric.rating,
+    }))
+  }
+}
+
 export function WebVitalsReporter() {
-  useReportWebVitals((metric) => {
-    // Send to analytics
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon('/api/vitals', JSON.stringify({
-        name: metric.name,
-        value: metric.value,
-        rating: metric.rating,
-      }))
-    }
-  })
+  useReportWebVitals(sendToAnalytics)
   return null
 }
 ```
@@ -161,8 +163,11 @@ Lighthouse SEO audit checks:
 - Document has a `<title>`
 - Document has a meta description
 - Page has valid `hreflang`
+- Page has valid `rel=canonical`
 - Page has successful HTTP status code
 - Links have descriptive text
+- Links are crawlable
+- `robots.txt` is valid
 - Page isn't blocked from indexing
 - Image elements have `alt` attributes
 - Some SEO audit items require manual checks; Lighthouse does not certify structured-data correctness. Use Google Rich Results Test for eligible supported types, plus manual/content validation.

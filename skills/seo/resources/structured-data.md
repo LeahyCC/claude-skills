@@ -25,7 +25,8 @@ function JsonLd({ data }: { data: Record<string, unknown> }) {
       type="application/ld+json"
       dangerouslySetInnerHTML={{
         // JSON.stringify does not escape "<", so a value holding "</script>" would break out of the tag.
-        __html: JSON.stringify(data).replace(/</g, '\u003c'),
+        // Keep both backslashes. '\u003c' with one is just "<" and escapes nothing.
+        __html: JSON.stringify(data).replace(/</g, '\\u003c'),
       }}
     />
   )
@@ -82,6 +83,7 @@ export default async function ListingPage({
 }) {
   const { id } = await params
   const listing = await getListing(id)
+  if (!listing) notFound() // from next/navigation
 
   const productData = {
     '@context': 'https://schema.org',

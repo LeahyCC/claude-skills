@@ -28,16 +28,18 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: ['/api/'],
       },
-      // Search crawlers. Blocking one of these removes you from that product.
-      { userAgent: 'OAI-SearchBot', allow: '/' },
-      { userAgent: 'Claude-SearchBot', allow: '/' },
-      { userAgent: 'PerplexityBot', allow: '/' },
+      // A crawler obeys only the group that names it and ignores '*', so repeat the shared disallow in every group.
+      // Search crawlers. Blocking one of these removes you from that product's search, or lowers how often you show up.
+      { userAgent: 'OAI-SearchBot', allow: '/', disallow: ['/api/'] },
+      { userAgent: 'Claude-SearchBot', allow: '/', disallow: ['/api/'] },
+      { userAgent: 'PerplexityBot', allow: '/', disallow: ['/api/'] },
       // Training. Allow is the default. Disallow is the opt-out, and it does not remove you from search.
-      { userAgent: 'GPTBot', allow: '/' },
-      { userAgent: 'ClaudeBot', allow: '/' },
+      { userAgent: 'GPTBot', allow: '/', disallow: ['/api/'] },
+      { userAgent: 'ClaudeBot', allow: '/', disallow: ['/api/'] },
       {
         userAgent: 'Google-Extended',
         allow: '/', // Training and grounding in Google AI products outside Search. Not Search, AI Overviews or AI Mode.
+        disallow: ['/api/'],
       },
     ],
     sitemap: 'https://example.com/sitemap.xml',
@@ -56,12 +58,14 @@ export default function robots(): MetadataRoute.Robots {
 | `Google-Extended` | Google | Standalone robots.txt token, no user agent string. Controls training and grounding in Google generative AI products outside Search. Does not affect Search inclusion or ranking. |
 | `Claude-SearchBot` | Anthropic | Claude search index |
 | `ClaudeBot` | Anthropic | Training |
-| `Claude-User` | Anthropic | User-triggered fetch |
+| `Claude-User` | Anthropic | User-triggered fetch. Follows robots.txt. |
 | `PerplexityBot` | Perplexity | Search results. Not used for training. |
 | `Perplexity-User` | Perplexity | User-triggered fetch. Generally ignores robots.txt. |
 | `CCBot` | Common Crawl | Open dataset (used by many AI systems) |
 
 **Search and training are separate rules.** Allow `OAI-SearchBot`, `Claude-SearchBot`, and `PerplexityBot` if you want citations. Disallow `GPTBot`, `ClaudeBot`, or `Google-Extended` on its own if you want out of training. `ChatGPT-User` and `Perplexity-User` are user fetches, and robots.txt may not apply to them.
+
+**One training opt-out for many vendors is on its way.** Disallow under the token `__usage_ai-training` states "no AI training" for a path. Anthropic started honoring it in October 2026, and Google plans to in 2027. A group that names `ClaudeBot` or `Google-Extended` wins over it, so an `allow` there cancels it, and `*` does not count as setting it. It is an early IETF draft, so keep the named rules too. Sources: [Anthropic](https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler), [Google](https://developers.google.com/search/blog/2026/10/ai-training-control), [draft](https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/).
 
 **AI Overviews and AI Mode are not controlled by `Google-Extended`.** A page appears there only if it is indexed and eligible to show with a snippet, so `nosnippet`, `max-snippet` and `data-nosnippet` limit it. The Search generative AI control in Search Console is the opt-out for grounding in those features. Sources: [Google-Extended](https://developers.google.com/crawling/docs/google-extended), [AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
 
@@ -96,6 +100,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 import type { MetadataRoute } from 'next'
 import { db } from '@/lib/db'
 
+// Without this the sitemap is built once, and new rows are missing until the next deploy.
+// With cacheComponents on, use 'use cache' and cacheLife() inside the function instead.
+export const revalidate = 3600
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [
@@ -127,6 +135,9 @@ Google limits sitemaps to 50,000 URLs. For larger sites, split into multiple fil
 ```tsx
 // app/sitemap.ts
 import type { MetadataRoute } from 'next'
+import { db } from '@/lib/db'
+
+export const revalidate = 3600
 
 // This function tells Next.js how many sitemaps to generate
 export async function generateSitemaps() {
@@ -156,6 +167,24 @@ export default async function sitemap(props: {
 // app/sitemap.ts serves /sitemap/0.xml, /sitemap/1.xml, and so on.
 ```
 
+Next does not create an index, so `/sitemap.xml` is now a 404. List every file in `robots.ts` instead:
+
+```tsx
+// app/robots.ts
+import type { MetadataRoute } from 'next'
+import { generateSitemaps } from './sitemap'
+
+export const revalidate = 3600
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const sitemaps = await generateSitemaps()
+  return {
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/api/'] }], // Plus the groups above.
+    sitemap: sitemaps.map(({ id }) => `https://example.com/sitemap/${id}.xml`),
+  }
+}
+```
+
 ### Sitemap with i18n
 
 Google needs every language version to list itself and all the others, so the set of alternates is identical on every version's entry. A sitemap entry that lists only the other languages is incomplete, and if two pages do not point at each other the tags are ignored.
@@ -179,7 +208,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 }
 ```
 
-Values are an ISO 639-1 language code with an optional ISO 3166-1 Alpha 2 region (`en`, `en-GB`). A bare country code or a code such as `es-419` is not supported. URLs must be fully qualified (`https://...`). HTML `<link>` tags, a `Link` header and a sitemap are equivalent to Google, so pick one. Google does not use hreflang or the `lang` attribute to detect a page's language. Source: [Localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions).
+Values are an ISO 639-1 language code with an optional ISO 3166-1 Alpha 2 region (`en`, `en-GB`). Chinese can also name the script (`zh-Hant`, `zh-Hans`). A bare country code or a code such as `es-419` is not supported. URLs must be fully qualified (`https://...`). HTML `<link>` tags, a `Link` header and a sitemap are equivalent to Google, so pick one. Google does not use hreflang or the `lang` attribute to detect a page's language. Source: [Localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions).
 
 ## Internal Linking
 

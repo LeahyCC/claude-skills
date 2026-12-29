@@ -23,7 +23,7 @@ app/
 │       └── opengraph-image.png  → Per-route override
 ```
 
-Next.js automatically generates the correct `<meta>` tags: `og:image`, plus `og:image:type`, `og:image:width` and `og:image:height`, and `og:image:alt` when you export `alt`.
+Next.js automatically generates the correct `<meta>` tags: `og:image`, plus `og:image:type`, `og:image:width` and `og:image:height`, and `og:image:alt` when you export `alt` (or add `opengraph-image.alt.txt` next to an image file).
 ```html
 <meta property="og:image" content="https://example.com/opengraph-image.png" />
 <meta property="og:image:width" content="1200" />
@@ -71,7 +71,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           {post.title}
         </div>
         <div style={{ fontSize: 24, color: '#94a3b8', marginTop: 24 }}>
-          {post.author.name} · {new Date(post.publishedAt).toLocaleDateString()}
+          {`${post.author.name} · ${new Date(post.publishedAt).toLocaleDateString()}`}
         </div>
       </div>
     ),
@@ -80,7 +80,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 }
 ```
 
-`ImageResponse` supports flexbox and a subset of CSS. `display: grid` does not work. The whole bundle (JSX, CSS, fonts, images) is limited to 500 KB, and fonts must be ttf, otf or woff.
+`ImageResponse` supports flexbox and a subset of CSS. `display: grid` does not work. A `<div>` whose child is anything but one string needs `display: 'flex'`, or the image fails to render. `{a} {b}` is three children and `{2024}` is a number, so pass one template string. The whole bundle (JSX, CSS, fonts, images) is limited to 500 KB, and fonts must be ttf, otf or woff.
 
 ### Product / Listing OG Image
 
@@ -120,16 +120,16 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         {/* Details */}
         <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 48, flex: 1 }}>
           <div style={{ fontSize: 24, color: '#94a3b8' }}>
-            {listing.year}
+            {String(listing.year)}
           </div>
           <div style={{ fontSize: 48, fontWeight: 700, marginTop: 8 }}>
-            {listing.make} {listing.model}
+            {`${listing.make} ${listing.model}`}
           </div>
           <div style={{ fontSize: 40, color: '#22c55e', marginTop: 24 }}>
-            ${listing.price?.toLocaleString()}
+            {`$${listing.price?.toLocaleString()}`}
           </div>
           <div style={{ fontSize: 20, color: '#64748b', marginTop: 16 }}>
-            {listing.mileage?.toLocaleString()} miles · {listing.dealershipName}
+            {`${listing.mileage?.toLocaleString()} miles · ${listing.dealershipName}`}
           </div>
         </div>
       </div>
@@ -142,13 +142,19 @@ export default async function Image({ params }: { params: Promise<{ id: string }
 ### Using Custom Fonts
 
 ```tsx
+// app/opengraph-image.tsx
 import { ImageResponse } from 'next/og'
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+
+export const alt = 'My App'
+export const size = { width: 1200, height: 630 }
+export const contentType = 'image/png'
+
+// Read from disk. fetch(new URL('./font.ttf', import.meta.url)) fails the build in the Node.js runtime.
+const geistBold = await readFile(join(process.cwd(), 'assets/Geist-Bold.ttf'))
 
 export default async function Image() {
-  const geistBold = fetch(
-    new URL('../../assets/Geist-Bold.ttf', import.meta.url)
-  ).then((res) => res.arrayBuffer())
-
   return new ImageResponse(
     (
       <div style={{ fontFamily: 'Geist', fontSize: 64, fontWeight: 700 }}>
@@ -160,7 +166,7 @@ export default async function Image() {
       fonts: [
         {
           name: 'Geist',
-          data: await geistBold,
+          data: geistBold,
           style: 'normal',
           weight: 700,
         },
@@ -197,10 +203,13 @@ export const metadata: Metadata = {
 
 | Platform | Recommended Size | Aspect Ratio | Min Size |
 |----------|-----------------|--------------|----------|
-| Open Graph (Facebook, LinkedIn) | 1200x630 | ~1.91:1 | 200x200 |
+| Facebook | 1200x630 | 1.91:1 | 200x200 (600x315 for the large layout) |
+| LinkedIn | 1200x627 | 1.91:1 | 1200x627 (under 401 wide shows as a thumbnail) |
 | Twitter summary_large_image | 1200x630 | ~1.91:1 | 300x157 |
 | Twitter summary | 240x240 | 1:1 | 144x144 |
-| Google Discover | 1200x1200 | 1:1 | 1200 wide |
+| Google Discover | 1280x720 | 16:9 | 1200 wide and over 300,000 pixels |
+
+One 1200x630 image meets both the Facebook and the LinkedIn minimum. For Discover, Google also asks for `max-image-preview:large` and advises against logos and text-heavy images in `og:image`. Sources: [Facebook](https://developers.facebook.com/documentation/sharing/webmasters/images), [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a521928), [Discover](https://developers.google.com/search/docs/appearance/google-discover).
 
 ## Testing
 

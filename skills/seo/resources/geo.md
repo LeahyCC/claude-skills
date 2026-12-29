@@ -124,7 +124,7 @@ export async function GET() {
 
 ### What Gets Cited
 
-AI engines prefer content that is:
+Google says you do not need to split content into chunks or write in a special way for its AI features. Treat this list as clear writing, not as a requirement:
 
 ```
 1. DIRECTLY ANSWERING a question
@@ -217,7 +217,7 @@ const orgData = {
 
 ## Monitoring AI Citations
 
-Search Console has had generative AI reporting since December 2026: clicks and CTR in the generative AI performance reports, and AI query groups in the Insights report. See [Google's AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). Other engines have no standard analytics, but you can track:
+Search Console has generative AI performance reports with impressions, clicks and CTR, and its Insights report is adding AI query groups. See [Google's AI optimization guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide). Bing Webmaster Tools has an AI Performance report (preview) that shows which pages Copilot and Bing's AI answers cite. See [Bing's announcement](https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/). For the other engines, you can track:
 
 1. **Referrer headers** from AI search engines
 2. **Traffic from** `chatgpt.com`, `perplexity.ai`, `gemini.google.com`

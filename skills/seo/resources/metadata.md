@@ -3,6 +3,7 @@
 ## Contents
 
 - [Setup: Root Layout](#setup-root-layout)
+- [Nested Fields Are Replaced, Not Merged](#nested-fields-are-replaced-not-merged)
 - [Static Metadata (Simple Pages)](#static-metadata-simple-pages)
 - [Dynamic Metadata (Data-Driven Pages)](#dynamic-metadata-data-driven-pages)
 - [Client Component Pages](#client-component-pages)
@@ -69,6 +70,21 @@ export const metadata: Metadata = {
 }
 ```
 
+## Nested Fields Are Replaced, Not Merged
+
+A page that sets `openGraph`, `twitter`, `robots` or `alternates` replaces the layout's whole object. An `openGraph` with only a title drops the layout's `type`, `siteName` and `locale`. Leave the field out to inherit it, since Next fills `og:title` and `og:description` from `title` and `description`. When a page needs its own value, spread the shared ones:
+
+```tsx
+// lib/shared-metadata.ts
+export const sharedOpenGraph = {
+  type: 'website',
+  siteName: 'My App',
+  locale: 'en_US',
+} as const
+```
+
+Source: [Merging](https://nextjs.org/docs/app/api-reference/functions/generate-metadata#merging).
+
 ## Static Metadata (Simple Pages)
 
 For pages where metadata is known at build time:
@@ -80,10 +96,7 @@ import type { Metadata } from 'next'
 export const metadata: Metadata = {
   title: 'About Us',
   description: 'Learn about our team, mission, and values.',
-  openGraph: {
-    title: 'About Us',
-    description: 'Learn about our team, mission, and values.',
-  },
+  // No openGraph here: og:title and og:description come from the two fields above.
 }
 
 export default function AboutPage() {
@@ -98,8 +111,10 @@ For pages where metadata depends on fetched data:
 ```tsx
 // app/listings/[id]/page.tsx
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { getListing } from '@/lib/db'
+import { sharedOpenGraph } from '@/lib/shared-metadata'
 
 // Memoize the fetch — prevents duplicate calls between generateMetadata and page
 const getCachedListing = cache(async (id: string) => {
@@ -120,9 +135,12 @@ export async function generateMetadata(
     title: `${listing.year} ${listing.make} ${listing.model}`,
     description: `${listing.year} ${listing.make} ${listing.model} — ${listing.mileage?.toLocaleString()} miles, $${listing.price?.toLocaleString()}. ${listing.dealership_name}.`,
     openGraph: {
+      ...sharedOpenGraph,
       title: `${listing.year} ${listing.make} ${listing.model}`,
       description: `$${listing.price?.toLocaleString()} — ${listing.mileage?.toLocaleString()} miles`,
-      images: listing.images?.[0] ? [{ url: listing.images[0], width: 1200, height: 630 }] : [],
+      // Without a photo, leave the key out so opengraph-image.tsx still applies. [] and undefined both remove it.
+      // Add width and height only if you know the photo's real size.
+      ...(listing.images?.[0] ? { images: [listing.images[0]] } : {}),
     },
     alternates: {
       canonical: `/listings/${id}`,  // Resolved against metadataBase
@@ -133,6 +151,7 @@ export async function generateMetadata(
 export default async function ListingPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const listing = await getCachedListing(id)  // Same cache — no duplicate fetch
+  if (!listing) notFound()  // 404 plus noindex. Without it, a missing listing is an indexable 200.
   // ...
 }
 ```
@@ -206,7 +225,7 @@ Alternates that do not link back to each other are ignored. See [Sitemap with i1
 
 ### When to Set Canonical
 
-- Pages with query parameters (e.g., `/search?q=test` → canonical `/search`)
+- Query parameters that do not change the content (e.g., `/listings?utm_source=x` → canonical `/listings`). For filtered or sorted lists, Google says to use noindex or a robots.txt rule instead. Source: [Pagination](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading)
 - Pages accessible with/without trailing slash
 - HTTP/HTTPS variants (handle with redirect, not canonical)
 - Paginated content: each page canonicals to itself. Do not point page 2 at page 1. Google ignores rel prev/next.

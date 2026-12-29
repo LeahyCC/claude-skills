@@ -47,7 +47,7 @@ Every existing SEO skill tells you what's wrong. This one generates the code to 
 - [Google Search Central updates](https://developers.google.com/search/updates)
 - [llmstxt.org](https://llmstxt.org/)
 
-Every section was last checked on 2026-12-17. Per-section results and sources are in [SOURCES.md](SOURCES.md).
+Every section was last checked on 2026-12-29, when the code samples were also built and run. Per-section results and sources are in [SOURCES.md](SOURCES.md).
 
 ## License
 
