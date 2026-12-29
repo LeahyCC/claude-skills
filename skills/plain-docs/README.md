@@ -18,7 +18,7 @@ Or inside Claude Code:
 
 **Before:**
 
-> Authentication plays a crucial role in modern web applications, serving as a cornerstone of security. In this section we will dive deep into how our seamless auth layer leverages tokens to streamline access.
+> Authentication, which checks who a user is, plays a crucial role in modern web applications, serving as a cornerstone of security. In this section we will dive deep into how our seamless auth layer leverages tokens to streamline access. Simply set `AUTH_TOKEN` in `.env`, which the app reads on start.
 
 **After:**
 
@@ -42,14 +42,15 @@ Never cut: steps the reader must follow, warnings that stop lost work, the one w
 
 | Script | Does |
 | --- | --- |
-| [check-trim.mjs](./scripts/check-trim.mjs) | Compares a doc before and after a trim. Fails on a number, code or outside link the original did not have, and lists what was cut. Node built-ins only. |
+| [check-trim.mjs](./scripts/check-trim.mjs) | Compares a doc before and after a trim. Fails on a number, code or outside link the original did not have, or a link that now goes somewhere else, and lists what was cut. Node built-ins only. |
 
 ## Verified against
 
 - [Ponytail](https://github.com/dietrichgebert/ponytail): the lazy ladder, cut the solution not the safety
 - [Humanizer](https://github.com/blader/humanizer), built on Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
 - [GOV.UK writing guidelines](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/): plain English, the most important information first, long sentences split
-- [Diataxis](https://diataxis.fr/): the four types (tutorial, how-to, reference, explanation) behind the by type table
+- [Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions) by Michael Nygard: ADR status, consequences, and keeping a replaced ADR
+- [Diataxis](https://diataxis.fr/): three of its four types (how-to, reference, explanation) are behind the by type table. Tutorials have no row
 - [Google developer documentation style guide](https://developers.google.com/style/headings): sentence case headings
 
 Detail and what was not taken from each: [SOURCES.md](./SOURCES.md)
