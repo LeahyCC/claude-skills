@@ -381,19 +381,17 @@ export async function runBurst(count: number, onSample: (i: number) => void): Pr
   })
   observer.observe({ type: 'long-animation-frame', buffered: false })
   await burstAsTasks(count, onSample)
-  // The entry is recorded when the frame ends. The observer runs as a task.
-  // A later frame gives that task a turn before we read the list.
+  // The entry is recorded after the frame is presented, and the observer runs
+  // as a later task. Two frames is too short on a fresh page, so wait.
   await new Promise<void>((resolve) => {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => resolve())
-    })
+    setTimeout(resolve, 200)
   })
   observer.disconnect()
   return durations
 }
 ```
 
-`count` is how big the burst is. It is not a budget. The bad handler should record long animation frames. If the feed records them too, the task queue itself is the cost. Cut `count` until the feed stays under the line in [measure.md](./measure.md), and keep that count for both runs.
+`count` is how big the burst is. It is not a budget. Time the burst as well. A cheap render per message can record no long animation frame, because the browser paints between tasks, and still fall behind the socket. In Chromium 161, 20,000 renders of 50 rows took 3 s or more and recorded none in most runs. The feed took 0.1 s. A render that is slow on its own does record them. If the feed records them too, the task queue itself is the cost. Cut `count` until the feed stays under the line in [measure.md](./measure.md), and keep that count for both runs.
 
 ```ts
 await runBurst(count, (i) => renderPrice(i))

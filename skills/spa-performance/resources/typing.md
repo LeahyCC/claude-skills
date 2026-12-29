@@ -77,6 +77,7 @@ const observer = new PerformanceObserver((list) => {
     if (!(entry instanceof PerformanceEventTiming)) continue
     const inputDelay = entry.processingStart - entry.startTime
     const processing = entry.processingEnd - entry.processingStart
+    // This also holds the handlers of later events in the same frame, such as `input`.
     const presentation = Math.max(0, entry.startTime + entry.duration - entry.processingEnd)
     // entry.name is "keydown" or "keyup". entry.interactionId groups the pair.
     report(entry.name, entry.interactionId, { inputDelay, processing, presentation })
@@ -85,12 +86,18 @@ const observer = new PerformanceObserver((list) => {
 
 // 16 ms is the smallest threshold the API allows. The default is 104 ms,
 // which hides every key that was merely late.
-observer.observe({ type: 'event', durationThreshold: 16, buffered: true })
+// TypeScript's DOM types leave out durationThreshold.
+const options: PerformanceObserverInit & { durationThreshold: number } = {
+  type: 'event',
+  durationThreshold: 16,
+  buffered: true,
+}
+observer.observe(options)
 ```
 
 Durations are rounded to the nearest 8 ms, and the observer will not report an entry under 16 ms. The API cannot show a budget tighter than one 16.7 ms frame. A missing entry means "under the threshold," not a measured sub-frame time. This pass did not find a published typing budget under a frame. Do not invent one. The field bar for the whole interaction stays in [measure.md](./measure.md).
 
-`beforeinput` and `input` are in the Event Timing list, and they do not get a keyboard `interactionId`. Use them to see handler time. The field number is still the key press.
+`beforeinput` and `input` are in the Event Timing list. `beforeinput` never gets an `interactionId`. The current draft gives `input` the id of its key, and Chromium 161 still reports 0. Use them to see handler time: a slow `input` listener shows up as presentation on the `keydown` entry. To split one key press into its real phases, use the script in [measure.md](./measure.md). The field number is still the key press.
 
 ## Which thread
 
@@ -133,7 +140,7 @@ Monaco's mirror, same code as VS Code's `WorkerTextModelSyncClient` (main, 2026-
 
 - `withSyncedResources` sends each model once, as its lines, then posts later edits as change events. The proxy method returns a Promise. The editor does not wait on it to paint.
 - A model over 50 MB is not sent (`TextModel._MODEL_SYNC_LIMIT`, `isTooLargeForSyncing`). That is a ceiling for a language service that stays warm. It is not a keystroke budget.
-- Idle models stop syncing unless `keepIdleModels` is set. The default is false ([IWebWorkerOptions](https://microsoft.github.io/monaco-editor/typedoc/interfaces/IWebWorkerOptions.html)).
+- Idle models stop syncing unless `keepIdleModels` is set. The default is false ([IInternalWebWorkerOptions](https://microsoft.github.io/monaco-editor/typedoc/interfaces/editor_editor_api.editor.IInternalWebWorkerOptions.html)).
 
 On the key, post the edit. Posting the buffer again copies it on the main thread for work that does not paint this character.
 
@@ -148,9 +155,9 @@ A canvas has no caret, no composition, and no accessibility tree. You owe those.
 Checked again 2026-10-22. The 2021 Docs post is still the migration note. It is not the whole current input path.
 
 - **Focus.** An editing host has to be focused. Attach an [EditContext](https://developer.chrome.com/blog/introducing-editcontext-api) (Chromium 121, February 2024) to that element, or focus a textarea or `contenteditable` and take its events. A canvas alone is not an editing host. EditContext is not in every browser. For a plain field, use `input`, `textarea`, or `contenteditable`.
-- **Selection and the IME window.** On each caret move, report the offsets and the client rectangles (`updateSelection`, `updateSelectionBounds`, `updateControlBounds`). Answer `characterboundsupdate`, and paint the composition underline from `textformatupdate`. Docs drives IME through EditContext. A bounds change was reverted in January 2026 because it broke the Docs and Slides candidate window ([crbug 469851070](https://issues.chromium.org/issues/469851070)), and a May 2026 bug records Docs calling `updateText` ([crbug 379723554](https://issues.chromium.org/issues/379723554)).
-- **The composition string.** Show it while the composition is open. Commit it at `compositionend`. Do not ask a worker whether it may appear.
+- **Selection and the IME window.** On each caret move, report the offsets and the client rectangles (`updateSelection`, `updateSelectionBounds`, `updateControlBounds`). Answer `characterboundsupdate`, and paint the composition underline from `textformatupdate`. Docs drives IME through EditContext. Two Chromium bugs are still open. In a same-process iframe the candidate window can open in the wrong place, because the bounds stay relative to the iframe ([crbug 447446858](https://issues.chromium.org/issues/447446858)). The fix was reverted in January 2026 when it moved the window in Docs and Slides ([crbug 469851070](https://issues.chromium.org/issues/469851070)). On Android, `updateText` without a selection change does not reach the keyboard, so a remote edit leaves its suggestions stale ([crbug 379723554](https://issues.chromium.org/issues/379723554)).
+- **The composition string.** With an EditContext, the text arrives in `textupdate`, and `compositionstart` and `compositionend` fire on the EditContext, not on the element. The element gets no `input` event. Show the string while the composition is open. Commit it at `compositionend`. Do not ask a worker whether it may appear.
 - **Accessibility.** Pixels are invisible to a screen reader. Docs keeps an annotated canvas: the text lives in the `aria-label` of SVG elements, and off-screen content exists for screen readers and braille. Chromium's reading mode still special-cases that on main ([read_anything_node_utils.cc](https://chromium.googlesource.com/chromium/src/+/main/chrome/renderer/accessibility/read_anything/read_anything_node_utils.cc)). The [Workspace post](https://workspaceupdates.googleblog.com/2021/05/Google-Docs-Canvas-Based-Rendering-Update.html) (2021-05-11, accessibility note 2021-05-26) says screen readers, braille, and magnification stay supported. A single alt string on the canvas is not that.
 - **Paint.** The document surface has been canvas since that 2021 migration. A March 2025 Chromium change describes Docs passing bidi-wrapped strings to `measureText` and `fillText`: Docs chooses the line, and the browser shapes that string ([CanvasTextNG](https://chromium.googlesource.com/chromium/src/+/72cf7f952f6db0860a6b1f31adf69db5f9abe230)). This pass found no later note that this stopped, and no Google source for painting in tiles. The announcement is about the document. It does not say the rest of the page became canvas.
 
-[HTML-in-Canvas](https://developer.chrome.com/blog/html-in-canvas) shipped in Chrome 157 (`drawElementImage()`, `layoutsubtree`). It draws real DOM into a canvas and puts it on the accessibility tree. Chromium only so far, and still marked experimental in MDN browser-compat-data. The origin-trial post names Docs as the kind of app that still paints its own canvas. Do not assume Docs has moved to it, and feature-detect it before you depend on it.
+[HTML-in-Canvas](https://developer.chrome.com/blog/html-in-canvas) shipped in Chrome 157. Set `content="drawable"` on the canvas and `drawable` on the child, then call `drawElementImage()`. The `layoutsubtree` attribute from the trial no longer works. It draws real DOM into a canvas and puts it on the accessibility tree. Chromium only so far, and still marked experimental in MDN browser-compat-data. The origin-trial post names Docs as the kind of app that still paints its own canvas. Do not assume Docs has moved to it, and feature-detect it before you depend on it.

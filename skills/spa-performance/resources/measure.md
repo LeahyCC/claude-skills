@@ -63,11 +63,11 @@ Drive it through the browser's input path (the test runner's mouse or keyboard).
 
 The observer drops a duration under 16 ms, and `duration` is rounded to the nearest 8 ms. That 16 ms is this API's reporting floor, not the frame row in the table above. A fast gesture the frame sampler saw can be absent here. `buffered: true` only replays entries that already beat the default 104 ms cutoff. Start the observer before the input, and leave buffered off.
 
-A click is several entries with one `interactionId` (`pointerdown`, `pointerup`, `click`). Keep the longest `duration`. `interactionId` 0 is not an interaction. Stop on the frame after the gesture. Duration is filled when rendering updates, so stopping inside the handler cuts off presentation. Rounding can leave the three phases a few milliseconds off `duration`. Leave that gap.
+A click is several entries with one `interactionId` (`pointerdown`, `pointerup`, `click`). Keep the longest `duration`. `interactionId` 0 is not an interaction. Take the handler time from every entry that ended at the same paint, not from the longest entry alone. `pointerup` starts before `click` and both wait for one paint, so on its own `pointerup` shows a 60 ms `click` handler as 0 ms of processing and 64 ms of presentation. Stop about 200 ms after the gesture. The entry is queued after the paint, so stopping on the next frame can lose it. In Chromium 161 it lost every key press. Rounding can leave the three phases a few milliseconds off `duration`. Leave that gap.
 
 ```ts
 // One trusted click or key. Call before the input.
-// Call the returned function on the frame after the gesture.
+// Call the returned function about 200 ms after the gesture.
 export function startInteractionSplit(
   onSplit: (split: {
     name: string
@@ -76,22 +76,38 @@ export function startInteractionSplit(
     presentation: number
   }) => void,
 ): () => void {
-  let best: PerformanceEventTiming | undefined
+  const entries: PerformanceEventTiming[] = []
+  const keep = (list: PerformanceEntryList) => entries.push(...list.filter(isEventTiming))
   const observer = new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) {
-      if (!isEventTiming(entry) || entry.interactionId === 0) continue
+    keep(list.getEntries())
+  })
+  // TypeScript's DOM types leave out durationThreshold.
+  const options: PerformanceObserverInit & { durationThreshold: number } = {
+    type: 'event',
+    durationThreshold: 16,
+  }
+  observer.observe(options)
+  return () => {
+    keep(observer.takeRecords())
+    observer.disconnect()
+    let best: PerformanceEventTiming | undefined
+    for (const entry of entries) {
+      if (entry.interactionId === 0) continue
       if (!best || entry.duration > best.duration) best = entry
     }
-  })
-  observer.observe({ type: 'event', durationThreshold: 16 })
-  return () => {
-    observer.disconnect()
     if (!best) return
+    // `pointerup` and `click` end at the same paint, and so do `keydown` and
+    // `input`. The longest entry is often the one with no handler, so take the
+    // handler time from every entry that ended at that paint.
+    const end = best.startTime + best.duration
+    const frame = entries.filter((e) => Math.abs(e.startTime + e.duration - end) <= 8)
+    const first = Math.max(best.startTime, Math.min(...frame.map((e) => e.processingStart)))
+    const last = Math.max(...frame.map((e) => e.processingEnd))
     onSplit({
       name: best.name,
-      inputDelay: best.processingStart - best.startTime,
-      processing: best.processingEnd - best.processingStart,
-      presentation: Math.max(0, best.startTime + best.duration - best.processingEnd),
+      inputDelay: first - best.startTime,
+      processing: last - first,
+      presentation: Math.max(0, end - last),
     })
   }
 }
@@ -127,7 +143,7 @@ The JS heap is one store. After you move pixels into blobs or decoded bitmaps, t
 
 | Store | What it sees | Trap |
 | --- | --- | --- |
-| `performance.memory` | Chromium JS heap only | Not in Safari or Firefox. Which reading you get is the next table. Say which. Do not invent a number. |
+| `performance.memory` | The JS heap plus `ArrayBuffer` bytes, in Chromium. Not blobs or decoded bitmaps | Not in Safari or Firefox. Which reading you get is the next table. Say which. Do not invent a number. |
 | Renderer resident set | Blobs, decoded bitmaps, the whole process | Read it from outside the page (`ps`, or the browser's process list). The page can flatter itself. |
 | `performance.measureUserAgentSpecificMemory` | A real breakdown | Needs cross-origin isolation. One reading can take from under a second to many seconds. Useless as a live readout. |
 
