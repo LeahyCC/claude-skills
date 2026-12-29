@@ -120,6 +120,7 @@ async function startGpu(
 
   async function boot(): Promise<void> {
     const adapter = await navigator.gpu.requestAdapter()
+    if (stopped) return
     if (!adapter) return onFatal('No GPU adapter')
     const device = await adapter.requestDevice()
     let lost = false
@@ -131,10 +132,21 @@ async function startGpu(
       if (stopped || info.reason === 'destroyed') return
       // A shader that crashes the GPU will crash it again. Give up after a few tries.
       if (++attempts > 3) return onFatal(info.message)
-      boot().catch((err: unknown) => onFatal(String(err)))
+      boot().catch((err: unknown) => {
+        if (!stopped) onFatal(String(err))
+      })
     })
 
-    const built = await build(device)
+    let built: Renderer
+    try {
+      built = await build(device)
+    } catch (err: unknown) {
+      device.destroy()
+      const info = await device.lost
+      // A loss also makes build() reject, through mapAsync(). The handler above is already recovering.
+      if (stopped || info.reason !== 'destroyed') return
+      throw err
+    }
     // stop() or a loss may have come during the awaits. Do not leak what was just built.
     if (stopped || lost) return built.destroy()
     renderer = built

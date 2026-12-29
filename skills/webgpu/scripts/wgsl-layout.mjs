@@ -19,8 +19,41 @@ if (!file) {
   process.exit(2)
 }
 
-// One pass over both comment kinds, so a /* inside a // comment does not open a block.
-const source = readFileSync(file === '-' ? 0 : file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+const LINE_BREAK = /\r\n|[\n\v\f\r\u0085\u2028\u2029]/
+
+// Block comments nest in WGSL, which a regex cannot follow, so this counts depth.
+// A comment separates tokens, so it leaves a space. Line breaks stay, so lines still count right.
+function stripComments(text) {
+  let out = ''
+  let depth = 0
+  let openedAt = 0
+  let i = 0
+  while (i < text.length) {
+    if (text.startsWith('/*', i)) {
+      if (depth++ === 0) {
+        openedAt = i
+        out += ' '
+      }
+      i += 2
+    } else if (depth > 0 && text.startsWith('*/', i)) {
+      depth--
+      i += 2
+    } else if (depth === 0 && text.startsWith('//', i)) {
+      out += ' '
+      while (i < text.length && !LINE_BREAK.test(text[i])) i++
+    } else {
+      if (depth === 0 || LINE_BREAK.test(text[i])) out += text[i]
+      i++
+    }
+  }
+  if (depth > 0) {
+    console.error(`line ${text.slice(0, openedAt).split(LINE_BREAK).length}: block comment is never closed`)
+    process.exit(1)
+  }
+  return out
+}
+
+const source = stripComments(readFileSync(file === '-' ? 0 : file, 'utf8'))
 
 const roundUp = (k, n) => Math.ceil(n / k) * k
 
@@ -112,6 +145,8 @@ function layoutStruct(name) {
     const t = layoutOf(type)
     const alignAttr = intAttr(attrs, 'align')
     const sizeAttr = intAttr(attrs, 'size')
+    if (alignAttr !== undefined && !Number.isInteger(Math.log2(alignAttr)))
+      throw new Error(`@align(${alignAttr}) on ${m[2]} is not a power of 2`)
     if (sizeAttr < t.size) throw new Error(`@size(${sizeAttr}) on ${m[2]} is smaller than its type, ${t.size}`)
     const a = alignAttr ?? t.align
     const size = sizeAttr ?? t.size

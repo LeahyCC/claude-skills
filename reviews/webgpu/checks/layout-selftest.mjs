@@ -17,7 +17,7 @@ function run(file, ...flags) {
   try {
     return { code: 0, out: execFileSync('node', [script, fixture(file), ...flags], { encoding: 'utf8' }) }
   } catch (err) {
-    return { code: err.status, out: String(err.stdout) }
+    return { code: err.status, out: String(err.stdout), err: String(err.stderr) }
   }
 }
 
@@ -94,10 +94,23 @@ check('uniform rules reach arrays inside arrays', () => {
 })
 
 // Printing a guess would be worse than stopping.
-check('refuses an @align it cannot read and an @size below the type size', () => {
+check('refuses an @align it cannot read or that is not a power of 2, and an @size below the type size', () => {
   const r = run('refused-attributes.wgsl')
   assert.equal(r.code, 1)
-  assert.doesNotMatch(r.out, /struct (Const|Small)/)
+  assert.doesNotMatch(r.out, /struct/)
+})
+
+// The second struct L is inside a nested comment, so the first one must win.
+check('nested block comments, and each comment kind inside the other', () => {
+  const s = parse(run('nested-comments.wgsl').out)
+  assert.deepEqual(s, { L: { size: 8, members: { p: 0, r: 4 } }, M: { size: 32, members: { p: 0, r: 16 } } })
+})
+
+check('an unclosed block comment stops with the line it opened on', () => {
+  const r = run('unclosed-comment.wgsl')
+  assert.equal(r.code, 1)
+  assert.equal(r.out, '')
+  assert.match(r.err, /^line 3: /)
 })
 
 let failed = 0

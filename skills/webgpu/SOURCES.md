@@ -17,9 +17,9 @@ Every claim was checked again, or is listed under "Not confirmed" below, and eve
 
 | Section | What was wrong, and what it says now | Source |
 | --- | --- | --- |
-| scripts/wgsl-layout.mjs | Printed wrong offsets, with exit 0, for `@align(16u)`, `@align(0x20)` and `@align(N)`, and dropped members after a `/*` inside a `//` comment. Missed a bad inner stride in an array of arrays. It now reads literals with a suffix or in hex, stops on anything else, and checks every array level. Three self-test cases added. | WGSL memory layout and address space layout constraints. GPU and naga runs below. |
-| errors-and-device-loss.md: `startGpu` | `stop()` during a recovery left a live device. So did a loss while the first `build` was still running. A rejected `requestDevice()` in a recovery was an unhandled rejection and never reached `onFatal`. | Run below |
-| errors-and-device-loss.md: after loss | "Every call is a silent no-op" missed `mapAsync()`, which rejects. | [WebGPU editor's draft](https://gpuweb.github.io/gpuweb/), Errors & Debugging. Run below |
+| scripts/wgsl-layout.mjs | Printed wrong offsets, with exit 0, for `@align(16u)`, `@align(0x20)` and `@align(N)`, and read commented-out code: a `/*` inside a `//` comment hid members, and a nested block comment let an old struct replace the real one. Accepted `@align(12)` and `@align(0)`. Missed a bad inner stride in an array of arrays. It now reads literals with a suffix or in hex, stops on anything else and on a value that is not a power of 2, follows nested comments, stops on an unclosed one, and checks every array level. Five self-test cases added. | WGSL comments, `align`, memory layout and address space layout constraints. GPU and naga runs below. |
+| errors-and-device-loss.md: `startGpu` | `stop()` during a recovery left a live device. So did a loss while the first `build` was still running, whether that `build` then resolved or rejected, and a `build` that failed for its own reasons. A rejected `requestDevice()` in a recovery was an unhandled rejection and never reached `onFatal`. Now a `build` that fails because of a loss leaves the recovery to finish, any other failure destroys the device and is reported once, and nothing is reported after `stop()`. | Run below |
+| errors-and-device-loss.md and SKILL.md: after loss | "Every call is a no-op" missed `mapAsync()`, which rejects. | [WebGPU editor's draft](https://gpuweb.github.io/gpuweb/), Errors & Debugging. Run below |
 | errors-and-device-loss.md: testing | `chrome://gpucrash` now confirmed. Added `Browser.crashGpuProcess` for scripts. | Run below |
 | buffers-and-textures.md: detached view | The FAIL comment said `TypeError`. Reading a detached view gives `undefined` and throws nothing. | Run below |
 | buffers-and-textures.md: alignment | Added two missing rules: `mapAsync` and `getMappedRange` offsets are multiples of 8, `copyBufferToBuffer` offsets and size are multiples of 4. | [WebGPU editor's draft](https://gpuweb.github.io/gpuweb/), `mapAsync`, `getMappedRange`, `copyBufferToBuffer`. Run below |
@@ -110,9 +110,10 @@ Chromium 161.0.8219.4 (Playwright 1.66.1, full browser, headless), Edge 159, Nod
 | Immediates, transient attachments, MSAA, depth, blending, video frames | Correct pixels, no errors |
 | 85 single-rule probes (limits, alignment, immediates, transient, WGSL errors, calls after `destroy()`) | Match the text, except the rows above |
 | GPU process crash, by `chrome://gpucrash` and by `Browser.crashGpuProcess` | `lost` resolved with `'unknown'` and `startGpu` rebuilt |
+| `startGpu` when `build` rejects, in Chromium and Edge: a real GPU process crash while the first `build` awaited `mapAsync()`, and seven simulated cases (loss or its own error, first build or recovery, `stop()` in between, the retry cap) | One live device after a recovery, none after `stop()` or a reported failure |
 | Texture origin in WebGL2 and WebGPU, uploaded and rendered | As the new table says |
 | Dawn test in Vitest 5.1.2 | Passes. With one workgroup too few, it fails. |
-| `wgsl-layout.mjs` on two new structs, against the GPU | All 8 members at the printed offsets. The old script fails the three new self-test cases. |
+| `wgsl-layout.mjs` on two new structs, against the GPU | All 8 members at the printed offsets. The old script fails all five new self-test cases. naga agrees with the script on which comment and `@align` cases are valid. |
 | `check-wgsl-snippets.mjs`, `layout-selftest.mjs` | 9 compiled, 3 skipped, 0 failed. Pass. |
 | Links in this skill | All resolve |
 
