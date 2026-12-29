@@ -88,9 +88,9 @@ Sources: [SOURCES.md](SOURCES.md)
 - [ ] Rules with zero exceptions are hooks or deny rules, and that set is small
 - [ ] Enforcement hooks set `"onFailure": "block"`, run with `node` in exec form, and match `Edit|Write|NotebookEdit` for file edits
 - [ ] Each hook was tested with a case that must block and one that must pass
-- [ ] Secrets have `Read` deny rules, plus the sandbox in strict mode where it runs (macOS, Linux, WSL2)
+- [ ] Secrets have `Read` deny rules, plus the sandbox in strict mode where it runs (macOS, Linux, WSL2), checked to have started
 - [ ] `.mcp.json` holds no secrets; it uses `${VAR}`
 - [ ] `CLAUDE.local.md` and `settings.local.json` are gitignored
 - [ ] Each custom subagent has a reason: parallel work, long output, independent review, or fewer tools
 - [ ] Read-only reviewers limit `tools:` instead of relying on the prompt
-- [ ] Scripted runs use `--tools` to restrict tools (not `--allowedTools`), and runs on untrusted repos use `--setting-sources user`, `--bare`, or `disableAllHooks` with `--strict-mcp-config`
+- [ ] Scripted runs use `--tools` to restrict tools (not `--allowedTools`), and runs on untrusted repos use `--setting-sources user` (not `--bare` or `disableAllHooks`, which let the repo's settings run commands)

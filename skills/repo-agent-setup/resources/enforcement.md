@@ -123,6 +123,8 @@ For an OS-level block, turn on the sandbox with `/sandbox`. It limits Claude's s
 
 Turn on strict mode as well (`"sandbox": { "enabled": true, "allowUnsandboxedCommands": false }`). Without it Claude can ask to rerun a blocked command outside the sandbox, and auto mode can approve that with no prompt. The docs say the sandbox catches mistakes and is not a security boundary. For a repo you do not trust, use a container or a virtual machine.
 
+The sandbox fails open. If it cannot start, Claude Code prints a warning and runs shell commands without it, even in strict mode. Linux and WSL2 need the `bubblewrap` and `socat` packages. Add `"failIfUnavailable": true` to make Claude Code refuse to start instead. That also stops it starting on native Windows, so keep it out of a shared `settings.json` if anyone works there. Strict mode in a shared file has a cost there too: Claude's PowerShell commands are refused, while Bash ones run unsandboxed.
+
 A `.claudeignore` file has no effect. Move its entries into `Read` deny rules.
 
 ## Hooks
@@ -215,7 +217,8 @@ const project = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd()
 const file = resolve(project, path)
 
 // After Claude enters a worktree, CLAUDE_PROJECT_DIR still names the main
-// checkout, so also measure from the git root that holds the file.
+// checkout, so also measure from the git root that holds the file. This also
+// blocks migrations/ in a submodule or nested clone, which the deny rule allows.
 let gitRoot = dirname(file)
 while (!existsSync(join(gitRoot, '.git')) && gitRoot !== dirname(gitRoot)) gitRoot = dirname(gitRoot)
 

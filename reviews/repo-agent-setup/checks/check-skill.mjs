@@ -46,6 +46,12 @@ if (hook) {
   const worktree = join(project, '.claude', 'worktrees', 'feat')
   mkdirSync(worktree, { recursive: true })
   writeFileSync(join(worktree, '.git'), 'gitdir: elsewhere')
+  // A submodule or nested clone, and a migrations/ folder that is itself a repo.
+  const nested = join(project, 'vendor', 'sub')
+  for (const d of [nested, join(project, 'migrations')]) {
+    mkdirSync(d, { recursive: true })
+    writeFileSync(join(d, '.git'), 'gitdir: elsewhere')
+  }
   const run = (stdin, env = {}) =>
     spawnSync(process.execPath, [script], { input: stdin, env: { ...process.env, CLAUDE_PROJECT_DIR: project, ...env } }).status
   const call = (input) => JSON.stringify({ tool_input: input })
@@ -57,6 +63,10 @@ if (hook) {
     ['Migrations/, the same folder on a case-insensitive disk', call({ file_path: join(project, 'Migrations', '001.sql') }), 2],
     ['migrations/ in a worktree entered mid-session', call({ file_path: join(worktree, 'migrations', '001.sql') }), 2],
     ['src/ in a worktree', call({ file_path: join(worktree, 'src', 'app.ts') }), 0],
+    ['migrations/ at the top of a nested repo', call({ file_path: join(nested, 'migrations', '1.sql') }), 2],
+    ['migrations/ deeper inside a nested repo', call({ file_path: join(nested, 'src', 'migrations', '1.sql') }), 0],
+    ['migrations/ that is itself a repo', call({ file_path: join(project, 'migrations', 'deep', '1.sql') }), 2],
+    ['migrations-old/ next to it', call({ file_path: join(project, 'migrations-old', '1.sql') }), 0],
     ['Edit in src/', call({ file_path: join(project, 'src', 'app.ts') }), 0],
     ['nested packages/db/migrations (deny rule /migrations/** does not cover it either)', call({ file_path: join(project, 'packages', 'db', 'migrations', '1.sql') }), 0],
     ['file named migrations.md at the root', call({ file_path: join(project, 'migrations.md') }), 0],

@@ -66,7 +66,7 @@ Check it worked: run `/context all` in a new session and look for both files und
 | OpenAI Codex | `AGENTS.md`, from the git root down to the start folder | `AGENTS.override.md` per folder | One file per folder: override, then `AGENTS.md`, then fallback names. 32 KiB combined by default (`project_doc_max_bytes`). Extra names in `~/.codex/config.toml` under `project_doc_fallback_filenames` |
 | GitHub Copilot | `AGENTS.md`, nearest one wins | `.github/copilot-instructions.md`, `.github/instructions/*.instructions.md` | Copilot Chat reads `AGENTS.md` in VS Code, but not in JetBrains, Visual Studio, Xcode, Eclipse, or on github.com. If your team uses those, put the shared lines in `.github/copilot-instructions.md` too. On github.com, path-scoped files work in the cloud agent and code review. The cloud agent, code review, and Copilot CLI also accept a root `CLAUDE.md` or `GEMINI.md` |
 | Gemini CLI | `AGENTS.md`, once configured | `GEMINI.md` | Default file is `GEMINI.md`. Add `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` to `.gemini/settings.json`. Supports `@file.md` imports. Antigravity CLI replaced Gemini CLI for unpaid-tier and Google One users on 2026-06-18. Antigravity reads `AGENTS.md` with no setting, and scoped rules from `.agents/rules/*.md` |
-| Cursor / Grok Build | `AGENTS.md`, root and subfolders | `.cursor/rules/*.mdc` | Cursor's rules docs now redirect to Grok Build's. In the Agents Window, plain `.md` files in `.cursor/rules/` are ignored. The Grok Build terminal app reads `*.md` from `.grok/rules/`, `.cursor/rules/`, and `.claude/rules/`, and top-level `.mdc` files from `.cursor/rules/`. It ignores the frontmatter in `.md` files, so a Claude rule with `paths:` loads in full every session |
+| Cursor / Grok Build | `AGENTS.md`, root and subfolders | `.cursor/rules/*.mdc` | Cursor's rules docs now redirect to Grok Build's. In the Agents Window, plain `.md` files in `.cursor/rules/` are ignored. The Grok Build terminal app reads `*.md` from `.grok/rules/`, `.cursor/rules/`, and `.claude/rules/`, and top-level `.mdc` files from `.cursor/rules/`. An `.mdc` rule with `alwaysApply: true` loads in full, one with `globs` or a description loads only as a pointer to the file, and one with neither does not load. The app ignores the frontmatter in `.md` files, so a Claude rule with `paths:` loads in full every session. It loads no project rules until you trust the folder |
 
 agents.md says `AGENTS.md` is used by over 60k open-source projects, and lists the tools that read it, including Codex, Copilot, Gemini CLI, and Cursor. The format is stewarded by the Agentic AI Foundation under the Linux Foundation.
 
@@ -90,10 +90,10 @@ A rule with no exceptions needs a hook in every tool the team uses. What happens
 | Tool | Hooks live in | When the hook crashes or times out |
 | --- | --- | --- |
 | Claude Code | `.claude/settings.json` | The call runs, unless `"onFailure": "block"` |
-| Codex | `.codex/hooks.json`, once the project is trusted | The call can run |
+| Codex | `.codex/hooks.json`, once the project is trusted and each person has approved the hook in `/hooks`. A new or changed hook is skipped until then | The call can run |
 | GitHub Copilot (CLI and cloud agent) | `.github/hooks/*.json` | `preToolUse` blocks on a crash, but the call runs on a timeout |
 | Gemini CLI | `.gemini/settings.json` | Only exit 2 blocks |
-| Cursor / Grok Build | `.cursor/hooks.json` | The call runs, unless `"failClosed": true` |
+| Cursor / Grok Build | `.cursor/hooks.json`. The terminal app also reads `.grok/hooks/*.json`, and runs project hooks only after `/hooks-trust` or `--trust` | The call runs, unless `"failClosed": true` |
 
 Copilot CLI and Grok Build also run the hooks in `.claude/settings.json`. The input can differ: a tool may name the file `path` instead of `file_path`, and a hook that finds no path lets the call through. Test the block case in each tool.
 

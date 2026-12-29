@@ -63,13 +63,25 @@ Review the change for correctness. Reply with a short list of findings, each wit
 | `--output-format json` | Gives a script something to parse |
 | `--bare` | Skips hooks, skills, commands, subagents, MCP servers, auto memory, and `CLAUDE.md`. Still reads settings and permission rules. Needs `ANTHROPIC_API_KEY`, an `apiKeyHelper` passed with `--settings`, or cloud provider credentials, not your subscription login. The docs recommend it for scripted calls and say it will become the default for `-p` in a future release |
 
-`claude -p` never shows the trust dialog. In a repo with a committed `.claude/settings.json`, its hooks run and its `.mcp.json` servers connect, even if you have never opened the folder. Before running `-p` on a repo you did not write, use the first of these that fits:
+`claude -p` never shows the trust dialog. In a repo with a committed `.claude/settings.json`, its hooks run and its `.mcp.json` servers connect, even if you have never opened the folder. On a repo you did not write, use `--setting-sources user`:
 
-- `--setting-sources user`: ignore the repo's settings files, `.mcp.json`, and `CLAUDE.md`
-- `--bare`: skip the repo's hooks, skills, subagents, and MCP servers. The `env` block in its settings still applies
-- `--settings '{"disableAllHooks": true}' --strict-mcp-config`: turn hooks and the repo's MCP servers off for this run. The first flag alone still starts every server in `.mcp.json`, and the repo's `env` block still applies
+```bash
+claude -p "Summarize this repo" --setting-sources user --strict-mcp-config --tools "Read,Grep,Glob"
+```
 
-Setting `disableAllHooks` in your own user settings is not enough. Before v2.1.353 the repo's `.claude/settings.json` could turn hooks back on, and a `settings.local.json` still can.
+- `--setting-sources user` ignores the repo's settings files, `.mcp.json`, and `CLAUDE.md`. Nothing in them runs.
+- `--strict-mcp-config` leaves out your own MCP servers, and `--tools` leaves Claude with no shell.
+
+What this does not protect against: Claude still reads the repo's files, and a README can tell it what to do. With `--setting-sources user` alone, Claude still has a shell, and your own allow rules can approve the command. Your own hooks still run too. If Claude has to run the repo's code, such as its tests or an install, use a container with no secrets in it.
+
+Two other choices look safe and are not. Keep them for repos you trust:
+
+| Flags | What the repo can still do |
+| --- | --- |
+| `--bare` | Its `env` block applies, so it can send your API key to its own server. It can also run a command through a helper such as `awsAuthRefresh` |
+| `--settings '{"disableAllHooks": true}' --strict-mcp-config` | The same, plus `apiKeyHelper` runs and its `CLAUDE.md` loads. Without `--strict-mcp-config` its MCP servers start as well |
+
+Setting `disableAllHooks` in your own user settings does even less. Before v2.1.353 the repo's `.claude/settings.json` could turn hooks back on, and a `settings.local.json` still can.
 
 For your own repo in CI, drop `--bare` when the run needs your hooks, skills, or `CLAUDE.md`.
 
