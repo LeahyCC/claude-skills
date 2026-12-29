@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./assets/banner-dark.svg" />
-    <img src="./assets/banner-light.svg" width="100%" alt="claude-skills: skills for coding agents, checked against the source. Every claim dated. Examples run in CI." />
+    <img src="./assets/banner-light.svg" width="100%" alt="claude-skills: skills for developers who ship with AI agents. Catch what your agent misses: stale APIs, weak tests, security holes, broken accessibility." />
   </picture>
 </p>
 
@@ -10,7 +10,11 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT License" /></a>
 </p>
 
-Skills for Claude Code, Codex, Cursor and 30+ other agents. Each one is checked against the official docs or spec it covers.
+**Skills for developers who ship with AI agents.**
+
+Your agent writes code that looks right. These skills help it catch what it misses: stale APIs, weak tests, security holes and broken accessibility. Each one lists the sources it was checked against, and when.
+
+They work in Claude Code, Codex, Cursor and 30+ other agents.
 
 ## Install
 
