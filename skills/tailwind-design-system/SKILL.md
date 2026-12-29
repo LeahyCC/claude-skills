@@ -100,7 +100,8 @@ lint + audit budgets + contrast + visual and a11y tests in CI
 | Prettier sorts classes oddly or ignores tokens | No `tailwindStylesheet`, or one root config for several apps | One config per package, pointed at a file that imports Tailwind |
 | Utilities cannot override a system component's CSS | System CSS is unlayered | `@layer components` and `:where()` ([architecture.md](./resources/architecture.md#cascade-layers-and-specificity)) |
 | A density mode changes nothing | `--spacing` defined in `@theme inline`, so the value is baked in | Plain `@theme` ([scales.md](./resources/scales.md#spacing-and-density)) |
-| Borders turned dark after upgrading to v4 | v4's default border colour is `currentColor` | A base rule setting `border-color: var(--color-border)` |
+| Borders turned dark after upgrading to v4 | v4's default border colour is `currentColor` | A base rule setting `border-color: var(--border)` |
+| Borders or focus rings keep the light colour inside a dark band | Base CSS reads `var(--color-border)`, resolved once at `:root` | `var(--border)`, `var(--ring)` in your own CSS ([tokens.md](./resources/tokens.md#why-theme-inline-for-anything-that-changes-per-theme)) |
 | The focus ring fails 3:1 | `outline-ring/50`, a faded ring | Full-strength `ring` with an offset |
 | The page flashes light before dark | The theme attribute is set after first paint | An inline script in `<head>` ([color-and-themes.md](./resources/color-and-themes.md#dark-mode)) |
 | Contrast passes on the page but fails in a card | `muted-foreground` measured only on `background` | Measure every surface it sits on |

@@ -1,0 +1,18 @@
+/* The light pair fails. The media query sets a passing one, which must not hide it. */
+:root {
+  --palette-teal: oklch(0.52 0.12 195);
+  --background: #fff;
+  --foreground: #999;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000;
+    --foreground: #fff;
+  }
+}
+
+[data-theme="dark"] {
+  --background: #000;
+  --foreground: #fff;
+}

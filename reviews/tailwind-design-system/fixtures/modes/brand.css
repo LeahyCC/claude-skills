@@ -1,0 +1,9 @@
+/* The primitive and the dark background are in theme.css. #333 is 1.66:1 on black and 12.63:1 on white. */
+[data-brand="harbor"] {
+  --primary: var(--palette-teal);
+  --primary-foreground: #fff;
+}
+
+[data-theme="dark"] [data-brand="harbor"] {
+  --primary: #333;
+}

@@ -45,7 +45,7 @@ The ones that change how things look without an error:
 | `shadow-sm`, `shadow` | `shadow-xs`, `shadow-sm` | The scale shifted down one name. Same for `blur`, `rounded`, `drop-shadow`. |
 | `outline-none` | `outline-hidden` | `outline-none` now really sets `outline-style: none`, which also hides it in forced colours mode |
 | `ring` (3px, blue) | `ring-3`, colour required | `ring` is now 1px `currentColor` |
-| Border colour `gray-200` by default | `currentColor` | Borders with no colour class turn dark. A theme base rule (`* { border-color: var(--color-border) }`) restores a default. |
+| Border colour `gray-200` by default | `currentColor` | Borders with no colour class turn dark. A theme base rule (`* { border-color: var(--border) }`) restores a default. |
 | `bg-opacity-50` | `bg-black/50` | Opacity utilities are gone |
 | `bg-gradient-to-r` | `bg-linear-to-r` | |
 | `!flex` | `flex!` | Important goes at the end |
@@ -53,6 +53,8 @@ The ones that change how things look without an error:
 | `hover:` everywhere | `hover:` only under `@media (hover: hover)` | No sticky hover on touch |
 | `space-y-4` selector | `:not(:last-child)` margin-bottom | Prefer `flex flex-col gap-4` |
 | `start-*`, `end-*` | `inset-s-*`, `inset-e-*` | Deprecated in 4.2 |
+| `bg-[--brand]` | `bg-(--brand)` | The old form still compiles, to `background-color: --brand`, which browsers ignore |
+| `cursor: pointer` on buttons | `cursor: default` | Preflight no longer sets it. Add a base rule if the system wants the pointer. |
 | `theme(spacing.4)` | `var(--spacing)` or `--spacing(4)` | `theme()` still works, deprecated |
 
 ## From a JS config to CSS

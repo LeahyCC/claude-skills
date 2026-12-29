@@ -122,7 +122,7 @@ The path for a team that needs something the system lacks: use the closest compo
 
 ## Decisions on record
 
-Keep architecture decision records in the repo: one short markdown file per decision, with context, decision, consequences and status. Primer keeps 28 in `contributor-docs/adrs/`, covering prop naming, CSS layers, deprecating props and more. When someone asks why components use `data-slot`, or why the palette is closed, the answer is a link, not a meeting.
+Keep architecture decision records in the repo: one short markdown file per decision, with context, decision, consequences and status. Primer keeps 27 in `contributor-docs/adrs/`, covering prop naming, CSS layers, deprecating props and more. When someone asks why components use `data-slot`, or why the palette is closed, the answer is a link, not a meeting.
 
 Decisions worth recording on day one: the dark mode switch, the token tiers, how the system ships (package, registry, or both), the primitive library, what counts as breaking.
 

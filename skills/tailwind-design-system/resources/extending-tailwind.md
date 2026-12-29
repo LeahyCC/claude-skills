@@ -31,7 +31,7 @@ Custom utilities go into the utilities layer and work with every variant: `hover
 <!-- css-expect: focus-ring hover:focus-ring scrollbar-hidden -->
 ```css
 @utility focus-ring {
-  outline: 2px solid var(--color-ring);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -63,7 +63,7 @@ Functional utilities take a value, from the theme, a bare number, or an arbitrar
 | --- | --- |
 | Check the name is not taken | `tab-*` became a core utility in 4.3, while the docs still use it as the custom example. A custom name that a later release adds is silently replaced or merged. Prefix system utilities when in doubt. |
 | Do not reuse a Tailwind prefix for a different property | `text-heading` as a text style collides with `text-*` colours in `tailwind-merge`. Use `type-heading`. |
-| Read tokens with `var(--color-x)`, never literal values | The utility then follows themes |
+| Read semantic tokens with `var(--ring)`, never `var(--color-ring)` or a literal value | `--color-ring` is resolved once at `:root`, so a nested theme does not change it ([tokens.md](./tokens.md#why-theme-inline-for-anything-that-changes-per-theme)) |
 | One utility, one job | Several jobs in one class cannot be overridden one at a time |
 
 Prefixing helps when a name is generic: `ds-focus-ring` cannot collide with a future Tailwind utility. Register new utility names in `tailwind-merge` if they conflict with an existing group.
@@ -106,14 +106,14 @@ Use `:where()` inside variants. It keeps specificity at zero, so a variant class
 
 ```css
 .legacy-widget {
-  background: var(--color-card);
+  background: var(--card);
 
   @variant dark {
-    background: var(--color-popover);
+    background: var(--popover);
   }
 
   @variant hover, focus-visible {
-    outline: 2px solid var(--color-ring);
+    outline: 2px solid var(--ring);
   }
 }
 ```
@@ -125,8 +125,8 @@ Use `:where()` inside variants. It keeps specificity at zero, so a variant class
 ```css
 @layer components {
   .btn-legacy {
-    background-color: var(--color-primary);
-    color: var(--color-primary-foreground);
+    background-color: var(--primary);
+    color: var(--primary-foreground);
     padding-inline: --spacing(4);
     border-radius: var(--radius-md);
   }
@@ -182,24 +182,24 @@ When a class only exists in data, such as a CMS that stores a tone name, safelis
 
 ## `@reference` for CSS modules and style blocks
 
-A CSS module or a Vue, Svelte or Astro `<style>` block is compiled on its own, without your theme. To use `@apply` or `@variant` there, reference the theme. `@reference` emits no CSS.
+A CSS module or a Vue, Svelte or Astro `<style>` block is compiled on its own, without your theme. To use `@apply` or `@variant` there, reference the app's CSS entry, the file that imports both Tailwind and the theme. The theme file alone has no spacing scale or breakpoints, so `@apply p-4` and `@variant md` fail with "unknown". `@reference` emits no CSS.
 
 <!-- css-check: skip, needs a second file to reference -->
 ```css
-@reference "@acme/ui/theme.css";
+@reference "../app/globals.css";
 
 .title {
-  @apply text-foreground;
+  @apply text-foreground md:p-4;
 }
 ```
 
-Tailwind's compatibility page recommends against CSS modules with Tailwind where you can avoid them. Each module is a separate Tailwind run, so 50 modules is 50 runs. Plain `var(--color-foreground)` in a module needs no `@reference` and lets Tailwind skip the file. Prefer that.
+Tailwind's compatibility page recommends against CSS modules with Tailwind where you can avoid them. Each module is a separate Tailwind run, so 50 modules is 50 runs. Plain `var(--foreground)` in a module needs no `@reference` and lets Tailwind skip the file. Prefer that.
 
 ## Plugins
 
 | Plugin | Status on v4 |
 | --- | --- |
-| `@tailwindcss/typography` | Works through `@plugin "@tailwindcss/typography";`. Options go in a block: `@plugin "@tailwindcss/typography" { className: wysiwyg; }`. Theme `prose` colours with `@utility prose-brand { --tw-prose-body: var(--color-foreground); }`. |
+| `@tailwindcss/typography` | Works through `@plugin "@tailwindcss/typography";`. Options go in a block: `@plugin "@tailwindcss/typography" { className: wysiwyg; }`. Theme `prose` colours with `@utility prose-brand { --tw-prose-body: var(--foreground); }`. |
 | `@tailwindcss/forms` | Works through `@plugin`. `strategy: "class"` adds `form-*` classes instead of resetting every input, which suits a system that styles its own controls. |
 | `@tailwindcss/container-queries` | Obsolete. Container queries are in core since 4.0. |
 | `tailwindcss-animate` | Replaced by `tw-animate-css`, imported as CSS (`@import "tw-animate-css";`) |

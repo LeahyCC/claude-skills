@@ -48,22 +48,33 @@ if (roots.length === 0) {
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '.next', '.turbo', 'coverage', 'storybook-static', '.git', 'out'])
 const EXT = /\.(tsx?|jsx?|mjs|cjs|vue|svelte|astro|html|mdx?|css)$/
-const PALETTE = 'red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone'
-const COLOR_UTIL = 'bg|text|border|ring|fill|stroke|outline|decoration|accent|caret|divide|placeholder|shadow|from|via|to|inset-ring|ring-offset'
+const PALETTE = 'red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|taupe|mauve|mist|olive'
+const COLOR_UTIL = 'bg|text|border(?:-(?:[trblsexy]|bs|be))?|ring|fill|stroke|outline|decoration|accent|caret|divide|placeholder|shadow|from|via|to|inset-ring|ring-offset|inset-shadow|drop-shadow|text-shadow'
+// Utilities with no hyphen or value, so `hidden!` counts and the word `again!` does not.
+const ONE_WORD = 'block|inline|flex|grid|table|contents|hidden|static|fixed|absolute|relative|sticky|visible|invisible|collapse|isolate|italic|underline|uppercase|lowercase|capitalize|truncate|border|rounded|outline|ring|shadow|blur|filter|transition|grow|shrink|resize|container'
+const UTILITY = `(?:-?[a-z]\\w*-[^\\s!"']+|${ONE_WORD})`
+const IMPORTANT_CLASS = new RegExp(`(?<=^|[\\s:"'])(?:!${UTILITY}|${UTILITY}!)(?=[\\s"']|$)`, 'g')
 
 const RULES = {
   // `-[` preceded by a utility name, but not an arbitrary variant such as data-[state=open]:
-  arbitrary: /(?<![\w-])(?!(?:data|aria|group|peer|has|not|in|supports|nth|nth-last|min|max|\*)-\[)[a-z][\w-]*-\[[^\]\s]+\]/g,
+  arbitrary: /(?<![\w-])-?(?!(?:data|aria|group|peer|has|not|in|supports|nth|nth-last|min|max|\*)-\[)[a-z][\w-]*-\[[^\]\s]+\]/g,
   palette: new RegExp(`(?<![\\w-])(?:${COLOR_UTIL})-(?:${PALETTE})-(?:50|[1-9]00|950)(?![\\w-])`, 'g'),
   literal: /(?<![\w&])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|\b(?:rgba?|hsla?|oklch|oklab|color-mix)\(/gi,
   'inline-style': /\bstyle\s*=\s*(?:\{\{|["'])/g,
-  important: /(?<![\w-])![a-z][\w-]*|(?<![\w-])[a-z][\w-]*!(?![\w=!])/g,
+  important: /(?<![\w-])![a-z][\w-]*|(?<![\w-])[a-z][\w-]*!(?![\w=!])/g, // CSS files. See countImportant for the rest.
   apply: /@apply\b/g,
 }
 
-// Where a rule does not apply: palette and important only make sense in class
-// strings, so they are counted in every file type; literal is skipped in the
-// theme files; apply only counts in CSS.
+// In code, `!loading` is a negation and `ref!` an assertion, so only quoted
+// strings are read, and only words shaped like a utility count.
+function countImportant(text) {
+  const strings = text.match(/"[^"]*"|'[^'\n]*'|`[^`]*`/g) ?? []
+  return strings.reduce((n, s) => n + (s.slice(1, -1).match(IMPORTANT_CLASS) ?? []).length, 0)
+}
+
+// Where a rule does not apply: palette only makes sense in class strings, so it
+// is counted in every file type; literal is skipped in the theme files; apply
+// only counts in CSS.
 function countFile(path, text) {
   const isCss = path.endsWith('.css')
   const isTheme = themeFiles.has(resolve(path))
@@ -72,7 +83,7 @@ function countFile(path, text) {
     if (name === 'apply' && !isCss) continue
     if (name === 'literal' && isTheme) continue
     if (name === 'inline-style' && isCss) continue
-    const n = (text.match(re) ?? []).length
+    const n = name === 'important' && !isCss ? countImportant(text) : (text.match(re) ?? []).length
     if (n > 0) counts[name] = n
   }
   return counts

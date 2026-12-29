@@ -60,6 +60,8 @@ With plain `@theme`, `bg-primary` compiles to `background-color: var(--color-pri
 
 With `@theme inline`, Tailwind writes the value into the utility: `background-color: var(--primary)`. The utility reads `--primary` on the element itself, so any subtree that redefines it, such as a dark band, a brand area, or a high-contrast region, changes every utility inside it.
 
+CSS you write yourself has the same trap. `var(--color-border)` in a base rule or an `@utility` reads the copy resolved at `:root`, even when the map is `@theme inline`. Write `var(--border)`.
+
 <!-- css-check: skip, FAIL sample: compiles, but nested themes do not flip -->
 ```css
 /* FAIL: bg-primary reads --color-primary, which was resolved once at :root */
@@ -81,7 +83,7 @@ With `@theme inline`, Tailwind writes the value into the utility: `background-co
 }
 ```
 
-Use plain `@theme` for values that are the same in every theme: type sizes, shadows, easing. Tailwind emits those as variables only when something uses them. Override a shadow scale in plain `@theme`, not `@theme inline`, so `shadow-md` stays a variable your docs and JS can read.
+Use plain `@theme` for values that are the same in every theme: type sizes, shadows, easing. Tailwind emits those as variables only when something uses them. Shadows are different: `shadow-md` compiles to the literal value from plain `@theme` too, so redefining `--shadow-md` in a dark block changes nothing. To change a shadow per theme, put a semantic variable inside it: `--shadow-md: 0 4px 6px var(--shadow-tint);`.
 
 `@theme static` emits every variable even when no class uses it. Use it in the package that documents tokens, or when JS reads a variable no class touches.
 
@@ -164,9 +166,9 @@ Undocumented, and real in Tailwind 4.3.5. Each colour utility reads a property-s
 }
 ```
 
-The namespaces in the 4.3.5 source: `--background-color`, `--text-color`, `--border-color`, `--outline-color`, `--ring-color`, `--ring-offset-color`, `--box-shadow-color`, `--drop-shadow-color`, `--text-shadow-color`, `--text-decoration-color`, `--accent-color`, `--caret-color`, `--placeholder-color`, `--fill`, `--stroke`.
+The namespaces in the 4.3.5 source: `--background-color`, `--text-color`, `--border-color`, `--outline-color`, `--ring-color`, `--ring-offset-color`, `--box-shadow-color`, `--drop-shadow-color`, `--text-shadow-color`, `--text-decoration-color`, `--accent-color`, `--caret-color`, `--placeholder-color`, `--divide-color`, `--fill`, `--stroke`.
 
-This makes `text-surface`, a text colour meant for a background, impossible to write. That is a real gain in a system with many surface and text roles. The cost is that it is not in the docs and could change in any release. If you use it, the CI class check in [enforcement.md](./enforcement.md) catches a release that drops it, because the classes stop compiling. Note that `border-color` does not feed `outline-*`, so a focus colour needs `--outline-color-*` as well.
+This makes `text-surface`, a text colour meant for a background, impossible to write. That is a real gain in a system with many surface and text roles. The cost is that it is not in the docs and could change in any release. If you use it, the CI class check in [enforcement.md](./enforcement.md) catches a release that drops it, because the classes stop compiling. Note that `border-color` feeds `divide-*` but not `outline-*`, so a focus colour needs `--outline-color-*` as well.
 
 For most systems the shadcn pairing is enough. Reach for scoped namespaces when the role list passes about 30 colours.
 
@@ -213,7 +215,7 @@ The 2025.10 Resolver module describes light, dark and high-contrast as modifiers
 | Tool | Tailwind v4 output | Notes |
 | --- | --- | --- |
 | [Terrazzo](https://terrazzo.app/docs/integrations/tailwind/) (`@terrazzo/plugin-tailwind`) | Yes, an `@theme` block, first party | Reads Resolver contexts for dark mode. The best fit for a DTCG plus Tailwind v4 system. |
-| [Style Dictionary](https://styledictionary.com/) 5 | No Tailwind format | `css/variables` writes `:root` blocks, which is all the semantic tier needs. Its own docs say 2025.10 support is not complete. |
+| [Style Dictionary](https://styledictionary.com/) 5 | No Tailwind format | `css/variables` writes `:root` blocks, which is all the semantic tier needs. Its `css` transform group turns OKLCH into hex, clipped to sRGB. Its own docs say 2025.10 support is not complete. |
 | Figma Variables | Native DTCG export and import | Import accepts only sRGB and HSL colours, `px` dimensions and `s` durations. Keep OKLCH in the token repo and let Figma receive hex. |
 
 Whatever generates the CSS also generates the `tailwind-merge` theme extension. The two then cannot drift. See [components.md](./components.md#merging-classes).

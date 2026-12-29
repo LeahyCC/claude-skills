@@ -50,7 +50,7 @@ Large text, 24px or 18.5px bold and up, needs 3:1 instead of 4.5:1. Do not desig
 node scripts/check-contrast.mjs packages/theme/src/theme.css
 ```
 
-The script reads every `:root`, mode and brand block, resolves `var()` chains, composites alpha over the background, and measures the pairs above. It exits 1 when any pair fails, so it runs in CI. Add pairs your system relies on with `--pair warning-foreground:card`.
+The script reads every `:root`, mode, media query and brand block, resolves `var()` chains, composites alpha over the background, and measures the pairs above. It exits 1 when any pair fails, so it runs in CI. Add pairs your system relies on with `--pair warning-foreground:card`, or `--ui-pair` for the ones that need 3:1.
 
 It measures in sRGB after clipping, which is what WCAG and most screens use. A wide-gamut OKLCH value looks a little more saturated on a P3 display than the measured value, and the clipped measure is the conservative one.
 
@@ -83,7 +83,7 @@ Hover and pressed colours derived in CSS stay in step with the base token, so a 
 }
 ```
 
-Relative colour syntax (`oklch(from ...)`) is Baseline newly available since September 2024 (Safari 18), so it is not in every browser Tailwind v4 supports. For a wider floor, `color-mix(in oklch, var(--primary), black 10%)` has been widely available since November 2025. A derived state still needs measuring: darkening `primary` raises its contrast with white text, lightening it lowers it.
+Relative colour syntax (`oklch(from ...)`) is Baseline newly available since September 2024 (Safari 18), so it is not in every browser Tailwind v4 supports. For a wider floor, `color-mix(in oklch, var(--primary), black 10%)` has been widely available since November 2025. A derived state still needs measuring: darkening `primary` raises its contrast with white text, lightening it lowers it. The script does not compute `oklch(from ...)` or `color-mix()` and prints those pairs as `skip`, so read the computed colour in a browser and measure that.
 
 Opacity modifiers (`bg-primary/10`) are fine for tinted backgrounds with no text requirement. Tailwind compiles them to `color-mix(in oklab, ...)`. Text on a tinted background needs the composite measured, which the script does when the alpha is in the token.
 
@@ -134,12 +134,14 @@ Brands are more blocks with the same names. Components never change.
   --primary-foreground: oklch(1 0 0);
 }
 
-[data-brand="harbor"] {
+[data-brand="harbor"],
+[data-brand="harbor"] [data-theme="light"] {
   --primary: oklch(0.52 0.12 195);
   --primary-foreground: oklch(1 0 0);
 }
 
 [data-brand="harbor"][data-theme="dark"],
+[data-brand="harbor"] [data-theme="dark"],
 [data-theme="dark"] [data-brand="harbor"] {
   --primary: oklch(0.78 0.11 195);
   --primary-foreground: oklch(0.13 0.028 262);
@@ -151,7 +153,9 @@ Brands are more blocks with the same names. Components never change.
 }
 ```
 
-Because the utility map is `@theme inline`, a `data-brand` or `data-theme` attribute on any element re-themes everything inside it: a dark footer, a partner's co-branded panel, a preview of another brand in the admin.
+The brand selectors cover both nesting orders. Without `[data-brand="harbor"] [data-theme="dark"]`, a dark footer on a harbor page falls back to the default brand.
+
+Because the utility map is `@theme inline`, a `data-brand` or `data-theme` attribute on any element re-themes everything inside it: a dark footer, a partner's co-branded panel, a preview of another brand in the admin. Put `bg-background text-foreground` on that element too: text without a colour class inherits the colour already computed on `body`. For a light area inside a dark page, the light values need a selector of their own (`:root, [data-theme="light"]`, as in the starter theme). `dark:` classes still apply in there.
 
 Keep the brand blocks in their own files (`brands/harbor.css`) and import only the brands an app ships. The contrast script takes several files and measures each brand block.
 
@@ -168,4 +172,4 @@ A transparent border keeps a control visible in forced colours, where the browse
 
 ## Charts and data colours
 
-Data colours are their own semantic group, `--chart-1` to `--chart-5` in shadcn's naming, with light and dark values. Two rules apply that do not apply to UI colours. Lines and bars need 3:1 against the chart background (1.4.11, graphical objects). And colour cannot be the only way to tell series apart (1.4.1): add labels, patterns, or markers. Measure chart colours with `--pair chart-1:background`.
+Data colours are their own semantic group, `--chart-1` to `--chart-5` in shadcn's naming, with light and dark values. Two rules apply that do not apply to UI colours. Lines and bars need 3:1 against the chart background (1.4.11, graphical objects). And colour cannot be the only way to tell series apart (1.4.1): add labels, patterns, or markers. Measure chart colours with `--ui-pair chart-1:background`.

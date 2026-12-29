@@ -131,7 +131,7 @@ Tailwind's CSS `@import` resolver reads the `style` export condition (verified i
 | `./theme.css` with `style` | `@import "@acme/ui/theme.css"` resolves from CSS |
 | `files` includes what `@source` points at | Otherwise published apps scan nothing |
 
-Check the published shape before release: `pnpm pack`, then `publint` and `attw` (`@arethetypeswrong/cli`) on the tarball. `attw --pack` only supports npm, so pack with pnpm first and pass the tarball. Exclude CSS entries with `--exclude-entrypoints theme.css`.
+Check the published shape before release: `pnpm pack`, then `publint` and `attw` (`@arethetypeswrong/cli`) on the tarball. `attw --pack` only supports npm, so pack with pnpm first and pass the tarball. Exclude CSS entries with `--exclude-entrypoints theme.css`, and add `--profile esm-only` for a package like this one with no CommonJS build. Without it `attw` exits 1.
 
 ## Cascade layers and specificity
 
@@ -140,7 +140,7 @@ Tailwind v4 puts output in `@layer theme, base, components, utilities`. Utilitie
 | Rule | Why |
 | --- | --- |
 | System CSS goes in `@layer base` or `@layer components`, never unlayered | Unlayered CSS beats every layer, so app utilities can no longer override it |
-| Selectors in system CSS use `:where()` | Specificity zero means order decides, and a minor release cannot raise specificity and break overrides. Primer's ADR on CSS layers makes the same call. |
+| Selectors in system CSS use `:where()` | Specificity zero means order decides, and a minor release cannot raise specificity and break overrides made in the same layer. Primer's ADR on CSS layers describes that breakage, but relies on the layer alone and drops `:where()`. |
 | No `!important` in system CSS | It escapes layers in the wrong direction. Tailwind's `important` import flag is for coexisting with legacy CSS, not for a system. |
 | Legacy CSS in a named layer before Tailwind's | `@layer legacy, theme, base, components, utilities;` lets utilities win while the old CSS still loads |
 
@@ -157,11 +157,11 @@ Coexisting with an old stylesheet during migration:
 
 | Tool | Version checked | Job |
 | --- | --- | --- |
-| pnpm workspaces and catalogs | pnpm 12.29.0 | `catalog:` pins one version of `tailwindcss`, `react`, `typescript` across packages. Replaced with the real range on publish. `catalogMode: strict` saves every added dependency as `catalog:`, adds unlisted ones to the catalog, and fails when a version is outside the range of an existing entry (`prefer` warns instead). |
-| Turborepo | 2.11.17 | Task graph and caching. A just-in-time UI package has no build to cache. |
+| pnpm workspaces and catalogs | pnpm 12.31.0 | `catalog:` pins one version of `tailwindcss`, `react`, `typescript` across packages. Replaced with the real range on publish. `catalogMode: strict` saves every added dependency as `catalog:`, adds unlisted ones to the catalog, and fails when a version is outside the range of an existing entry (`prefer` warns instead). |
+| Turborepo | 2.11.18 | Task graph and caching. A just-in-time UI package has no build to cache. |
 | Changesets | 3.2.0 | Versions, changelogs, publishing. See [governance.md](./governance.md#versioning). |
-| knip | 6.56.2 | Unused files, exports and dependencies per workspace |
-| syncpack | 15.5.0 | Consistent dependency ranges, and migration to catalogs |
+| knip | 6.59.0 | Unused files, exports and dependencies per workspace |
+| syncpack | 15.6.0 | Consistent dependency ranges, and migration to catalogs |
 | publint, attw | 0.3.25, 0.18.6 | The published package resolves in every environment |
 
 ## Editor and formatter setup in a monorepo
