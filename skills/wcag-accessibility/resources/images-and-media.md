@@ -102,7 +102,7 @@ Avoid using images for text. If unavoidable:
 
 | Do | Don't |
 |----|-------|
-| Be concise (under 125 characters) | Start with "image of" or "picture of" |
+| Be concise (WCAG sets no character limit) | Start with "image of" or "picture of" |
 | Describe content relevant to context | Describe every visual detail |
 | Use empty `alt=""` for decoration | Omit the `alt` attribute entirely |
 | Describe the action for functional images | Describe the icon shape |
@@ -118,8 +118,7 @@ Avoid using images for text. If unavoidable:
 </svg>
 
 // Inline SVG — informative
-<svg role="img" aria-label="Company logo">
-  <title>Carzilly Logo</title>
+<svg role="img" aria-label="Carzilly logo">
   <path d="..." />
 </svg>
 

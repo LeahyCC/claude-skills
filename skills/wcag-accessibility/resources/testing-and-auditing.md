@@ -60,10 +60,11 @@ export default [
 | `heading-has-content` | Empty heading tags |
 | `html-has-lang` | Missing lang attribute on `<html>` |
 | `interactive-supports-focus` | Interactive elements without tabIndex |
-| `label-has-associated-control` | Form inputs without labels |
+| `label-has-associated-control` | `<label>` tags with no control. It does not catch an input with no label, so rely on axe for that |
 | `no-autofocus` | autoFocus prop (disorienting for screen readers) |
-| `no-noninteractive-element-interactions` | Click handlers on divs, spans |
+| `no-noninteractive-element-interactions` | Click handlers on content elements such as `<p>`, `<li>`, `<h1>` |
 | `no-redundant-roles` | `<button role="button">` |
+| `no-static-element-interactions` | Click handlers on `<div>` and `<span>` with no role |
 | `tabindex-no-positive` | Positive tabindex values |
 
 ## Unit/Integration Testing — jest-axe
@@ -119,7 +120,7 @@ const results = await axe(container, {
 ### Setup
 
 ```bash
-npm install --save-dev @axe-core/playwright
+npm install --save-dev @playwright/test @axe-core/playwright
 ```
 
 ### Usage
@@ -156,27 +157,28 @@ test.describe('accessibility', () => {
     await page.goto('/listings')
     await page.click('[data-testid="open-filter"]')
 
-    // Tab through modal — focus should stay inside
-    const focusableCount = await page.evaluate(() => {
-      const dialog = document.querySelector('[role="dialog"]')
-      return dialog?.querySelectorAll(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      ).length
-    })
+    // getByRole also finds a native <dialog>, which has no role attribute to select on
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    const focusableCount = await dialog
+      .locator('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      .count()
 
-    // Tab through all elements and verify focus stays in dialog
-    for (let i = 0; i < (focusableCount || 0) + 2; i++) {
+    // Tab through all elements and verify focus never lands on the page behind.
+    // <body> is fine: with a native <dialog>, Tab leaves for the browser's own controls.
+    for (let i = 0; i < focusableCount + 2; i++) {
       await page.keyboard.press('Tab')
-      const isInDialog = await page.evaluate(() => {
-        return document.activeElement?.closest('[role="dialog"]') !== null
+      const isOnPageBehind = await dialog.evaluate((el) => {
+        const active = document.activeElement
+        return active !== document.body && !el.contains(active)
       })
-      expect(isInDialog).toBe(true)
+      expect(isOnPageBehind).toBe(false)
     }
   })
 })
 ```
 
-axe tags are per level and do not include the earlier ones. A run limited to `wcag22aa` runs only the 2.2 rules (`target-size` is the main one), and `wcag2a` plus `wcag2aa` skips the 2.1 rules, such as `autocomplete-valid` (1.3.5) and `avoid-inline-spacing` (1.4.12). List all five tags to test WCAG 2.2 AA. Source: [axe-core API, tags](https://github.com/dequelabs/axe-core/blob/develop/doc/API.md#axe-core-tags). Automated rules cover only part of WCAG, so keep the manual checks below.
+axe tags are per level and do not include the earlier ones. A run limited to `wcag22aa` runs only `target-size`, the one 2.2 rule, and `wcag2a` plus `wcag2aa` skips the 2.1 rules, such as `autocomplete-valid` (1.3.5) and `avoid-inline-spacing` (1.4.12). `target-size` is also off by default, so a run with no tags skips it. List all five tags to test WCAG 2.2 AA. Source: [axe-core API, tags](https://github.com/dequelabs/axe-core/blob/develop/doc/API.md#axe-core-tags). Automated rules cover only part of WCAG, so keep the manual checks below.
 
 ### CI Integration
 

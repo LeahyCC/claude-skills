@@ -1,14 +1,14 @@
 # Sources
 
-Checked 2026-12-17. When a file changes, update its row here. Do not copy rules back into [SKILL.md](./SKILL.md).
+Checked 2026-12-29. When a file changes, update its row here. Do not copy rules back into [SKILL.md](./SKILL.md).
 
 ## Standards status
 
 The skill targets WCAG 2.2 Level AA.
 
-| Standard | Status on 2026-12-17 | Source |
+| Standard | Status on 2026-12-29 | Source |
 | --- | --- | --- |
-| WCAG 2.2 | W3C Recommendation. First published 5 October 2023, republished 12 December 2024 with errata (definition and wording fixes, no new criteria). Still the current version. 31 Level A and 24 Level AA criteria apply once 4.1.1 is dropped, which is the 55 the skill counts | [WCAG 2.2](https://www.w3.org/TR/WCAG22/), Appendix A Change Log |
+| WCAG 2.2 | W3C Recommendation. First published 5 October 2023, republished 12 December 2024 with errata (definition and wording fixes, no new criteria). The [errata page](https://www.w3.org/WAI/WCAG22/errata/), last changed 3 December 2026, lists only editorial changes since then. Still the current version. 31 Level A and 24 Level AA criteria apply once 4.1.1 is dropped, which is the 55 the skill counts | [WCAG 2.2](https://www.w3.org/TR/WCAG22/), Appendix A Change Log |
 | WCAG 3.0 | Working Draft, 10 September 2026. Not a conformance target. Noted in the skill's intro and README only | [WCAG 3.0](https://www.w3.org/TR/wcag-3.0/) |
 | WAI-ARIA 1.2 | W3C Recommendation, 6 June 2023. Latest Recommendation | [WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/) |
 | WAI-ARIA 1.3 | Working Draft, 4 June 2026. Not used | [WAI-ARIA 1.3](https://www.w3.org/TR/wai-aria-1.3/) |
@@ -16,7 +16,29 @@ The skill targets WCAG 2.2 Level AA.
 
 ## Pinned versions read
 
-Read from the npm registry, GitHub releases, and the framework docs on 2026-12-17: React 19.3.1, Next.js 16.5.3, Tailwind CSS 4.3.5, axe-core 4.14.1, `@axe-core/playwright` 4.14.1, `jest-axe` 11.0.0, `eslint-plugin-jsx-a11y` 6.10.2, ESLint 10.17.0, Lighthouse 13.9.0, `@lhci/cli` 0.18.0, `@playwright/test` 1.66.1, `actions/checkout` v7, `actions/setup-node` v7. Node 20 reached end of life on 2026-04-30. Node 24 and 26 are supported ([release schedule](https://github.com/nodejs/Release/blob/main/schedule.json)).
+Read from the npm registry, GitHub releases, and the framework docs on 2026-12-29: React 19.3.1, Next.js 16.5.3, Tailwind CSS 4.3.5, axe-core 4.14.1, `@axe-core/playwright` 4.14.1, `jest-axe` 11.0.0, `eslint-plugin-jsx-a11y` 6.10.2, ESLint 10.17.0, Lighthouse 13.9.1, `@lhci/cli` 0.18.0, `@playwright/test` 1.66.1, `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, Vitest 5.1.2, `radix-ui` 1.10.1, `lucide-react` 1.96.0. Node 20 reached end of life on 2026-04-30. Node 24 and 26 are supported ([release schedule](https://github.com/nodejs/Release/blob/main/schedule.json)).
+
+## Review record, 2026-12-29
+
+This pass ran the samples. Earlier passes mostly read them. Code changes were reproduced before the edit and run again after it. Wording changes were checked against the source named.
+
+| Section | What was wrong, and what it says now | Source |
+| --- | --- | --- |
+| SKILL.md: 1.4.13 | The FAIL tooltip did not fail: its content was a child of the hovered element, so it stayed open. The PASS one ignored Escape and keyboard focus. Both replaced. Radix needs a `TooltipProvider` or it throws | [1.4.13](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus), Chromium probe |
+| color-contrast.md | Color Highlight for VS Code shows no ratio, only black or white label text, so the line is gone. Default `muted-foreground` on `bg-muted` is 4.34:1. Tailwind v3's gray-400 placeholder was 2.60:1, so the upgrade did not start the failure | [extension source](https://github.com/enyancc/vscode-ext-color-highlight), ratio probe |
+| forms-and-inputs.md | `street-address` is a multi-line field and not allowed on `<input type="text">`, now `address-line1`. Error borders had a color and no width, so nothing drew. The close button had no name | [HTML autofill table](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill) |
+| images-and-media.md | The 125 character limit for alt text is not in WCAG. The logo SVG had two different names, and Chromium exposed both | [Understanding 1.1.1](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html) |
+| keyboard-navigation.md: focus ring | Default shadcn `--ring` is 2.59:1 on white and `ring-ring/50` is 1.55:1, under the 3:1 in 1.4.11. `ring-2 ring-offset-2` is no longer the shadcn default. Plain `outline-hidden` draws its outline on every button in forced colors mode, focused or not | [Understanding 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), [shadcn button](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/button.tsx) |
+| keyboard-navigation.md: dialog | With an inline `onClose`, typing "abc" left "a" in the field because focus jumped away. Focus did not return on close, Escape did nothing with no controls inside, and Tab got out past a disabled last button | [APG Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/), Chromium probe |
+| keyboard-navigation.md: 2.4.11 | Says which element is covered. Added `scroll-padding` for the whole page | [Technique C43](https://www.w3.org/WAI/WCAG22/Techniques/css/C43) |
+| links-and-navigation.md | The 1.4.1 status sample had text, so it did not fail. Link color needs 4.5:1 on the background, not 3:1. Breadcrumbs are a 2.4.8 technique, not a 2.4.5 one, and 2.4.5 exempts steps in a process. `onChange={setLanguage}` sent the user to `/[object Object]`. The selects had no name. 3.2.6 is about order, not place | [G183](https://www.w3.org/WAI/WCAG22/Techniques/general/G183), [Understanding 2.4.5](https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html), [3.2.6](https://www.w3.org/TR/WCAG22/#consistent-help) |
+| motion-and-animation.md | `//` comments in the CSS made browsers drop the `@media` rule after them. The carousel never moved, used undefined functions, and had its pause button after the slides. A server-rendered `autoPlay` video kept playing under reduced motion | [APG Carousel](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/), Chromium probe |
+| page-structure.md | The `order` sample had its labels swapped. 1.3.3 also lists color. The orientation FAIL sample was an empty rule. The clipping text did not clip at 200%. The toolbar exception is only for toolbars that must stay in view. The title template and the full titles together printed the site name twice | [1.3.3](https://www.w3.org/TR/WCAG22/#sensory-characteristics), [1.4.10](https://www.w3.org/TR/WCAG22/#reflow), Next.js build |
+| pointer-and-touch.md | The cancellation button ignored Enter and Space. The essential exception is for the down-event. A lone 16 px button passes by spacing. The "20x20" links measured 47x28. The hidden file input was an unnamed Tab stop. Map and scroll buttons were under 24 px. Reorder buttons lost focus when they disabled themselves | [2.5.2](https://www.w3.org/TR/WCAG22/#pointer-cancellation), [2.5.8](https://www.w3.org/TR/WCAG22/#target-size-minimum), Chromium probe |
+| semantic-html.md | SKILL.md sends 2.4.6 here, but the file never mentioned it. One `<h1>`, no skipped levels and one `<main>` are now marked as best practice | [Understanding 2.4.6](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html), [axe rules](https://github.com/dequelabs/axe-core/blob/develop/doc/rule-descriptions.md) |
+| testing-and-auditing.md | Two lint rows were wrong: `label-has-associated-control` does not flag an input with no label, and `div` and `span` clicks belong to `no-static-element-interactions`. The install line lacked `@playwright/test`. The focus trap test failed a correct native `<dialog>`. `target-size` is the only 2.2 rule and is off by default | [jsx-a11y rules](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/tree/main/docs/rules), axe-core 4.14.1 |
+| timing-and-authentication.md | The session warning showed once and never again after an extension. Ctrl+N is reserved by Chrome. Arrow keys are not covered by 2.1.4. A puzzle CAPTCHA is a cognitive function test, so it fails without another path. 3.3.4 also covers test answers, and 3.3.7 also exempts essential re-entry. The top-of-page audio control is technique G170, not a rule | [WCAG 2.2](https://www.w3.org/TR/WCAG22/), [Understanding 3.3.8](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html), [Chromium reserved commands](https://github.com/chromium/chromium/blob/main/chrome/browser/ui/accelerator_table.cc) |
+| marketplace entry | Named the October 2023 text. The one checked is the 12 December 2024 republication | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) |
 
 ## Review record, 2026-12-17
 
@@ -79,6 +101,7 @@ KEEP, REVISE, ADD, or REMOVE per section, with the source checked.
 ## Considered, not added
 
 - CSS `reading-flow` (a fix for DOM order against visual order in flex and grid, relevant to 1.3.2 and 2.4.3). MDN marks it experimental, so the skill still says to keep DOM order and visual order together.
+- Legal dates. The skill names no law, and none of these change what to build for 2.2 AA. Checked 2026-12-29: the ADA Title II web rule asks for WCAG 2.1 AA, and its dates moved to 26 April 2027 (50,000 people or more) and 26 April 2028 (smaller entities and special districts) in the [April 2026 interim final rule](https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web). ETSI lists EN 301 549 V4.1.1 as [published September 2026](https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/). Its text was not read.
 - WAI-ARIA 1.3 and WCAG 3.0 Working Drafts. Nothing in either changes a 2.2 AA check.
 
 ## Claim homes
@@ -97,6 +120,25 @@ KEEP, REVISE, ADD, or REMOVE per section, with the source checked.
 | [pointer-and-touch.md](./resources/pointer-and-touch.md) | WCAG 2.5.1, 2.5.2, 2.5.4, 2.5.7, 2.5.8 |
 | [timing-and-authentication.md](./resources/timing-and-authentication.md) | WCAG 1.4.2, 2.1.4, 2.2.1, 3.3.4, 3.3.7, 3.3.8. Understanding 3.3.8 |
 | [testing-and-auditing.md](./resources/testing-and-auditing.md) | axe-core API and rule list, `eslint-plugin-jsx-a11y`, `jest-axe`, Playwright, Lighthouse CI, Actions |
+
+## Not checked
+
+- Screen reader names, keys and announcements (VoiceOver, NVDA, JAWS, TalkBack). Needs a person on each platform.
+- Firefox and Safari. Every browser probe ran in Chromium only.
+- The `AlertDialog` sample on real shadcn parts. It was rendered with stand-ins.
+- The GitHub Actions workflow on a runner, and the two install commands in the README.
+- That Chrome keeps Ctrl+N from the page. Read in the Chromium source, not pressed in a real window.
+
+## Probes, 2026-12-29
+
+On Windows with Node 26.12.1, Chromium 161 headless, Tailwind 4.3.5 and the default shadcn tokens.
+
+- **Criteria.** A script compared every number, name and level in SKILL.md and README.md with the headings of the Recommendation: 55 of 55 match in both. It also looks for each number in the file its row names. A planted wrong level was caught.
+- **Samples.** All 111 code blocks extracted. The JSX was rendered in 208 pieces and each run through axe-core 4.14.1 with the five tags. What still reports a violation is a FAIL sample or a snippet that shows one attribute.
+- **Behavior.** Playwright scripts for hover, Escape, Tab order, forced colors, sticky headers, reorder focus, file picker, timers and hydrated video, before and after the fixes.
+- **Types.** The tooltip, dialog, carousel, session and language samples pass `tsc --strict` 6.0.3. The old `onChange={setLanguage}` fails it.
+- **Playwright sample.** Passes on a custom dialog and a native `<dialog>`, fails on a dialog with no trap.
+- **ESLint 10.17.0, `jest-axe` 11.0.0 on Vitest 5.1.2, Lighthouse 13.9.1, `@lhci/cli` 0.18.0, Next.js 16.5.3 build.** All ran as printed. A page with no `alt`, label or `lang` scored 0.48 and failed the `minScore` assertion.
 
 ## Probes, 2026-12-17
 

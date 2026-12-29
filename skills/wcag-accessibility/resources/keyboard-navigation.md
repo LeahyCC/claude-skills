@@ -23,12 +23,12 @@ WCAG Success Criteria: 2.1.1 (Keyboard), 2.1.2 (No Keyboard Trap), 2.4.1 (Bypass
 ### Focus Ring Styling
 
 ```tsx
-// Good — visible in both themes, sufficient contrast
+// Good: visible outline, as long as --ring has 3:1 against the page (see below)
 <button className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
   Click me
 </button>
 
-// Good — ring style (shadcn/ui default)
+// Good: ring style, with the same 3:1 check
 <button className="focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
   Click me
 </button>
@@ -41,11 +41,13 @@ WCAG Success Criteria: 2.1.1 (Keyboard), 2.1.2 (No Keyboard Trap), 2.4.1 (Bypass
 
 **Never remove focus indicators.** If the default browser outline doesn't match your design, replace it — don't remove it.
 
-In Tailwind v4, `outline-none` sets `outline-style: none`. The old v3 behavior is now `outline-hidden`, which hides the outline in normal mode but keeps a 2px outline when Windows forced colors mode is on. If you swap the outline for a ring (a box-shadow, which forced colors mode drops), use `outline-hidden` so the focus indicator survives:
+A focus indicator you style needs 3:1 against the colors next to it (1.4.11). The default shadcn light `--ring`, `oklch(0.708 0 0)`, is only 2.6:1 on white, and the `ring-ring/50` its components use is 1.5:1. Darken the token (`oklch(0.556 0 0)` is 4.7:1 on white) and drop the `/50`.
+
+In Tailwind v4, `outline-none` sets `outline-style: none`. The old v3 behavior is now `outline-hidden`, which hides the outline in normal mode but keeps a 2px outline when Windows forced colors mode is on. If you swap the outline for a ring (a box-shadow, which forced colors mode drops), use `focus-visible:outline-hidden` so the focus indicator survives. Without the `focus-visible:` prefix, every button shows that outline in forced colors mode whether it has focus or not:
 
 ```tsx
 // Ring in normal mode, real outline in forced colors mode
-<button className="outline-hidden focus-visible:ring-2 focus-visible:ring-ring">Save</button>
+<button className="focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">Save</button>
 ```
 
 ### Focus Visible (WCAG 2.4.7, AA)
@@ -57,11 +59,14 @@ A keyboard user must be able to see which element has focus. Replace a weak outl
 When a component receives keyboard focus, author-created content must not entirely hide it. Sticky headers and footers are the usual cause. Browser chrome is outside this criterion.
 
 ```tsx
-// FAIL — the sticky header covers the focused target
+// FAIL: Shift+Tab back to this link and it sits under the sticky header
 <a href="#details">Details</a>
 
-// PASS — scroll margin keeps the target below a 4rem header
+// PASS: scroll margin keeps the focused link below a 4rem header
 <a className="scroll-mt-16" href="#details">Details</a>
+
+// PASS: the same fix for the whole page
+<html lang="en" className="scroll-pt-16">...</html>
 ```
 
 ### Focus Appearance (WCAG 2.4.13, AAA)
@@ -147,43 +152,56 @@ Escape → Close dialog
 
 ```tsx
 // Focus trap pattern
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 function Dialog({ isOpen, onClose, title, children }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
 
+  // Runs on open and close only. Do not add onClose here: parents pass a new arrow on every
+  // render, and focus would jump back to the first control on each keystroke.
   useEffect(() => {
     if (!isOpen) return
-
+    const trigger = document.activeElement as HTMLElement | null
     const dialog = dialogRef.current
-    const focusable = dialog?.querySelectorAll(
-      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-    )
-    const first = focusable?.[0] as HTMLElement
-    const last = focusable?.[focusable.length - 1] as HTMLElement
+    // With no control inside, focus the dialog itself so Escape still reaches it
+    const target = dialog?.querySelector<HTMLElement>(FOCUSABLE) ?? dialog
+    target?.focus()
+    return () => trigger?.focus()
+  }, [isOpen])
 
-    first?.focus()
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') { onClose(); return }
+    if (e.key !== 'Tab') return
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { onClose(); return }
-      if (e.key !== 'Tab') return
+    // Query on each Tab, because controls get disabled or added while the dialog is open
+    const dialog = e.currentTarget
+    const focusable = dialog.querySelectorAll<HTMLElement>(FOCUSABLE)
+    const first = focusable[0] ?? dialog
+    const last = focusable[focusable.length - 1] ?? dialog
+    const active = document.activeElement
 
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault()
-        last?.focus()
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault()
-        first?.focus()
-      }
+    if (e.shiftKey && (active === first || active === dialog)) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault()
+      first.focus()
     }
-
-    dialog?.addEventListener('keydown', handleKeyDown)
-    return () => dialog?.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  }
 
   if (!isOpen) return null
 
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby={titleId} ref={dialogRef} tabIndex={-1}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      ref={dialogRef}
+      tabIndex={-1}
+      onKeyDown={handleKeyDown}
+    >
       <h2 id={titleId}>{title}</h2>
       {children}
     </div>
@@ -274,7 +292,7 @@ Allow keyboard users to bypass repetitive navigation:
   <Tooltip>{content}</Tooltip>
 </div>
 
-// PASS — also triggers on focus
+// PASS: also triggers on focus. 1.4.13 still needs Escape to close it (see SKILL.md)
 <div
   onMouseEnter={show}
   onMouseLeave={hide}

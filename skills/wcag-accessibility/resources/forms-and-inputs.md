@@ -64,7 +64,7 @@ Placeholders are **supplementary hints**, not replacements for labels:
 <fieldset>
   <legend>Shipping Address</legend>
   <label htmlFor="street">Street</label>
-  <input id="street" type="text" autoComplete="street-address" />
+  <input id="street" type="text" autoComplete="address-line1" />
   <label htmlFor="city">City</label>
   <input id="city" type="text" autoComplete="address-level2" />
 </fieldset>
@@ -85,7 +85,7 @@ Use `autoComplete` to help browsers and assistive tech identify input purpose:
 <input type="text" autoComplete="name" />           // Full name
 <input type="email" autoComplete="email" />          // Email
 <input type="tel" autoComplete="tel" />              // Phone
-<input type="text" autoComplete="street-address" />  // Street
+<input type="text" autoComplete="address-line1" />   // Street. Use street-address on a textarea, it is multi-line
 <input type="text" autoComplete="postal-code" />     // ZIP/Postal
 <input type="text" autoComplete="cc-number" />       // Credit card
 <input type="password" autoComplete="new-password" /> // New password
@@ -107,7 +107,7 @@ Errors must be identified in text, not just by color:
     type="email"
     aria-invalid={!!error}
     aria-describedby={error ? "email-error" : undefined}
-    className={error ? "border-destructive" : "border-input"}
+    className={error ? "border border-destructive" : "border border-input"}
   />
   {error && (
     <p id="email-error" className="mt-1 text-destructive text-sm" role="alert">
@@ -118,7 +118,7 @@ Errors must be identified in text, not just by color:
 </div>
 
 // WRONG — only red border, no text explanation
-<input className={error ? "border-red-500" : ""} />
+<input className={error ? "border border-red-500" : "border"} />
 ```
 
 3.3.3 asks for a suggestion when the correction is known. The message above names the @ and the domain.
@@ -129,7 +129,7 @@ For forms with multiple errors, provide a summary:
 
 ```tsx
 {errors.length > 0 && (
-  <div role="alert" className="rounded-md border-destructive bg-destructive/10 p-4">
+  <div role="alert" className="rounded-md border border-destructive bg-destructive/10 p-4">
     <h2 className="font-semibold">Please fix the following errors:</h2>
     <ul className="mt-2 list-disc pl-5">
       {errors.map((error) => (
@@ -193,7 +193,7 @@ WCAG 2.5.8 (AA): Interactive targets must be at least **24x24 CSS pixels**, with
 </button>
 
 // Small inline controls — use padding to increase target
-<button className="p-2">  {/* 16px icon + 8px padding each side = 32px, above the 24px minimum */}
+<button className="p-2" aria-label="Close">  {/* 16px icon + 8px padding each side = 32px, above the 24px minimum */}
   <X className="size-4" />
 </button>
 

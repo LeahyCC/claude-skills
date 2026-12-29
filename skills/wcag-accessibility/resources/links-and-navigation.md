@@ -17,8 +17,8 @@ Color must never be the **only** way to convey information:
 
 ```tsx
 // FAIL — status conveyed only by color
-<span className="text-green-500">Active</span>
-<span className="text-red-500">Inactive</span>
+<span className="inline-block size-3 rounded-full bg-green-700" />  {/* Active */}
+<span className="inline-block size-3 rounded-full bg-red-600" />    {/* Inactive */}
 
 // PASS — color + text/icon
 <span className="text-green-700">
@@ -41,10 +41,11 @@ Color must never be the **only** way to convey information:
 </p>
 
 // FAIL — form errors only by red border
-<input className="border-red-500" />
+<input className="border border-red-500" />
 
 // PASS — error by red border + icon + text message
-<input className="border-destructive" aria-invalid="true" aria-describedby="email-error" />
+<label htmlFor="email">Email</label>
+<input id="email" className="border border-destructive" aria-invalid="true" aria-describedby="email-error" />
 <p id="email-error" className="text-destructive text-sm">
   <AlertCircle className="mr-1 inline size-4" aria-hidden="true" />
   Please enter a valid email
@@ -70,8 +71,8 @@ Links within body text must be distinguishable from surrounding text by more tha
 <a href="/terms" className="text-primary hover:underline">
   Terms of Service
 </a>
-// NOTE: if using this pattern, the link color must have 3:1 contrast
-// against BOTH the background AND the surrounding text color
+// NOTE: if using this pattern, the link color must have 3:1 contrast against the
+// surrounding text (technique G183) AND 4.5:1 against the background (1.4.3)
 ```
 
 ## Link Purpose (2.4.4)
@@ -112,7 +113,7 @@ Link text must describe the destination or purpose:
 
 ## Multiple Ways to Find Pages (2.4.5)
 
-Provide at least two ways to locate any page:
+Provide at least two ways to locate any page, except a page that is a step in or the result of a process, such as checkout:
 
 ```tsx
 // Method 1: Navigation menu
@@ -135,7 +136,7 @@ Provide at least two ways to locate any page:
   <a href="/sitemap">Sitemap</a>
 </footer>
 
-// Method 4: Breadcrumbs
+// Not one of the two: breadcrumbs show where the user is (2.4.8, AAA). Keep them as an extra
 <nav aria-label="Breadcrumb">
   <ol className="flex gap-2">
     <li><a href="/">Home</a></li>
@@ -185,7 +186,7 @@ Receiving focus must not cause unexpected changes:
 <input onFocus={() => setModalOpen(true)} />
 
 // PASS — focus only shows visual indicator
-<input onFocus={() => setIsFocused(true)} className="focus:ring-2" />
+<input aria-label="Search" onFocus={() => setIsFocused(true)} className="focus:ring-2" />
 ```
 
 ### On Input (3.2.2)
@@ -200,15 +201,15 @@ Changing a form value must not cause unexpected context changes unless the user 
 </select>
 
 // PASS — select has explicit submit button
-<select value={language} onChange={setLanguage}>
+<select aria-label="Language" value={language} onChange={(e) => setLanguage(e.target.value)}>
   <option value="en">English</option>
   <option value="es">Spanish</option>
 </select>
 <button onClick={() => router.push(`/${language}`)}>Apply</button>
 
 // PASS — behavior is described before the control
-<p>Selecting a language will reload the page in that language.</p>
-<select onChange={(e) => router.push(e.target.value)}>
+<p id="lang-note">Selecting a language will reload the page in that language.</p>
+<select aria-label="Language" aria-describedby="lang-note" onChange={(e) => router.push(e.target.value)}>
   <option value="/en">English</option>
   <option value="/es">Spanish</option>
 </select>
@@ -256,7 +257,7 @@ Same functionality = same label across the site:
 
 ## Consistent Help (3.2.6) [NEW in WCAG 2.2]
 
-Help mechanisms must appear in the same relative location across pages:
+Help mechanisms repeated across pages must come in the same order relative to the other page content:
 
 ```tsx
 // PASS — help link in footer on every page (via layout)

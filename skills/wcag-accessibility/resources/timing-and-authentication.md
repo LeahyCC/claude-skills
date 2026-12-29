@@ -26,7 +26,7 @@ Audio that auto-plays for more than 3 seconds must have a mechanism to pause, st
   </button>
 </div>
 
-// PASS — auto-play with muted default (user must opt-in to audio)
+// PASS for 1.4.2: muted, so there is no audio to control. A loop still needs a pause button (2.2.2)
 <video autoPlay muted loop playsInline>
   <source src="/bg-video.mp4" type="video/mp4" />
 </video>
@@ -42,9 +42,9 @@ Audio that auto-plays for more than 3 seconds must have a mechanism to pause, st
 
 - Best practice: **never auto-play audio** — let users opt in
 - If auto-playing: start **muted** with visible unmute control
-- Audio controls must be **near the top of the page** (users need to find them quickly)
+- Put audio controls **near the top of the page** (technique G170, users need to find them quickly)
 - Controls must be keyboard accessible
-- Volume control must be independent of system volume
+- A volume control counts only if it is independent of system volume. Pause or stop also meets the rule
 
 ## Character Key Shortcuts (2.1.4)
 
@@ -63,16 +63,19 @@ document.addEventListener('keydown', (e) => {
 
 // PASS — shortcuts use modifier keys
 document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey && e.key === 's') search()     // Ctrl+S
-  if (e.ctrlKey && e.key === 'n') newListing() // Ctrl+N
+  if (e.ctrlKey && e.key === 'k') {
+    e.preventDefault() // Stop the browser's own Ctrl+K
+    search()
+  }
+  // Not Ctrl+N, Ctrl+T, or Ctrl+W. Chrome keeps those, so the page cannot take them over
 })
 
 // PASS — shortcut only active when component has focus
 <div
   tabIndex={0}
   onKeyDown={(e) => {
-    if (e.key === 'ArrowLeft') previousSlide()
-    if (e.key === 'ArrowRight') nextSlide()
+    if (e.key === 'p') previousSlide()
+    if (e.key === 'n') nextSlide()
   }}
 >
   <Carousel />
@@ -112,14 +115,16 @@ Time limits must be adjustable by the user:
 function SessionTimeout() {
   const [showWarning, setShowWarning] = useState(false)
 
+  // Depends on showWarning, so extending the session arms the next warning
   useEffect(() => {
+    if (showWarning) return
     // Show warning 2 minutes before timeout. 2.2.1 needs at least 20 seconds.
     const warningTimer = setTimeout(() => {
       setShowWarning(true)
     }, SESSION_DURATION - 120_000)
 
     return () => clearTimeout(warningTimer)
-  }, [])
+  }, [showWarning])
 
   const extendSession = async () => {
     await refreshSession()
@@ -168,7 +173,7 @@ There is no security exception in 2.2.1. A session timeout still needs one of th
 
 ## Error Prevention — Legal, Financial, Data (3.3.4)
 
-For pages that cause legal commitments, financial transactions, or data modifications:
+For pages that cause legal commitments or financial transactions, change or delete the user's stored data, or submit test answers:
 
 ```tsx
 // Reversible — allow undo
@@ -177,7 +182,7 @@ For pages that cause legal commitments, financial transactions, or data modifica
   <button onClick={undoDelete}>Undo</button>
 </div>
 
-// Checked — review before submit
+// Confirmed: review and correct before submit
 function CheckoutConfirmation({ order }) {
   return (
     <div>
@@ -268,7 +273,7 @@ Don't make users re-enter information they've already provided in the same proce
 - If information was entered in a previous step, auto-populate it
 - If the same information is needed again, offer to reuse it (checkbox, dropdown)
 - Users can still modify auto-populated values
-- Exceptions: re-entering for security (password confirmation), information has changed
+- Exceptions: re-entering is essential (a memory game), needed for security (password confirmation), or the earlier information is no longer valid
 
 ## Accessible Authentication (3.3.8) [NEW in WCAG 2.2]
 
@@ -276,15 +281,19 @@ Authentication must not rely on cognitive function tests:
 
 ```tsx
 // PASS — standard password field (allows paste + password managers)
+<label htmlFor="password">Password</label>
 <input
+  id="password"
   type="password"
   autoComplete="current-password"    // Enables password manager autofill
   // Do NOT set: onPaste={(e) => e.preventDefault()}  ← this FAILS 3.3.8
 />
 
 // PASS — magic link / email code
-<p>We sent a code to your email. Enter it below:</p>
+<p>We sent a code to your email.</p>
+<label htmlFor="code">Code</label>
 <input
+  id="code"
   type="text"
   autoComplete="one-time-code"     // Enables SMS/email code autofill
   inputMode="numeric"
@@ -335,7 +344,7 @@ Authentication must not rely on cognitive function tests:
 | OAuth / SSO | PASS | Delegated authentication |
 | "Select the photo you uploaded" | PASS at AA (fails 3.3.9, AAA) | Personal content exception: identifying non-text content the user provided |
 | Security questions, text-based personal content | FAIL | Requires recall and transcription |
-| Puzzle CAPTCHA (drag piece) | Depends | Must have non-drag alternative (2.5.7) |
+| Puzzle CAPTCHA (drag piece) | FAIL | Solving a puzzle is a cognitive function test, so it needs a login path without one. It also needs a non-drag alternative (2.5.7) |
 
 ### Rules
 

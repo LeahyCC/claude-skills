@@ -66,19 +66,19 @@ Activation must happen on the **up-event** (mouseup/pointerup/touchend), and use
 // FAIL — activating on touchstart
 <div onTouchStart={handleNavigate}>Go to page</div>
 
-// PASS — if using down-event, allow abort by moving pointer away
+// PASS: pointer events only drive the pressed look. The action stays in onClick, which
+// aborts if the pointer leaves before release and still fires for Enter and Space
 <button
+  data-pressed={pressed}
   onPointerDown={() => setPressed(true)}
-  onPointerUp={() => {
-    if (pressed) handleAction()
-    setPressed(false)
-  }}
-  onPointerLeave={() => setPressed(false)}  // Abort if pointer leaves
+  onPointerUp={() => setPressed(false)}
+  onPointerLeave={() => setPressed(false)}
+  onClick={handleAction}
 >
   Action
 </button>
 
-// EXCEPTION — up-event is essential to the function
+// EXCEPTION: acting on the down-event is essential to the function
 // Drawing, drag operations, playing a piano key — down-event is acceptable
 ```
 
@@ -100,8 +100,8 @@ Functionality triggered by device motion must have a UI alternative and be disab
 </button>
 
 // Tilt to scroll — must also provide scroll controls
-<button onClick={scrollUp} aria-label="Scroll up">Up</button>
-<button onClick={scrollDown} aria-label="Scroll down">Down</button>
+<button className="min-h-6 min-w-6" onClick={scrollUp} aria-label="Scroll up">Up</button>
+<button className="min-h-6 min-w-6" onClick={scrollDown} aria-label="Scroll down">Down</button>
 
 // Device motion must be disableable
 <label className="flex items-center gap-2">
@@ -136,16 +136,17 @@ Any functionality that uses dragging must have a single-pointer alternative that
     <li key={item.id} className="flex items-center gap-2">
       <GripVertical className="cursor-grab" aria-hidden="true" />
       <span>{item.name}</span>
+      {/* aria-disabled, not disabled: a button that disables itself on the last move drops focus */}
       <button
-        onClick={() => moveUp(index)}
-        disabled={index === 0}
+        onClick={() => index > 0 && moveUp(index)}
+        aria-disabled={index === 0}
         aria-label={`Move ${item.name} up`}
       >
         <ChevronUp className="size-4" />
       </button>
       <button
-        onClick={() => moveDown(index)}
-        disabled={index === items.length - 1}
+        onClick={() => index < items.length - 1 && moveDown(index)}
+        aria-disabled={index === items.length - 1}
         aria-label={`Move ${item.name} down`}
       >
         <ChevronDown className="size-4" />
@@ -179,10 +180,10 @@ Any functionality that uses dragging must have a single-pointer alternative that
 <div>
   <Map draggable />
   <div className="flex gap-1">
-    <button onClick={() => panMap('up')} aria-label="Pan map up">↑</button>
-    <button onClick={() => panMap('down')} aria-label="Pan map down">↓</button>
-    <button onClick={() => panMap('left')} aria-label="Pan map left">←</button>
-    <button onClick={() => panMap('right')} aria-label="Pan map right">→</button>
+    <button className="size-6" onClick={() => panMap('up')} aria-label="Pan map up">↑</button>
+    <button className="size-6" onClick={() => panMap('down')} aria-label="Pan map down">↓</button>
+    <button className="size-6" onClick={() => panMap('left')} aria-label="Pan map left">←</button>
+    <button className="size-6" onClick={() => panMap('right')} aria-label="Pan map right">→</button>
   </div>
 </div>
 
@@ -198,7 +199,8 @@ Any functionality that uses dragging must have a single-pointer alternative that
   <button onClick={() => fileInputRef.current?.click()}>
     Choose files
   </button>
-  <input ref={fileInputRef} type="file" className="sr-only" onChange={handleFileSelect} />
+  {/* hidden, not sr-only: sr-only leaves a second, unnamed control in the Tab order */}
+  <input ref={fileInputRef} type="file" hidden onChange={handleFileSelect} />
 </div>
 ```
 
@@ -230,16 +232,16 @@ Interactive targets must be at least **24x24 CSS pixels**, with 44x44 recommende
   <X className="size-4" />    {/* 16px icon + 12px padding each side = 40px target */}
 </button>
 
-// FAIL — tiny icon button
+// FAIL: tiny icon button, once another target is close enough to break the spacing exception
 <button className="p-0" aria-label="Close">
   <X className="size-4" />    {/* Only 16x16 target */}
 </button>
 
 // PASS — small target but adequate spacing (spacing exception)
 <nav className="flex gap-4">
-  {/* 20x20 targets but 16px gap provides enough surrounding space */}
-  <a href="/" className="p-0.5">Home</a>
-  <a href="/about" className="p-0.5">About</a>
+  {/* 16x16 targets with a 16px gap: centers are 32px apart, so the 24px circles stay clear */}
+  <a href="/search" aria-label="Search"><Search className="size-4" /></a>
+  <a href="/downloads" aria-label="Downloads"><Download className="size-4" /></a>
 </nav>
 ```
 

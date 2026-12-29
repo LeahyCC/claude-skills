@@ -1,6 +1,6 @@
 # Semantic HTML and ARIA
 
-WCAG Success Criteria: 1.3.1 (Info and Relationships), 4.1.2 (Name, Role, Value), 1.3.6 (Identify Purpose, AAA)
+WCAG Success Criteria: 1.3.1 (Info and Relationships), 2.4.6 (Headings and Labels), 4.1.2 (Name, Role, Value), 1.3.6 (Identify Purpose, AAA)
 
 ## Contents
 
@@ -78,16 +78,19 @@ Screen readers use landmarks to navigate page structure:
 <h1>Product Catalog</h1>
   <h3>Electronics</h3>    {/* Skipped h2! */}
 
-// WRONG — styled h3 used as visual heading without structure
+// WRONG: styled <p> used as visual heading without structure
 <p className="text-2xl font-bold">Not a real heading</p>
 ```
 
 ### Rules
 
+- Headings and labels must describe their topic or purpose (2.4.6). "Shipping address", not "Section 2"
 - Exactly **one `<h1>`** per page
 - **Never skip levels** (h1 → h3)
 - Don't use headings for styling — use CSS
 - Hidden headings are fine for screen reader context: `<h2 className="sr-only">Navigation</h2>`
+
+One `<h1>`, no skipped levels, and one `<main>` are best practice, not WCAG failures. axe tags `heading-order`, `page-has-heading-one`, and `landmark-one-main` as `best-practice`, so report them as advice in an audit. Text that looks like a heading but is not marked up as one does fail 1.3.1.
 
 ## ARIA Attributes
 

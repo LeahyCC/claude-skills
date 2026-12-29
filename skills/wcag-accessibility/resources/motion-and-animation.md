@@ -15,8 +15,8 @@ WCAG Success Criteria: 2.2.2 (Pause, Stop, Hide), 2.3.1 (Three Flashes or Below 
 
 Always respect `prefers-reduced-motion`:
 
-```tsx
-// CSS — disable or reduce animations
+```css
+/* Disable or reduce animations */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -28,7 +28,7 @@ Always respect `prefers-reduced-motion`:
   }
 }
 
-// Or target specific animations
+/* Or target specific animations */
 @media (prefers-reduced-motion: reduce) {
   .hero-animation {
     animation: none;
@@ -113,25 +113,34 @@ Content that moves, blinks, or scrolls, starts on its own, lasts more than 5 sec
 
 ```tsx
 // Auto-playing carousel — must have controls
-function Carousel({ slides }) {
+function Carousel({ slides }: { slides: React.ReactNode[] }) {
   const [isPlaying, setIsPlaying] = useState(true)
   const [current, setCurrent] = useState(0)
+  const prev = () => setCurrent((c) => (c - 1 + slides.length) % slides.length)
+  const next = () => setCurrent((c) => (c + 1) % slides.length)
+
+  useEffect(() => {
+    if (!isPlaying) return
+    const timer = setInterval(() => setCurrent((c) => (c + 1) % slides.length), 5000)
+    return () => clearInterval(timer)
+  }, [isPlaying, slides.length])
 
   return (
     <div role="region" aria-label="Featured vehicles" aria-roledescription="carousel">
-      <div aria-live={isPlaying ? "off" : "polite"}>
-        <div role="group" aria-roledescription="slide" aria-label={`Slide ${current + 1} of ${slides.length}`}>
-          {slides[current]}
-        </div>
-      </div>
-
-      {/* REQUIRED: Pause control */}
+      {/* REQUIRED: Pause control. First in Tab order, so it comes before the moving slides */}
       <button
         onClick={() => setIsPlaying(!isPlaying)}
         aria-label={isPlaying ? "Pause carousel" : "Play carousel"}
       >
         {isPlaying ? <Pause /> : <Play />}
       </button>
+
+      {/* Rotation also stops when keyboard focus enters a slide */}
+      <div aria-live={isPlaying ? "off" : "polite"} onFocus={() => setIsPlaying(false)}>
+        <div role="group" aria-roledescription="slide" aria-label={`Slide ${current + 1} of ${slides.length}`}>
+          {slides[current]}
+        </div>
+      </div>
 
       {/* Navigation */}
       <button onClick={prev} aria-label="Previous slide">Previous</button>
@@ -144,9 +153,20 @@ function Carousel({ slides }) {
 ### Auto-Playing Video
 
 ```tsx
-// Must provide pause control and respect reduced motion
+// Must provide pause control and respect reduced motion.
+// No autoPlay: server HTML starts the video before the hook above has run, and taking the
+// attribute away later does not pause it. Start it from an effect instead.
+useEffect(() => {
+  const video = videoRef.current
+  if (!video || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  video.muted = true
+  video.play().catch(() => {}) // Blocked by the browser, so it stays paused
+}, [])
+
 <video
-  autoPlay={!prefersReduced}
+  ref={videoRef}
+  onPlay={() => setIsPlaying(true)}
+  onPause={() => setIsPlaying(false)}
   muted
   loop
   playsInline
