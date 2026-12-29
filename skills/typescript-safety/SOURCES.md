@@ -1,17 +1,17 @@
 # Sources
 
-Checked 2026-10-23. Additions marked 2026-11-01 or 2026-12-17 were checked on that date. The 2026-12-17 review is recorded section by section at the end. When a file changes, update its row here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
+Checked 2026-10-23. Additions marked 2026-11-01 or 2026-12-17 were checked on that date. The 2026-12-17 and 2026-12-29 reviews are recorded at the end, and the later one wins where they differ. When a file changes, update its row here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
 
 ## Versions
 
 | Package | Version checked | How |
 | --- | --- | --- |
-| `typescript` | 7.1.2 (`latest`, npm 2026-12-17), 7.1.1-rc (`rc`), 7.0.2, 6.0.3 | npm dist-tags and publish times, 2026-12-17. 7.0.2 was on npm on 2026-07-08; its GitHub release page is dated 2026-08-20. 7.1.2 is the GitHub "Latest" release. |
+| `typescript` | 7.1.2 (`latest`, npm 2026-12-17), 7.1.1-rc (`rc`), 7.0.2, 6.0.3 | npm dist-tags and publish times, 2026-12-17. 7.0.2 was on npm on 2026-07-08; its GitHub release page is dated 2026-08-20. 7.1.2 is the GitHub "Latest" release, and still `latest` on 2026-12-29. The samples also pass on the newest nightly, 7.2.0-dev.20261217.1. |
 | `@typescript/typescript6` | 6.0.2 (its `tsc6` reports 6.0.3) | npm, 2026-12-17 |
 | `@andrewbranch/ts5to6` | 1.1.1 | npm, linked as `ts5to6` in the TypeScript 6.0 release notes |
-| `typescript-eslint` | 8.76.0 (2026-12-14), supports TypeScript `>=4.8.4 <6.1.0` | npm peer dependencies and the typescript-eslint.io dependency versions page, 2026-12-17 |
-| `eslint` | 10.17.0 | npm, used for the linting test on 2026-12-17 (10.13.0 before) |
-| Node.js | 24.21.0, 26.12.1 | 24.21.0 for the type stripping test. 26.12.1 for the 2026-12-17 runs. Node docs read at v26.15.1. |
+| `typescript-eslint` | 8.79.0 (2026-12-28), peer range `>=4.8.4 <6.1.0`, optional peers `@typescript/native` `>=7.1.2 <7.2.0` and `tsrs` `>=7.1.0 <7.2.0` | npm peer dependencies and the typescript-eslint.io dependency versions page, 2026-12-29 |
+| `eslint` | 10.17.0 | npm, used for the linting tests on 2026-12-17 and 2026-12-29 (10.13.0 before) |
+| Node.js | 24.21.0, 26.12.1 | 24.21.0 for the type stripping test. 26.12.1 for the 2026-12-17 runs. Node docs read at v26.15.1. 2026-12-29: 20.20.2, 22.17.0, 22.18.0, 22.24.0, 24.13.0, 24.14.0, 24.24.0, 26.0.0, and 26.15.1. |
 
 ## By file
 
@@ -33,9 +33,10 @@ Checked 2026-10-23. Additions marked 2026-11-01 or 2026-12-17 were checked on th
 
 | Check | Result |
 | --- | --- |
-| 69 blocks on TS 7.1.2, 68 on 7.0.2, 67 on 6.0.3 (one block is 7-only, one is 7.1-only), 2026-12-17 | Pass |
+| 69 blocks on TS 7.1.2, 68 on 7.0.2, 67 on 6.0.3 (one block is 7-only, one is 7.1-only), 2026-12-17 and 2026-12-29 | Pass |
 | 67 blocks on TS 7.0.2, 66 on 6.0.3, 2026-11-01 | Pass |
-| 4 blocks skipped, each with its reason in the marker | Two need a second file, one needs `express`, one shows syntax only rejected under `erasableSyntaxOnly` |
+| 4 blocks skipped, each with its reason in the marker | Two need a second file, one needs `express`, one shows syntax only rejected under `erasableSyntaxOnly`. All four were run by hand on 2026-12-29 and do what the text says. |
+| Each `@ts-expect-error` removed, and the error compared with its comment, 2026-12-29 | 20 directives, all fail for the reason given |
 | The checker fails on a broken PASS sample and on a FAIL sample that compiles | Confirmed on 2026-10-23, see reviews/typescript-safety/validation.md |
 
 ## Review record, 2026-12-17
@@ -59,3 +60,36 @@ Each section was checked on 2026-12-17 against the pages named. KEEP means no ch
 | node-and-emit.md | KEEP | [Node TypeScript docs](https://nodejs.org/api/typescript.html) at v26.15.1: same version history, unsupported syntax, and recommended tsconfig. 7.1's `--disableDynamicImportExtensionRewriting` only matters when a content mapper sets `include` and `outputExtensions` (the error text in the 7.1.2 compiler), so it is left out. |
 | README.md | REVISE | Compiler versions in the testing lines. Counts unchanged: nine resources, four skipped blocks. |
 | REMOVE | none beyond the two lines above | Nothing else in scope was removed in 7.1 or typescript-eslint 8.76. |
+
+## Review record, 2026-12-29
+
+Every sample and claim was run again, or read on the page named, on 2026-12-29. Sections not listed here had no finding.
+
+| Section | Change | Source and what was run |
+| --- | --- | --- |
+| node-and-emit.md, `#/` imports | WRONG: "Node 20+". Node takes `#/` from 24.14.0 and 25.4.0. | [Node packages docs, subpath imports](https://nodejs.org/api/packages.html#subpath-imports). Run: `ERR_INVALID_MODULE_SPECIFIER` on 20.20.2, 22.18.0, 22.24.0, and 24.13.0, works on 24.14.0 and 26.15.1. `#app/*` works from 22.18.0. The TypeScript 6.0 notes say "newer Node.js 20 releases", which the last 20.x release does not support. |
+| node-and-emit.md, `#/*` target | WRONG: `"./src/*"` fails with the tsconfig in the same file. Now `"./src/*.ts"`. | `tsc` 7.1.2, 7.0.2, 6.0.3: `#/db.ts` is TS2877, `#/db.js` passes and Node cannot find it. The new form passes in `tsc` and runs in Node, and so does `"./dist/*.js"` after an emit. |
+| node-and-emit.md, `node_modules` | ADD: Node refuses to strip types there. | [Node TypeScript docs](https://nodejs.org/api/typescript.html#type-stripping-in-dependencies), and run on 22.18.0 to 26.15.1. |
+| linting.md, TS 7 | OUT OF DATE: typescript-eslint 8.78.0 supports TS 7.1 through the native backend. TS 6 is still required, and the default backend is still the advice. ADD: the default backend cannot parse 7.1-only syntax. | Releases [8.78.0](https://github.com/typescript-eslint/typescript-eslint/releases/tag/v8.78.0) and [8.79.0](https://github.com/typescript-eslint/typescript-eslint/releases/tag/v8.79.0), and [Typed Linting with TypeScript 7](https://typescript-eslint.io/blog/native-typescript-backends). `import source` and `declare module "*" with` give a parsing error on the default backend and none on `tsgo` or `tsrs`. |
+| linting.md, `strict-boolean-expressions` | WRONG: by default it does not report a plain number or string. | [Rule page](https://typescript-eslint.io/rules/strict-boolean-expressions), and run with and without `allowNumber: false` and `allowString: false`. |
+| linting.md, `switch-exhaustiveness-check` | ADD: it reports a deliberate `default`, and the option that stops it. | [Rule page](https://typescript-eslint.io/rules/switch-exhaustiveness-check), and run both ways. |
+| escape-hatches.md, plugin PASS sample | WRONG: `typeof mod.start === 'function'` narrows to `Function`, so `mod.start(1, 2, 3)` compiled and the recommended config reported `no-unsafe-call`. Now a predicate with a call signature. | `tsc` on three versions and ESLint. `mod.start(1)` is now TS2554. |
+| escape-hatches.md, find command | WRONG: "every hatch" missed `Record<string, any>` and plain `as T`. The pattern finds the first, the comment names the second. | Run on a file with one line per hatch, GNU grep. |
+| escape-hatches.md and config.md, runtime limits | ADD: `lib` types do not add the methods. | Feature check on Node 20.20.2, 22.24.0, 24.24.0, 26.0.0, and 26.15.1. |
+| config.md, `RegExp.escape` sample | WRONG: it logged `false`. `\b` cannot match after `)`. | Run on Node 26.15.1. |
+| config.md, `es2026` | WRONG: `Iterator.concat` is missing from 6.0.3 and 7.0.2, not in `esnext`. | One file per method and lib on three versions. |
+| config.md, `types: ["*"]` cost | WRONG: the notes report 20 to 50 percent faster builds from setting `types`, not slower ones from `"*"`. | [TypeScript 6.0 notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html) |
+| config.md and upgrade-6-to-7.md, SystemJS | WRONG: the option value is `system`. `systemjs` is TS6046 on every version, 6.0.3 included. | `tsc`: `module: system` is TS5107 on 6.0.3 and TS5108 on 7.x. |
+| upgrade-6-to-7.md, removed options and syntax | ADD: the `baseUrl` prefix and `"*"` mapping, the `import * as x` change, and TS2880 on dynamic `import()`. | 6.0 notes, and `tsc` on three versions |
+| upgrade-6-to-7.md, JavaScript exceptions | ADD: `@typedef` names. | [Announcing TypeScript 7.0](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/) |
+| upgrade-6-to-7.md, content mappers | OUT OF DATE: `css-modules-content-mapper` is 1.0.1. | npm: `@vue/content-mapper` 4.0.0-alpha.20, `@astrojs/ts-content-mapper` 0.2.1, `@sveltejs/ts-content-mapper` 0.2.2, `@mdx-js/content-mapper` 0.2.0, `ember-content-mapper` 0.7.0 |
+| narrowing.md, inferred predicates | WRONG: `x => !!x` does infer on object types. | [TypeScript 5.5 notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-5.html), and `tsc` on three versions |
+| domain-types.md, forged brands | WRONG: the sample shows four paths, not three, and three of them throw when `brand` is only declared. ADD: the constructor cast needs a lint exception under the config in linting.md. | Run on Node, and ESLint with typescript-eslint 8.79.0 |
+
+### Not checked
+
+| Claim | Why | What would settle it |
+| --- | --- | --- |
+| `stableTypeOrdering` slows checking by up to 25% | Read in the 6.0 notes. The flag's effect on union order was run, its cost was not. | Timing a large codebase on 6.0.3 |
+| The find command works with macOS grep | No Mac in this run. The new part uses only POSIX syntax. | Running it on macOS |
+| `npx skills add` in the README | Not run, it installs into a project | Running it in an empty folder |

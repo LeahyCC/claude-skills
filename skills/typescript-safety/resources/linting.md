@@ -14,7 +14,7 @@ Sources are in [SOURCES.md](../SOURCES.md).
 
 ## TS 7 and typescript-eslint
 
-typescript-eslint 8.x supports TypeScript `>=4.8.4 <6.1.0`. By default it loads `import 'typescript'`. On TS 7 that import is only the version file. 7.1 has its API at `typescript/sync` (and `async`, `fs`, `ast`). Until a release supports 7.x, install both: TS 7 for `tsc`, and TS 6 under the `typescript` name for the linter.
+typescript-eslint 8.x needs TypeScript `>=4.8.4 <6.1.0` installed as `typescript`, even in 8.78 and later, which can read types from TS 7.1. By default it loads `import 'typescript'`. On TS 7 that import is only the version file. 7.1 has its API at `typescript/sync` (and `async`, `fs`, `ast`). Install both: TS 7 for `tsc`, and TS 6 under the `typescript` name for the linter.
 
 ```json
 {
@@ -25,9 +25,9 @@ typescript-eslint 8.x supports TypeScript `>=4.8.4 <6.1.0`. By default it loads 
 }
 ```
 
-With these two aliases, `tsc` runs 7.1, `tsc6` runs 6.0, and `import 'typescript'` loads the 6.0 API that typescript-eslint uses. Code that compiles cleanly on 6.0 with `stableTypeOrdering` on and no `ignoreDeprecations` type-checks the same on 7.x, apart from the exceptions in [upgrade-6-to-7.md](./upgrade-6-to-7.md), so the linter and `tsc` agree on ordinary TypeScript. The linter runs 6.0 without that flag, so a rare result that depends on union order can differ between the two. Editor support for Vue, Svelte, Astro, and similar files on 7.1 comes from content mappers, which are still pre-release (see [upgrade-6-to-7.md](./upgrade-6-to-7.md)).
+With these two aliases, `tsc` runs 7.1, `tsc6` runs 6.0, and `import 'typescript'` loads the 6.0 API that typescript-eslint uses. Code that compiles cleanly on 6.0 with `stableTypeOrdering` on and no `ignoreDeprecations` type-checks the same on 7.x, apart from the exceptions in [upgrade-6-to-7.md](./upgrade-6-to-7.md), so the linter and `tsc` agree on ordinary TypeScript. The linter runs 6.0 without that flag, so a rare result that depends on union order can differ between the two. Editor support for Vue, Svelte, Astro, and similar files on 7.1 comes from content mappers, most of them still pre-release (see [upgrade-6-to-7.md](./upgrade-6-to-7.md)).
 
-typescript-eslint 8.73 added an opt-in native backend, `parserOptions.projectService: { EXPERIMENTAL_backend: 'tsgo' }`. It reads types from TS 7.1 installed as `@typescript/native`, the alias above, and still needs TS 6 next to it. It does not support `allowDefaultProject`, `extraFileExtensions`, or the legacy `project` option yet, and its docs call it experimental. Keep the default backend in CI until that changes. Check the typescript-eslint dependency versions page before relying on any of this.
+typescript-eslint has an opt-in native backend, `parserOptions.projectService: { EXPERIMENTAL_backend: 'tsgo' }`. Use 8.78 or later: it reads types from TS 7.1.2 or later installed as `@typescript/native`, the alias above, and still needs TS 6 next to it. It does not support `allowDefaultProject`, `extraFileExtensions`, or the legacy `project` option yet, its docs call it experimental, and typescript-eslint says it is generally not faster yet. Keep the default backend unless the code uses syntax new in 7.1 (`import source`, or `declare module "*" with { type: "text" }`). TS 6 cannot parse that, so the default backend stops with a parsing error, and the native one does not. Check the typescript-eslint dependency versions page before relying on any of this.
 
 ## Which config
 
@@ -45,10 +45,10 @@ These are in none of the recommended, strict, or stylistic configs (only in `all
 
 | Rule | Catches |
 | --- | --- |
-| `switch-exhaustiveness-check` | A switch over a union that misses a member. Same job as `satisfies never`, without the default branch. |
+| `switch-exhaustiveness-check` | A switch over a union that misses a member. Same job as `satisfies never`, without the default branch. It also reports a switch whose `default` covers the missing member. Where that is right, set `considerDefaultExhaustiveForUnions: true`. |
 | `no-unsafe-type-assertion` | `as T` that narrows to a type the value is not known to be |
 | `consistent-type-imports` | Type-only imports without `import type`. With `verbatimModuleSyntax`, `tsc` already reports TS1484, and the two can double-report. Keep the rule if you want the autofix. Turn it off if the compiler error is enough. |
-| `strict-boolean-expressions` | `if (count)` where `0` is a valid count, `if (name)` where `''` is valid. Noisy on old code. |
+| `strict-boolean-expressions` | `if (count)` where `0` is a valid count, `if (name)` where `''` is valid. By default only when the value can also be `null` or `undefined`. For plain numbers and strings, set `allowNumber: false` and `allowString: false`. Noisy on old code. |
 
 Rules other files in this skill point to:
 
@@ -65,7 +65,7 @@ Typed linting needs `parserOptions.projectService`, which reads the nearest tsco
 
 Start with `recommendedTypeChecked`. Swap in `strictTypeChecked` once the project is clean.
 
-The sample below was run on ESLint 10.17, typescript-eslint 8.76, and the TS 6/7 aliases above, once with the default backend and once with `EXPERIMENTAL_backend: 'tsgo'`. Both reported the same problems.
+The sample below was run on ESLint 10.17, typescript-eslint 8.79, and the TS 6/7 aliases above, once with the default backend and once with `EXPERIMENTAL_backend: 'tsgo'`. Both reported the same problems.
 
 ```js
 // eslint.config.mjs

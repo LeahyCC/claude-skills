@@ -1,6 +1,6 @@
 # Upgrading to TS 6 and 7
 
-TS 6.0 (March 2026) is the last compiler written in TypeScript. TS 7.0 (July 2026) is the Go compiler, installed as plain `typescript`. 7.1 (December 2026) is the current release. Code that compiles cleanly on 6.0, with no `ignoreDeprecations` and with `stableTypeOrdering` on, should type-check the same on 7.0. The 7.0 announcement lists the exceptions: template literal inference (below), and in `.js` files a value is not a type, `@enum` and `@class` are dropped, a bare `?` is dropped, postfix `!` is dropped, and Closure `function()` types are dropped. So the upgrade is two steps, and the work is all in the first.
+TS 6.0 (March 2026) is the last compiler written in TypeScript. TS 7.0 (July 2026) is the Go compiler, installed as plain `typescript`. 7.1 (December 2026) is the current release. Code that compiles cleanly on 6.0, with no `ignoreDeprecations` and with `stableTypeOrdering` on, should type-check the same on 7.0. The 7.0 announcement lists the exceptions: template literal inference (below), and in `.js` files a value is not a type, `@enum` and `@class` are dropped, a bare `?` is dropped, postfix `!` is dropped, Closure `function()` types are dropped, and a `@typedef` must hold its own type name. So the upgrade is two steps, and the work is all in the first.
 
 Sources are in [SOURCES.md](../SOURCES.md).
 
@@ -38,12 +38,12 @@ Each of these is an error on TS 7, with TS5102 (option removed) or TS5108 (value
 | `moduleResolution: node` (or `node10`) | `bundler`, and keep `module: commonjs` if that is what you emit. `nodenext` when the code runs on Node. See [config.md](./config.md). |
 | `moduleResolution: classic` | Same as above |
 | `baseUrl` | `paths` with relative targets, e.g. `"paths": { "@/*": ["./src/*"] }` |
-| `module: amd`, `umd`, `systemjs`, `none` | `esnext` or `preserve`, with a bundler for those formats |
+| `module: amd`, `umd`, `system` (SystemJS), `none` | `esnext` or `preserve`, with a bundler for those formats |
 | `outFile` | A bundler |
-| `esModuleInterop: false`, `allowSyntheticDefaultImports: false` | Delete. Both are always on. |
+| `esModuleInterop: false`, `allowSyntheticDefaultImports: false` | Delete. Both are always on. Where the code calls `import * as x` of a CommonJS module, change it to `import x` (TS2349 until you do). |
 | `alwaysStrict: false` | Delete. Output is always strict mode. |
 
-`baseUrl` was also how many projects made `paths` resolve. When removing it, make every `paths` target start with `./`.
+`baseUrl` was also how many projects made `paths` resolve. When removing it, make every `paths` target start with `./` and carry the old prefix (`app/*` under `baseUrl: "./src"` becomes `./src/app/*`). If bare imports such as `components/x` resolved from `baseUrl`, add `"*": ["./src/*"]`.
 
 ## Removed syntax
 
@@ -51,7 +51,7 @@ Each of these is an error on TS 7, with TS5102 (option removed) or TS5108 (value
 | --- | --- | --- |
 | `module Foo { }` for a namespace | `namespace Foo { }`. Quoted `declare module 'pkg'` is unchanged. | TS1540 |
 | `import x from './x.json' assert { type: 'json' }` | `with { type: 'json' }` | TS2880 |
-| `import('./x.json', { assert: { type: 'json' } })` | `{ with: { type: 'json' } }` | |
+| `import('./x.json', { assert: { type: 'json' } })` | `{ with: { type: 'json' } }` | TS2880 |
 | `/// <reference no-default-lib="true" />` | Delete it, or use `--noLib` or `--libReplacement` instead. Ignored in 6.0 and 7.0. | |
 | `/// <amd-module name="..." />` | Delete it. AMD output is gone. | |
 | `tsc file.ts` with a `tsconfig.json` in the folder | `tsc -p .`, or `tsc --ignoreConfig file.ts` | TS5112 |
@@ -73,8 +73,8 @@ The `module` keyword fix can be done by search and replace on unquoted names: `m
 
 | Gap | Workaround |
 | --- | --- |
-| `import 'typescript'` is only the version file, on 7.0 and 7.1. 7.0.2 shipped its API at `typescript/unstable/sync` (and `async`, `fs`, `ast`). 7.1 moves it to `typescript/sync`, `typescript/async`, `typescript/fs`, and `typescript/ast`, and the `unstable` paths are gone. | Tools that still `import 'typescript'` (typescript-eslint 8.76 by default) need TS 6 through `@typescript/typescript6` |
-| No language service plugins. 7.1 adds content mappers (`contentMappers` in tsconfig, and `tsc --runExternalCode` to let them run). Mappers are on npm for Vue, Svelte, Astro, MDX, Ember, and CSS Modules, all below 1.0 (Vue's only as an alpha). The 7.1 notes name no Angular mapper. | Use the mapper if you accept a pre-release. Otherwise keep TS 6 in the editor. |
+| `import 'typescript'` is only the version file, on 7.0 and 7.1. 7.0.2 shipped its API at `typescript/unstable/sync` (and `async`, `fs`, `ast`). 7.1 moves it to `typescript/sync`, `typescript/async`, `typescript/fs`, and `typescript/ast`, and the `unstable` paths are gone. | Tools that still `import 'typescript'` (typescript-eslint 8.79 by default) need TS 6 through `@typescript/typescript6` |
+| No language service plugins. 7.1 adds content mappers (`contentMappers` in tsconfig, and `tsc --runExternalCode` to let them run). Mappers are on npm for Vue, Svelte, Astro, MDX, Ember, and CSS Modules. Only the CSS Modules one has reached 1.0, and Vue's is an alpha. The 7.1 notes name no Angular mapper. | Use the mapper if you accept a pre-release. Otherwise keep TS 6 in the editor. |
 
 `tsc` on 7.x still writes `.js`, `.d.ts`, and source maps. Checked on 7.0.2 with `module: nodenext` and `declaration: true`.
 

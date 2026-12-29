@@ -75,3 +75,20 @@ The new 7.1-only FAIL sample in type-level.md was marked `ts-only: 7` for one ru
 | The two aliases give `tsc` 7.1.2, `tsc6` 6.0.3, and the 6.0.3 API | npm install, `--version`, `require('typescript').version` |
 | The flat config in linting.md reports a non-exhaustive switch, an unsafe `any` assignment, an unsafe type assertion, and an untyped `.catch` parameter. Same four with `EXPERIMENTAL_backend: 'tsgo'`. | ESLint 10.17.0, typescript-eslint 8.76.0 |
 
+## Re-run on 2026-12-29
+
+Node 26.12.1 on Windows, plus the Node binaries named below from the `node` npm package. The checker passes before and after the edits with the same counts as 2026-12-17, and on `typescript@7.2.0-dev.20261217.1`.
+
+| Claim | Run |
+| --- | --- |
+| Each FAIL sample fails for the reason in its comment | The 20 `@ts-expect-error` directives were removed on a copy and `tsc` 7.1.2 named 22 errors (two lines have two each). Codes and messages match the comments. |
+| The four skipped samples | `express` 5.3.0 with `@types/express` 5.0.6: the augmentation merges. `erasableSyntaxOnly` gives TS1294 on the enum and the parameter property. The untyped type import is TS1484, the `import type` form is clean. 7.1.2, 7.0.2, 6.0.3. |
+| Every sample under the config in linting.md | ESLint 10.17.0, typescript-eslint 8.79.0. Found the plugin PASS sample (`no-unsafe-call`) and the brand constructors (`no-unsafe-type-assertion`). Same reports with `tsgo`. |
+| Every sample run in Node 26.15.1 | Failures are only missing browser globals, `declare`d values, and the enum Node rejects. The `RegExp.escape` sample printed `false` and was fixed. |
+| Removed options and syntax | One tsconfig or file per row on 7.1.2, 7.0.2, 6.0.3 |
+| Lib contents | One file per method under `es2025`, `es2026`, and `esnext` |
+| `#/` imports, type stripping, and built-in methods | Node 20.20.2, 22.17.0, 22.18.0, 22.24.0, 24.13.0, 24.14.0, 24.24.0, 26.0.0 (methods only), 26.15.1 |
+| `ts5to6 --fixBaseUrl` and `--fixRootDir` | `@andrewbranch/ts5to6` 1.1.1 on a scratch project: rebased `paths`, removed `baseUrl`, added `rootDir` |
+| `stableTypeOrdering` changes union order on 6.0.3 | `"b" \| "a"` becomes `"a" \| "b"` in the `.d.ts` |
+
+The CI job sets `TS_VERSIONS` twice on purpose. The job-level list is for the gotchas step, and the step-level list is for this skill.

@@ -36,27 +36,30 @@ Node replaces type annotations with whitespace and runs what is left. It does no
 | 22.18, 24.3 | Experimental warning removed |
 | 24.12, 25.2 | Stable |
 
-Checked on Node 24.21 with the tsconfig below.
+Checked on Node 22.18, 24.24, and 26.15 with the tsconfig below.
 
 Rules that follow from "delete the types and run it":
 
 - `enum`, `namespace` with runtime code, parameter properties, and `import x = require()` are errors. They generate code, so deleting them is not enough.
 - Relative imports need the real extension: `import { db } from './db.ts'`.
 - Type-only imports need `import type`, or Node tries to load a value that does not exist.
-- `tsconfig` `paths` are ignored. Use `package.json` `"imports"` with `#/` subpath aliases instead (supported in TS 6.0+ under `nodenext` and `bundler` resolution, and in Node 20+).
+- `tsconfig` `paths` are ignored. Use `package.json` `"imports"` with `#/` subpath aliases instead (TS 6.0+ under `nodenext` and `bundler` resolution, and Node 24.14 or 25.4 and later). Node 20 and 22 reject `#/` with `ERR_INVALID_MODULE_SPECIFIER`. There, put a name after the `#`: `#app/*`.
 - `.tsx` and decorators are not supported.
+- Node will not strip types in files under `node_modules` (`ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`). Publish packages as `.js` with `.d.ts`.
 
-In `package.json`, a `#/*` subpath import maps straight to your source or output directory without needing an extra segment like `#root/*`. It replaces tsconfig `@/*` `paths` with an alias that Node resolves natively:
+In `package.json`, a `#/*` subpath import replaces tsconfig `@/*` `paths` with an alias that Node resolves natively. Put the `.ts` in the target and leave it off the import, `import { db } from '#/db'`:
 
 ```json
 {
   "name": "my-app",
   "type": "module",
   "imports": {
-    "#/*": "./src/*"
+    "#/*": "./src/*.ts"
   }
 }
 ```
+
+With `"./src/*"` as the target and the tsconfig below, no import works in both tools. `#/db.ts` is TS2877, because `rewriteRelativeImportExtensions` only rewrites relative paths, and `#/db.js` type-checks but Node cannot find the file. If you ship `tsc` output instead, map to `"./dist/*.js"`.
 
 The tsconfig that makes `tsc` agree with Node:
 
@@ -219,4 +222,4 @@ export function greet(u: User): string {
 - [ ] No `const enum`, banned by `erasableSyntaxOnly` or a lint rule
 - [ ] No loop over the keys or values of a numeric enum
 - [ ] `verbatimModuleSyntax` is on and type-only imports say `import type`
-- [ ] Import aliases use `package.json` `"imports"` (such as `"#/*": "./src/*"`), not `paths`, when Node resolves them
+- [ ] Import aliases use `package.json` `"imports"` (such as `"#/*": "./src/*.ts"`), not `paths`, when Node resolves them

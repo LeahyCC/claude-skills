@@ -123,7 +123,7 @@ transfer(userId, toAccountId('acc_2'), toCents(500))
 transfer(toAccountId('acc_1'), toAccountId('acc_2'), toCents(500))
 ```
 
-The `unique symbol` key keeps the brand out of autocomplete. A plain string is rejected. Three other paths still forge one, with no cast, when `brand` is in scope:
+The `unique symbol` key keeps the brand out of autocomplete. A plain string is rejected. Four other paths still compile, with no cast, when `brand` is in scope:
 
 ```ts
 declare const brand: unique symbol
@@ -137,7 +137,7 @@ const spread: User = { ...{ name: 'Ada' }, [brand]: 'User' }
 const assigned: User = Object.assign({ name: 'Ada' }, { [brand]: 'User' as const })
 ```
 
-On an object, `keyof` includes that symbol, so a mapped type sees a phantom key. `no-unsafe-type-assertion` (see [linting.md](./linting.md)) catches the `as` cast and does not catch `JSON.parse` or the object forms. Keep the constructor functions next to the domain rules they enforce, not in a generic utility file.
+The first gives a forged brand at runtime. The other three throw a `ReferenceError` when `brand` is only declared, as here, and forge one when it is a real `Symbol()`. On an object, `keyof` includes that symbol, so a mapped type sees a phantom key. `no-unsafe-type-assertion` (see [linting.md](./linting.md)) catches the `as` cast and does not catch `JSON.parse` or the object forms. It also reports the cast in each constructor above, so put `// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- checked above` there and nowhere else. Keep the constructor functions next to the domain rules they enforce, not in a generic utility file.
 
 ## Readonly inputs
 

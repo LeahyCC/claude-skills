@@ -121,7 +121,7 @@ const names = raw.filter((x) => x !== undefined) // string[] since TS 5.5
 console.log(names.map((n) => n.toUpperCase()))
 ```
 
-Inference only works when the function returns a boolean check on its parameter and has no explicit return type. It does not infer for truthiness checks like `x => !!x`, because `''` and `0` are falsy and are still strings and numbers.
+Inference only works when the function returns a boolean check on its parameter and has no explicit return type. On strings and numbers it does not infer from truthiness checks like `x => !!x`, because `''` and `0` are falsy and are still strings and numbers. On object types it does.
 
 Use a hand-written predicate when: the check is too complex to infer, such as validating `unknown` input.
 Not when: inference already works. A written predicate is a promise the compiler does not check.
