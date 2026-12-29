@@ -51,7 +51,7 @@ The usual root cause of a restating comment is a name that failed. `// deadline 
 
 Dead code is not neutral: it is read, searched, and maintained as if alive, and it teaches readers that what they see might not run.
 
-- Unreachable branches, unused exports, variables, and parameters: delete. Linters (`no-unused-vars` and friends, [linting.md](./linting.md)) catch the mechanical half.
+- Unreachable branches, unused exports, variables, and parameters: delete. Linters (`no-unused-vars` and friends, [linting.md](./linting.md)) catch the mechanical half, but not unused exports: ESLint counts an export as used.
 - Feature-flag-off code with no removal date is dead code on a timer that never fires. A flag older than its stated rollout should be resolved — code deleted or flag removed — not left as a second, hidden program.
 - "Kept for reference" implementations belong in git history or a linked document, never beside the live code where they compete for the reader's trust.
 

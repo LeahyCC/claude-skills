@@ -66,7 +66,7 @@ export function floatingNumbers(code) {
 
 const FAIL = [
   'const deadline = performance.now() + 180_000',
-  'if (retries > 5) await sleep(250)',
+  'if (retries < 5) await sleep(250)',
   'if (score >= 0.85) promote()',
   'setTimeout(fn, 86400000)',
   'deadline = performance.now() + 180_000 // timeout',
