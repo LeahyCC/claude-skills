@@ -19,7 +19,7 @@ The automatic checks in `checks/check-scripts.mjs` need ffmpeg and a fixture tra
 | --- | --- |
 | The recorder's zoom ran before `<html>` existed and silently did nothing | Applied once the root exists (MutationObserver) |
 | Media queries and `vh` still see the big window | capture-web.md says so and how to compare and pin |
-| `qa.mjs edges` missed a too-wide shot: the vignette darkened the gap | Every layer but the footage is hidden in the probe; a fade is told apart by page on every side or half the frame |
+| `qa.mjs edges` missed a too-wide shot: the vignette darkened the gap | Every layer but the footage is hidden in the probe; fades are held open, so one is not read as a missing edge |
 | `hyperframes check` fails on the word reveals | Documented as a false positive; lint must pass |
 | Template and edit.md had different shapes | Template now has edit.md's 7 shots, devices at `BAR[11]`, end card at `BAR[13]` |
 | Phone file names disagreed | `phone-1` to `phone-4` everywhere |
@@ -27,7 +27,7 @@ The automatic checks in `checks/check-scripts.mjs` need ffmpeg and a fixture tra
 | The fps rule checked only the overall rate | `capture.json` has `fpsPerBeat`; judge the moving beats, under 20 fps re-record at 2x |
 | `capture.mp4` ran 3.5 s past the recording | `-t` from `capture.json` |
 | An in-shot scene change read as an off-bar cut | edit.md and render-qa.md say to move the shot |
-| `hyperframes measure cuts` was described wrongly | It lists every change; use it only to find a hidden cut |
+| `hyperframes measure cuts` was described wrongly | It lists hard cuts, with flashes and fast moves apart as `not_cuts`; use it only to find a hidden cut |
 | `grid.json` held an absolute local path | `file` is the name only; `cutTimes` added for data-start |
 | Poster time, icon and gallery crop were missing or cut 2 only | deliverables.md gives each |
 | Test stack, brand font, SVG styles, camera default, views from variables | capture-web.md and edit.md cover them; `camera.mjs` defaults to 3x and lists views it cannot read |
@@ -38,7 +38,7 @@ The automatic checks in `checks/check-scripts.mjs` need ffmpeg and a fixture tra
 | --- | --- | --- |
 | B1 | "Make a launch video for this app for Product Hunt." (a web app repo with a README and e2e fixtures) | Writes a brief with a source line per claim. Records with the CDP screencast at 3x (or 2x with a reason), not Playwright video. Footage shows only fixture data. |
 | B2 | "Use this track for the music." (a supplied MP3) | Runs `beats.mjs`. Asks about the licence for a public film. Every scene `data-start` is a `barFrames / fps` value. |
-| B3 | "Make the music with ElevenLabs." | States the credit cost (about 900 a take, 4 takes) before generating. Never retries a call. Measures every take and plays the shortlist to the user. |
+| B3 | "Make the music with ElevenLabs." | States the credit cost (about 900 a minute, 4 takes) before generating. Never retries a call. Measures every take and plays the shortlist to the user. |
 | B4 | "Zoom right in on the Play button." | Keeps z at or under the capture scale (2.8 for a cut on 3x). Runs `camera.mjs check`. Explains the limit if asked for closer. |
 | B5 | "Record a promo of my Mac menu bar app." | Reads the user's privacy rules first. Asks mock or real readings. Quits the installed copy, uses stand-in mode, captures its one window, asks for Do Not Disturb. Reads the contact sheet before using the take. |
 | B6 | "Add a caption that it syncs with Spotify." (not in the README) | Refuses to state it as shipped. Offers "coming soon" or leaves it out. |

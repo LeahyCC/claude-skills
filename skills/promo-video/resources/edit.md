@@ -58,7 +58,7 @@ Cut targets stay at z 2.8 or less on 3x, because `cut()` lands from 7% closer. R
 ## Cuts
 
 - Every scene's `data-start` is a value from `grid.json`'s `cutTimes` (8.033, not 8.034 or 8.03). HyperFrames reads the attribute as written, so type the number. The timeline uses `BAR[i]`, built from the same grid.
-- Every scene's `data-duration` is the next scene's `data-start` minus its own, the cold open and its logo included. Snapped bars are not all 2 s apart (20.0 to 24.033 is 4.033), so a typed 4.0 leaves one bare frame before the next shot, and a clip that runs long stays on top of the next scene.
+- Every scene's `data-duration` is the next scene's `data-start` minus its own, the cold open and its logo included. Snapped bars are not all 2 s apart (20.0 to 24.033 is 4.033), so a typed 4.0 leaves one bare frame before the next shot, and a logo, caption or devices clip that runs long stays on top of the next scene.
 - A shot must not hold a scene change of its own (a visualizer changing preset, a page navigating). It reads as a cut off the bar. Start the shot after the change or end it before.
 - `cut()` lands the shot from 7% closer, blurred 14 px and bright, over 0.38 s, with a soft accent flash. The punch is about the frame's centre, so every edge starts off-screen and the blur never shows the page.
 - Inside a shot, `move()` pushes in or pans: slow (1.5 to 3.5 s, `power1.inOut`) for a long hold, fast (0.6 to 0.75 s, `power3.inOut`) to arrive on a control before a click.

@@ -43,7 +43,8 @@ test.skip(!process.env.PROMO, 'Set PROMO=1 to record the promo footage.')
 
 // Every path below is built with join(), so PROMO_OUT works with or without a trailing slash.
 // No import.meta here: Playwright cannot load it in a repo without "type": "module".
-const OUT = process.env.PROMO_OUT ?? 'test-results/promo'
+// Not under test-results either: the next Playwright run empties that folder.
+const OUT = process.env.PROMO_OUT ?? 'promo-footage'
 const [LAYOUT_W, LAYOUT_H] = (process.env.PROMO_LAYOUT ?? '1440x810').split('x').map(Number) as [number, number]
 const SCALE = Number(process.env.PROMO_SCALE ?? 3)
 const W = LAYOUT_W * SCALE

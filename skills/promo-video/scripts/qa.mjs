@@ -7,7 +7,8 @@
 //   node qa.mjs sheet <film.mp4> --out sheet.png          contact sheet with each frame's time on it
 //                     [--every 1.5] [--cols 5] [--width 480]
 //   node qa.mjs edges <project-dir> [--quality draft]     renders a copy on a magenta page and finds any
-//                     [--keep] [--film edges.mp4]         frame where a shot does not cover the screen
+//                     [--keep] [--film edges.mp4]         frame where a shot does not cover the screen,
+//                                                         and any gap between two shots
 //
 // Each prints JSON on stdout and a one-line verdict on stderr, and exits 1 when its check fails.
 
@@ -23,8 +24,7 @@ const MAGENTA_TOLERANCE = 40 // per channel, so video compression of #ff00ff sti
 const EDGE_SCAN_WIDTH = 480 // a quarter of 1080p is enough to see a strip of page
 const LABEL_SCALE = 3 // the sheet's digits are 3 x 5 cells, drawn this many pixels per cell
 const EDGE_SIDE_SHARE = 0.5 // half a side of page is a shot that does not reach that side
-const WHOLE_FRAME_SHARE = 0.5 // half the frame or more is a fade from nothing or missing media; a too-wide view shows ~30% and camera.mjs catches wider
-const NOT_DRAWN_FAIL_SHARE = 0.25 // fades in from nothing take ~3% of shot frames; more than this is footage that never loaded
+const WHOLE_FRAME_SHARE = 0.5 // half the frame or more is missing media or a small window; a too-wide view shows ~30%
 const MAX_GAP_S = 0.5 // a longer stretch with no shot is a scene of its own (devices, a title), not a slip
 
 function fail(message) {
@@ -206,7 +206,8 @@ function edges(dir, args) {
       copyFileSync(from, join(work, ref), constants.COPYFILE_FICLONE)
     }
     // Every layer but the footage is hidden: a vignette or scrim darkens the page enough to hide a gap.
-    const probeStyle = '<style>html,body{background:#ff00ff!important}#root>.clip:not(video){visibility:hidden!important}</style>'
+    // Fades are held open: a half-faded shot lets the page through and reads as a missing edge.
+    const probeStyle = '<style>html,body{background:#ff00ff!important}#root>.clip:not(video){visibility:hidden!important}#root>video.shot{opacity:1!important}</style>'
     writeFileSync(join(work, 'index.html'), html.replace('</head>', `${probeStyle}</head>`))
     const env = { ...process.env, HYPERFRAMES_NO_TELEMETRY: '1', DO_NOT_TRACK: '1', HYPERFRAMES_SKIP_SKILLS: '1' }
     // --film reuses a probe render kept by an earlier --keep run.
@@ -247,23 +248,20 @@ function edges(dir, args) {
       const share = whole / (Math.ceil(h / 4) * Math.ceil(w / 4))
       const ranked = Object.entries(sides).sort((a, b) => b[1] - a[1])
       const worstSide = ranked[0]
-      // A fade tints every side at once; a shot that falls short leaves at least one side covered.
-      const fading = share >= WHOLE_FRAME_SHARE || ranked.at(-1)[1] >= EDGE_SIDE_SHARE
-      if (fading || worstSide[1] >= EDGE_SIDE_SHARE)
-        bad.push({ t: Math.round(t * 1000) / 1000, fading, share: Math.round(share * 1000) / 1000, side: worstSide[0], sideShare: Math.round(worstSide[1] * 100) / 100 })
+      const notDrawn = share >= WHOLE_FRAME_SHARE || ranked.at(-1)[1] >= EDGE_SIDE_SHARE
+      if (notDrawn || worstSide[1] >= EDGE_SIDE_SHARE)
+        bad.push({ t: Math.round(t * 1000) / 1000, notDrawn, share: Math.round(share * 1000) / 1000, side: worstSide[0], sideShare: Math.round(worstSide[1] * 100) / 100 })
     }
-    // Page on every side is a shot fading in from nothing, or footage that did not load: look at those
-    // by eye. Page along some sides only is the camera showing past the recording.
-    const notDrawn = bad.filter((b) => b.fading)
-    const pastEdge = bad.filter((b) => !b.fading)
+    // Page on every side or over half the frame is footage that did not load, or a window too small to
+    // fill the frame. Page along some sides only is the camera showing past the recording.
+    const notDrawn = bad.filter((b) => b.notDrawn)
+    const pastEdge = bad.filter((b) => !b.notDrawn)
     return {
       project,
       windows,
       framesJudged: judged,
       framesPastEdge: pastEdge.length,
       framesNotDrawn: notDrawn.length,
-      // Most frames blank means the footage did not load, so the edge was never really tested.
-      footageMissing: notDrawn.length > judged * NOT_DRAWN_FAIL_SHARE,
       notDrawnFrom: notDrawn[0]?.t ?? null,
       notDrawnTo: notDrawn.at(-1)?.t ?? null,
       pastEdge: pastEdge.slice(0, 60),
@@ -283,10 +281,9 @@ const verdicts = {
   sheet: (r) => [`wrote ${r.out}: ${r.tiles} frames every ${r.every} s, ${r.size}`, true],
   edges: (r) => [
     `${r.framesPastEdge} of ${r.framesJudged} shot frames show the page past the footage edge` +
-      (r.footageMissing ? '; FAIL: most shot frames show only the page, so the footage did not load and nothing was tested' : '') +
-      (r.framesNotDrawn ? `; ${r.framesNotDrawn} frames (${r.notDrawnFrom} to ${r.notDrawnTo} s) show page on every side: a fade from nothing or missing footage, check by eye` : '') +
+      (r.framesNotDrawn ? `; FAIL: ${r.framesNotDrawn} frames (${r.notDrawnFrom} to ${r.notDrawnTo} s) show page on every side or over half the frame: footage that did not load, or a window too small to fill it` : '') +
       (r.gaps.length ? `; FAIL: no shot on screen ${r.gaps.map((g) => `from ${g.from} to ${g.to} s`).join(', ')}, fix data-duration` : ''),
-    r.framesPastEdge === 0 && !r.footageMissing && !r.gaps.length,
+    r.framesPastEdge === 0 && r.framesNotDrawn === 0 && !r.gaps.length,
   ],
 }
 const commands = { probe, cuts, sheet, edges }

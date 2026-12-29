@@ -69,7 +69,7 @@ node scripts/qa.mjs sheet $P/renders/film.mp4 --out $P/renders/sheet.png
 ## Done means
 
 - 1920x1080, 30 fps, 35 to 45 s, sound present.
-- `qa.mjs cuts`: no detected cut more than 1 frame from a bar line. `qa.mjs edges`: 0 shot frames past the footage edge. `camera.mjs check`: 0 views too close.
+- `qa.mjs cuts`: no detected cut more than 1 frame from a bar line. `qa.mjs edges`: 0 shot frames past the footage edge and no gap between shots. `camera.mjs check`: 0 views too close.
 - The contact sheet shows readable captions, the product's real logo, and the URL on the end card.
 - Every caption traces to the brief's source lines. Nothing private on any frame.
 - The deliverables in deliverables.md exist at their stated sizes, and the user has watched the film.

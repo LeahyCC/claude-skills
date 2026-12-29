@@ -8,7 +8,7 @@
 //    check command failing a too-close view when run through a symlink (a junction on Windows,
 //    which needs no elevation; the step is skipped, with a message, if the system refuses the link).
 // 3. qa.mjs probe on the synthetic track's video twin, and qa.mjs edges failing a bare frame between
-//    two shots (on a ready film, so HyperFrames is not needed).
+//    two shots and a short stretch of bare page (on ready films, so HyperFrames is not needed).
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
@@ -85,14 +85,20 @@ try {
   check(probe.width === 1920 && probe.height === 1080 && probe.fps === 30 && probe.audio === 'aac', 'qa.mjs probe reads size, rate and sound')
 
   // Two shots on the 2 s film: the first ends a frame early in one page and on the cut in the other.
-  const edges = (firstLasts) => {
+  const edges = (firstLasts, probeFilm = film) => {
     const shot = (id, start, lasts) => `<video id="${id}" class="clip shot" src="x.mp4" data-start="${start}" data-duration="${lasts}"></video>`
     writeFileSync(join(work, 'index.html'), `<head></head>${shot('s1', 0, firstLasts)}${shot('s2', 1, 1)}`)
-    return spawnSync('node', [join(skill, 'scripts/qa.mjs'), 'edges', work, '--film', film])
+    return spawnSync('node', [join(skill, 'scripts/qa.mjs'), 'edges', work, '--film', probeFilm])
   }
   const gap = edges(0.967)
   check(gap.status === 1 && JSON.parse(gap.stdout).gaps.length === 1, 'qa.mjs edges fails a bare frame between two shots')
   check(edges(1).status === 0, 'qa.mjs edges passes shots that meet on the cut')
+
+  // Page over the whole frame for 0.3 s of 2: a small window or missing footage in one short shot.
+  const bare = join(work, 'bare.mp4')
+  execFileSync('ffmpeg', ['-v', 'error', '-i', film, '-an', '-vf', "drawbox=color=0xff00ff:t=fill:enable='lt(t,0.3)'", '-c:v', 'libx264', '-pix_fmt', 'yuv420p', bare])
+  const undrawn = edges(1, bare)
+  check(undrawn.status === 1 && JSON.parse(undrawn.stdout).framesNotDrawn >= 7, 'qa.mjs edges fails a short stretch of bare page')
 } finally {
   rmSync(work, { recursive: true, force: true })
 }

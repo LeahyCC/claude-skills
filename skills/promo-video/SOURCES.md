@@ -67,11 +67,11 @@ Everything that runs without a Mac or a private app was run, on Windows 11 with 
 
 | Section | Verdict | What and why | Source |
 | --- | --- | --- | --- |
-| capture.spec.ts: default output folder | FIXED | `import.meta.url` stopped the file loading in a repo without `"type": "module"` ("Cannot use 'import.meta' outside a module", then "No tests found"). The default is now `test-results/promo`. | Run on Playwright 1.66.1, in a CommonJS and an ES module project |
+| capture.spec.ts: default output folder | FIXED | `import.meta.url` stopped the file loading in a repo without `"type": "module"` ("Cannot use 'import.meta' outside a module", then "No tests found"). The default is now `promo-footage`: Playwright empties `test-results`, the first choice, on its next run. | Run on Playwright 1.66.1, in a CommonJS and an ES module project |
 | capture.spec.ts: frame ack | FIXED | A frame arriving as the page closes left a rejected promise, and Playwright failed a finished take: 2 of 3 runs. With the catch, 11 runs passed. | The same runs |
 | composition.html: `words()` | FIXED | `querySelectorAll` with a template literal is a lint error (`template_literal_selector`), so the template failed the skill's own gate. 0 errors now. | `hyperframes lint`, 0.9.106 and 0.10.81 |
 | composition.html, edit.md: `data-duration` | FIXED | Bars snap to 59, 60 or 61 frames, so a typed 4.0 left one bare frame at 24.0 s. The logo stayed one frame over the first shot, and the devices covered the end card for two frames (its cut landed at 34.1, not 34.033). Each scene now lasts until the next one starts. | Rendered film before and after. HyperFrames says the same: "Let the next scene start where the last one ends" ([v0.10.66](https://github.com/heygen-com/hyperframes/releases/tag/v0.10.66)) |
-| `qa.mjs edges` | FIXED | Could not start `npx` on Windows (ENOENT). It also passed the film with the bare frame, since no shot is on screen there. It now lists `gaps` and fails. | Run on the film with and without the gap |
+| `qa.mjs edges` | FIXED | Could not start `npx` on Windows (ENOENT). It also passed the film with the bare frame, since no shot is on screen there. It now lists `gaps` and fails. Any frame that is mostly page fails too: one 2 s Mac window in a full film used to exit 0. Fades are held open in the probe, because the cold open over half dark, half light footage failed a clean film at 0.133 s. | Run on films with and without the gap, the window, the fade, and a real page edge in the first second (26 frames flagged, narrow and over half the frame) |
 | thumbnail.html, deliverables.md | FIXED | The font came from `../`, which HyperFrames does not serve, so the thumbnail used a system font. `snapshot` names what did not load but exits 0, so "fails loudly" was wrong. | `snapshot` with the font and image missing, then present |
 | capture-web.md: keyframes | FIXED | Footage with one keyframe in 12 s rendered with no frozen frame. HyperFrames warns "rendering is unaffected": only preview seeking is slow. | Render on 0.9.106, ffmpeg `freezedetect` |
 | capture-web.md: Playwright's own video | FIXED | Now tried at 4320 x 2430: both `recordVideo` and `page.screencast.start()` give full, sharp frames at about 25 fps (35 with `fps: 60`). Both default to 800 x 450 for a 1440 x 810 viewport. | Run on 1.66.1, [Screencast API](https://playwright.dev/docs/api/class-screencast) |
@@ -79,6 +79,9 @@ Everything that runs without a Mac or a private app was run, on Windows 11 with 
 | edit.md FAIL sample, `camera.mjs` | FIXED | z over scale is output pixels per recorded pixel. The comment and the JSON field name had it the other way round. | Arithmetic, `camera.mjs check` on both samples |
 | deliverables.md: Product Hunt | FIXED | Product Hunt now publishes its sizes: logo 240x240 up to 2 MB, images 1270x760, one required and three or more asked for, name 40, tagline 60, description 500 characters. | [Build your product page](https://help.producthunt.com/en/articles/17834537-4-build-your-product-page) |
 | music.md: ElevenLabs | FIXED | The connector in Claude's directory has no music, so it needs the custom one. Download links last about two hours. The Free plan may not download music, and plans up to Pro are for individuals. | [ElevenCreative MCP](https://elevenlabs.io/docs/eleven-creative/mcp), [music terms](https://elevenlabs.io/music-terms) |
+| render-qa.md: `measure cuts` | FIXED | It does not list word reveals or every change. It lists hard cuts, with flashes and fast moves apart as `not_cuts`. A reviewer of this change saw two real cuts land there; ours were all in `cuts`. | `measure cuts --help` on 0.9.106, two rendered films |
+| music.md: credits | FIXED | About 900 a minute, not a take. The exact cost varies by plan. | [ElevenLabs pricing](https://elevenlabs.io/pricing) |
+| render-qa.md: `hyperframes init` | KEEP | Refuses a folder with files: "Directory already exists and is not empty", exit 1. | Run by a reviewer of this change, not re-run here |
 | README, tasks B5 | FIXED | Both still said "region" for the Mac capture, which records one window. | capture-mac.md |
 | `beats.mjs` | KEEP | Against librosa 1.0.1 itself on two synthetic tracks (120 and 121 BPM): all 82 and 61 of librosa's beats matched, worst 0.024 s. | `beats.mjs compare` |
 | Recorder sizes, zoom, pointer, phones, live feed | KEEP | 4320 x 2430 at 29.6 fps and 2880 x 1620 at 59.8 fps on this PC, pointer on target at 3x, media queries saw 4320 px, stills 1170 x 2532. | Run on 1.66.1 |
@@ -86,9 +89,9 @@ Everything that runs without a Mac or a private app was run, on Windows 11 with 
 | YouTube thumbnail, chapters, SRT | KEEP | Unchanged. | [Thumbnails](https://support.google.com/youtube/answer/72431), [chapters](https://support.google.com/youtube/answer/9884579), [subtitle files](https://support.google.com/youtube/answer/2734698) |
 | window-capture.swift API names | KEEP | Names and macOS versions match Apple's reference, none deprecated. Not compiled: no Mac here. | [SCRecordingOutputDelegate](https://developer.apple.com/documentation/screencapturekit/screcordingoutputdelegate), [pointPixelScale](https://developer.apple.com/documentation/screencapturekit/sccontentfilter/pointpixelscale) |
 
-`check-scripts.mjs` now runs to the end on Windows (11 checks pass). It imports `camera.mjs` by file URL, links with a junction, and skips that step with a message if the link is refused. Planted errors that failed as they should: a broken clamp, a shot at z 1.1 (48 frames flagged), a bare frame between shots, a missing font and image.
+`check-scripts.mjs` now runs to the end on Windows (12 checks pass). It imports `camera.mjs` by file URL, links with a junction, and skips that step with a message if the link is refused. Planted errors that failed as they should: a broken clamp, a shot at z 1.1 (48 frames flagged), a bare frame between shots, a missing font and image.
 
-Not checked: anything on a Mac (compiling and running `window-capture.swift`, `screencapture`, launch arguments, Do Not Disturb), whether `hyperframes init` still refuses a folder with files, and ElevenLabs behind a login (credits, and the `eleven_music_v2_5` node id; the public API calls the model `music_v2_5`).
+Not checked: anything on a Mac (compiling and running `window-capture.swift`, `screencapture`, launch arguments, Do Not Disturb), and ElevenLabs behind a login (the `eleven_music_v2_5` node id; the public API calls the model `music_v2_5`).
 
 ## Specs and docs
 
@@ -115,6 +118,6 @@ Not checked: anything on a Mac (compiling and running `window-capture.swift`, `s
 ## Not claimed
 
 - That the first gallery image is the share image, and that the video field takes only YouTube or Loom, come from cut 2's own upload. Product Hunt's guide says neither. Check the form on the day.
-- ElevenLabs credits (about 900 a take) and the need for 4 takes come from the Musimo session, not ElevenLabs' price list.
+- The need for 4 takes comes from the Musimo session.
 - The 20 fps floor for a 3x walk is a judgement, not a measurement: a page that repaints rarely sends fewer frames without looking worse.
 - `qa.mjs cuts` misses cuts hidden by a flash and blur (cut 2's 24.03, 30.03, 34.03). The composition's `BAR[i]` times are the record for those.
