@@ -64,8 +64,9 @@
   --palette-amber-900: oklch(0.414 0.112 46);
 }
 
-/* ---------- 2. semantic: light mode ---------- */
-:root {
+/* ---------- 2. semantic: light mode. The attribute lets a light area sit inside a dark page. ---------- */
+:root,
+[data-theme="light"] {
   color-scheme: light;
 
   --background: var(--palette-neutral-0);
@@ -176,7 +177,10 @@
   --radius-full: calc(infinity * 1px);
 }
 
-/* Values that do not change per mode go in plain @theme, so they are emitted once as variables. */
+/*
+ * Values that do not change per mode go in plain @theme, so they are emitted once as variables.
+ * Shadows are the exception: shadow-md always gets the literal value.
+ */
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
@@ -241,8 +245,9 @@
   font-weight: 500;
 }
 
+/* var(--ring), not var(--color-ring): --color-* is resolved once at :root, so it stays light in a dark area. */
 @utility focus-ring {
-  outline: 2px solid var(--color-ring);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
@@ -259,17 +264,17 @@
 
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--border);
   }
 
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--background);
+    color: var(--foreground);
   }
 
   /* A visible focus ring for every focusable element, at full strength, never faded. */
   :focus-visible {
-    outline: 2px solid var(--color-ring);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 

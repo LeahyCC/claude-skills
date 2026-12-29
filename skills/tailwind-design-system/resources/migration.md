@@ -33,7 +33,7 @@ The tool needs Node 20 or later. Tailwind's docs: "We recommend running the upgr
 | --- | --- |
 | Check the browser floor: Safari 16.4, Chrome 111, Firefox 128 | v4 depends on cascade layers, `@property` and `color-mix()`. Since 4.1 sites still render in older browsers, but are designed for these. If you must support older ones, Tailwind says to stay on v3.4, which is still maintained (`v3-lts`). |
 | Remove Sass, Less and Stylus from Tailwind files | v4 is "not designed to be used with CSS preprocessors". Tailwind is the preprocessor. |
-| Plan for CSS modules and `<style>` blocks | Each needs `@reference` to see the theme, or plain `var()` |
+| Plan for CSS modules and `<style>` blocks | Each needs `@reference` to the app's CSS entry, or plain `var()` |
 | Pick the build integration | `@tailwindcss/vite` for Vite, `@tailwindcss/postcss` for Next.js and other PostCSS setups (4.3.4 added `@tailwindcss/turbopack`, a Turbopack loader, but Tailwind's Next.js guide still uses PostCSS), `@tailwindcss/webpack` (4.2+) for webpack and Rspack, `@tailwindcss/cli` otherwise. `postcss-import` and `autoprefixer` are no longer needed. |
 
 ## Renames and behaviour changes
@@ -45,7 +45,7 @@ The ones that change how things look without an error:
 | `shadow-sm`, `shadow` | `shadow-xs`, `shadow-sm` | The scale shifted down one name. Same for `blur`, `rounded`, `drop-shadow`. |
 | `outline-none` | `outline-hidden` | `outline-none` now really sets `outline-style: none`, which also hides it in forced colours mode |
 | `ring` (3px, blue) | `ring-3`, colour required | `ring` is now 1px `currentColor` |
-| Border colour `gray-200` by default | `currentColor` | Borders with no colour class turn dark. A theme base rule (`* { border-color: var(--color-border) }`) restores a default. |
+| Border colour `gray-200` by default | `currentColor` | Borders with no colour class turn dark. A theme base rule (`* { border-color: var(--border) }`) restores a default. |
 | `bg-opacity-50` | `bg-black/50` | Opacity utilities are gone |
 | `bg-gradient-to-r` | `bg-linear-to-r` | |
 | `!flex` | `flex!` | Important goes at the end |
@@ -53,6 +53,8 @@ The ones that change how things look without an error:
 | `hover:` everywhere | `hover:` only under `@media (hover: hover)` | No sticky hover on touch |
 | `space-y-4` selector | `:not(:last-child)` margin-bottom | Prefer `flex flex-col gap-4` |
 | `start-*`, `end-*` | `inset-s-*`, `inset-e-*` | Deprecated in 4.2 |
+| `bg-[--brand]` | `bg-(--brand)` | The old form still compiles, to `background-color: --brand`, which browsers ignore |
+| `cursor: pointer` on buttons | `cursor: default` | Preflight no longer sets it. Add a base rule if the system wants the pointer. |
 | `theme(spacing.4)` | `var(--spacing)` or `--spacing(4)` | `theme()` still works, deprecated |
 
 ## From a JS config to CSS

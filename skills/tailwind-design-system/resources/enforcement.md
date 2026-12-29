@@ -63,11 +63,11 @@ export function tailwind({ entryPoint, cwd }) {
               message: "Arbitrary value. Add a token, or ask the design system team.",
             },
             {
-              pattern: "^dark:(bg|text|border)-",
+              pattern: "^(.*:)?dark:(.*:)?(bg|text|border)-",
               message: "Dark colours come from the theme. Use one semantic class.",
             },
             {
-              pattern: "^.*!$",
+              pattern: "(^|:)!|!$",
               message: "No !important. Fix the order or the specificity instead.",
             },
           ],
@@ -95,7 +95,7 @@ export default defineConfig([tailwind({ entryPoint: "app/globals.css", cwd: impo
 | `no-restricted-classes` with `fix` | Migration: an autofix can rewrite `text-green-700` to `text-success` across a codebase. Old token names after a rename go here too. |
 | `enforce-consistent-class-order`, `enforce-consistent-line-wrapping` off | Both are on in `recommended`. Leave order and wrapping to `prettier-plugin-tailwindcss`. Turn them on only in a repo without it. |
 
-Verified with ESLint 10.17.0, Tailwind 4.3.5 and the plugin at 4.12.0, using the starter theme as the entry point: the theme's own classes, `type-label`, `focus-ring` and the `data-open:` variant pass; `text-gray-700`, `bg-blue-500`, `w-[320px]`, `dark:bg-card`, `mt-2!` and `px-2 px-4` are each reported as errors; `data-[state=open]:` is not mistaken for an arbitrary value. TSX files need a parser that reads JSX, such as `typescript-eslint`'s.
+Verified with ESLint 10.17.0, Tailwind 4.3.5 and the plugin at 4.12.0, using the starter theme as the entry point: the theme's own classes, `type-label`, `focus-ring` and the `data-open:` variant pass; `text-gray-700`, `bg-blue-500`, `w-[320px]`, `dark:bg-card`, `dark:hover:bg-card`, `hover:dark:bg-card`, `mt-2!`, `!mt-2` and `px-2 px-4` are each reported as errors; `data-[state=open]:` is not mistaken for an arbitrary value. TSX files need a parser that reads JSX, such as `typescript-eslint`'s.
 
 Scope the strict rules. The design system package itself may need arbitrary values inside primitives. Apps should not. Apply the restricted patterns to `apps/**` and to product packages, and relax them for `packages/ui/**` with a comment saying why.
 
@@ -122,7 +122,7 @@ ESLint can do the same job with `--max-warnings` and the restricted rules set to
 node scripts/check-contrast.mjs packages/theme/src/theme.css packages/theme/src/brands/*.css
 ```
 
-It measures every foreground and surface pair in every mode and brand block and exits 1 on a failure. Run it on any PR that touches token files. A token change that breaks contrast in one brand's dark mode is invisible in review and obvious to this script. Details in [color-and-themes.md](./color-and-themes.md#measure-do-not-eyeball).
+It measures every foreground and surface pair in every mode and brand block and exits 1 on a failure, or when a pair named with `--pair` or `--ui-pair` cannot be measured. Run it on any PR that touches token files. A token change that breaks contrast in one brand's dark mode is invisible in review and obvious to this script. Details in [color-and-themes.md](./color-and-themes.md#measure-do-not-eyeball).
 
 ## Visual regression
 
@@ -130,15 +130,15 @@ Tokens change many components at once. Screenshots per story are how you see wha
 
 | Tool | Version checked | Notes |
 | --- | --- | --- |
-| Storybook | 11.0.7 | Needs Node 22.12 or later. `addon-essentials` stopped at 8.6. Do not list it in a v10 or v11 `main.ts`, though some addon docs still do. |
-| Chromatic | CLI 19.0.1 | TurboSnap, on by default since 19.0.0, snapshots only stories affected by a change, but any file imported by `preview.ts` triggers all stories. The theme CSS is imported there, so a token change re-snapshots everything. That is correct, and it is the cost to plan for. |
-| Playwright `toHaveScreenshot` | 1.66.0 | Self-hosted. Generate baselines in the same environment CI uses, because fonts and rendering differ by OS. |
+| Storybook | 11.1.2 | Needs Node 22.12 or later. `addon-essentials` stopped at 8.6. Do not list it in a v10 or v11 `main.ts`, though some addon docs still do. |
+| Chromatic | CLI 19.0.3 | TurboSnap, on by default since 19.0.0, snapshots only stories affected by a change, but any file imported by `preview.ts` triggers all stories. The theme CSS is imported there, so a token change re-snapshots everything. That is correct, and it is the cost to plan for. |
+| Playwright `toHaveScreenshot` | 1.66.1 | Self-hosted. Generate baselines in the same environment CI uses, because fonts and rendering differ by OS. |
 
 Render every story in every theme that ships. With `@storybook/addon-themes`, `withThemeByDataAttribute({ themes: { light: "light", dark: "dark" }, defaultTheme: "light", attributeName: "data-theme" })` matches the starter theme's dark variant. Add a brand axis the same way.
 
 ## Accessibility tests
 
-`@storybook/addon-a11y` runs axe on every story. With `@storybook/addon-vitest`, stories with `parameters.a11y.test = "error"` fail the test run in CI. Set `"error"` globally in `preview.ts`, and give a component that is still being fixed `"todo"` at its meta level. The list of `"todo"` stories is then the accessibility debt list, visible in code review.
+`@storybook/addon-a11y` runs axe on every story. With `@storybook/addon-vitest`, stories with `parameters.a11y.test = "error"` fail the test run in CI. Set `"error"` globally in `preview.ts`, and give a component that is still being fixed `"todo"` at its meta level. The list of `"todo"` stories is then the accessibility debt list, visible in code review. A test run checks each story in `defaultTheme` only. To check one in dark as well, add a story that sets `globals: { theme: "dark" }`.
 
 axe catches roughly the machine-checkable part: contrast on rendered text, missing names, invalid ARIA. Keyboard behaviour, focus order and screen reader output still need the manual checks in the WCAG skill's [testing and auditing](../../wcag-accessibility/resources/testing-and-auditing.md) resource.
 

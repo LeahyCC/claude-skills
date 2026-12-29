@@ -73,7 +73,7 @@ export { Button, buttonVariants }
 | Library | Version checked | Pick it when |
 | --- | --- | --- |
 | `class-variance-authority` (`cva`) | 0.7.1 | The default. shadcn and most registries use it. It does not merge classes, so wrap the output in `cn`. |
-| `tailwind-variants` (`tv`) | 4.1.0 | Multi-part components. `slots` give one variant call per part, and merging is built in (4.0 compiled `tailwind-merge`'s rules into the package, and it is no longer a peer). Custom theme keys go through `createTV` from `tailwind-variants/config`. |
+| `tailwind-variants` (`tv`) | 4.2.2 | Multi-part components. `slots` give one variant call per part, and merging is built in (4.0 compiled `tailwind-merge`'s rules into the package, and it is no longer a peer). Custom theme keys go through `createTV` from `tailwind-variants/config`. |
 | `cva@beta` | 1.0.0-beta.12 | Not yet. Its README: "not covered by semver". Its `cva/tools` `getSchema()` can feed variant options into Storybook controls, which is worth watching. |
 
 Rules that keep variants maintainable:
@@ -126,7 +126,8 @@ import { extendTailwindMerge } from "tailwind-merge"
 import { clsx, type ClassValue } from "clsx"
 
 // Generated from the same token source as theme.css, so the two cannot drift.
-const twMerge = extendTailwindMerge({
+// The type argument names your own class groups. Without it, TypeScript rejects them.
+const twMerge = extendTailwindMerge<"type-style">({
   extend: {
     theme: {
       text: ["heading"],
@@ -145,7 +146,7 @@ export function cn(...inputs: ClassValue[]) {
 
 With the `cn` package the same object goes to `createCn` from `cn/config`. Verified on tailwind-merge 3.7.3 and cn 0.5.2: with `text: ["heading"]` registered, `cn("text-heading text-muted-foreground")` keeps both.
 
-`tailwind-variants` merges with its own copy of the rules, so the same trap applies inside `tv()`. Register the keys with `createTV({ twMergeConfig })` imported from `tailwind-variants/config`. The default entry throws if you pass `twMergeConfig`, so a missed import fails at definition time. Verified on 4.1.0: `tv({ base: "text-heading text-muted-foreground" })()` drops `text-heading`, and the configured `tv` keeps both.
+`tailwind-variants` merges with its own copy of the rules, so the same trap applies inside `tv()`. Register the keys with `createTV({ twMergeConfig })` imported from `tailwind-variants/config`. The default entry throws if you pass `twMergeConfig`, so a missed import fails at definition time. Verified on 4.2.2: `tv({ base: "text-heading text-muted-foreground" })()` drops `text-heading`, and the configured `tv` keeps both.
 
 | Key in `@theme` | Register under |
 | --- | --- |

@@ -64,7 +64,7 @@ function* walk(dir, depth = 0) {
   for (const e of entries) {
     const p = join(dir, e.name)
     if (e.isDirectory()) {
-      if (!SKIP.has(e.name) && !e.name.startsWith('.')) yield* walk(p, depth + 1)
+      if (!SKIP.has(e.name) && (!e.name.startsWith('.') || e.name === '.storybook')) yield* walk(p, depth + 1)
     } else yield p
   }
 }
@@ -87,6 +87,18 @@ function installed(fromDir, name) {
     if (up === dir || !up.startsWith(root)) return null
     dir = up
   }
+}
+
+// The text between the brace at or after `from` and its partner, so a one-line
+// `@theme inline { ... }` and one with nested @keyframes both read whole.
+function braceBody(text, from) {
+  const open = text.indexOf('{', from)
+  let depth = 0
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '{') depth++
+    else if (text[i] === '}' && --depth === 0) return text.slice(open + 1, i)
+  }
+  return text.slice(open + 1)
 }
 
 const files = [...walk(root)]
@@ -113,10 +125,10 @@ for (const p of css) {
   if (!isEntry && !hasTheme) continue
 
   const themes = []
-  for (const m of text.matchAll(/@theme\b([^{]*)\{([\s\S]*?)\n\}/g)) {
+  for (const m of text.matchAll(/@theme\b([^{;]*)\{/g)) {
     const option = m[1].trim() || '(none)'
     const ns = {}
-    for (const d of m[2].matchAll(/(--[\w-]+?)(?:-[\w-]+)?\s*:/g)) {
+    for (const d of braceBody(text, m.index).matchAll(/(--[\w-]+?)(?:-[\w-]+)?\s*:/g)) {
       const name = d[0].replace(/\s*:$/, '')
       const space = name.match(/^--(color|font-weight|font|text-shadow|text|tracking|leading|breakpoint|container|spacing|radius|inset-shadow|drop-shadow|shadow|blur|perspective|aspect|ease|animate|tab-size|zoom)\b/)
       const key = space ? space[1] : name === '--*' ? '* (reset all)' : 'other'
@@ -125,13 +137,15 @@ for (const p of css) {
     themes.push({ option, tokens: ns })
   }
 
+  // Written as `(selector);` or as a block with @slot.
+  const dark = text.match(/@custom-variant\s+dark\s*([^;{]*)/)
   const selectors = [...text.matchAll(/(^|\n)\s*([^@\n{}][^{}\n]*?)\s*\{[^{}]*--[\w-]+\s*:/g)].map((m) => m[2].trim())
   report.entries.push({
     path: rel(p),
     importsTailwind: isEntry,
     imports: [...text.matchAll(/@import\s+["']([^"']+)["']([^;]*);/g)].map((m) => (m[1] + m[2]).trim()),
     sources: [...text.matchAll(/@source\s+([^;]+);/g)].map((m) => m[1].trim()),
-    darkVariant: text.match(/@custom-variant\s+dark\s*([^;{]+)/)?.[1].trim() ?? 'default (prefers-color-scheme)',
+    darkVariant: dark ? dark[1].trim() || braceBody(text, dark.index).replace(/\s+/g, ' ').trim() : 'default (prefers-color-scheme)',
     customVariants: [...text.matchAll(/@custom-variant\s+([\w-]+)/g)].map((m) => m[1]).filter((n) => n !== 'dark'),
     utilities: [...text.matchAll(/@utility\s+([\w*-]+)/g)].map((m) => m[1]),
     themes,

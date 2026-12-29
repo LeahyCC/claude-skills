@@ -175,6 +175,17 @@ const contrast = (args) => spawnSync('node', [script('check-contrast.mjs'), ...a
   expectRatio('white on black', get('--max-foreground'), 21)
   if (known.status !== 1) fail('check-contrast.mjs must exit 1 when a pair fails')
 
+  const modes = ['theme.css', 'brand.css'].map((f) => join(fixtures, 'modes', f))
+  const mo = JSON.parse(contrast([...modes, '--json']).stdout).results
+  const pair = (fg, bg, sel) => mo.find((x) => x.fg === fg && x.bg === bg && x.selector === sel)?.ratio
+  expectRatio('light :root beside a dark media query', pair('--foreground', '--background', ':root'), 2.85)
+  expectRatio(':root inside the media query', pair('--foreground', '--background', '@media (prefers-color-scheme: dark) :root'), 21)
+  expectRatio('brand using a primitive from another file', pair('--primary-foreground', '--primary', '[data-brand="harbor"]'), 4.96)
+  expectRatio('dark brand on the dark background', pair('--primary', '--background', '[data-theme="dark"] [data-brand="harbor"]'), 1.66)
+  expectRatio('dark brand with unquoted attributes', pair('--primary', '--background', '[data-theme=dark] [data-brand=bay]'), 1.66)
+  const typo = contrast([modes[0], '--text', '1', '--pair', 'no-such:background'])
+  typo.status === 1 ? pass('check-contrast exits 1 on a named pair it cannot measure') : fail('check-contrast must exit 1 on a named pair it cannot measure')
+
   const ds = await designSystem(theme)
   const reject = ['bg-blue-500', 'text-gray-700', 'text-4xl', 'rounded-3xl', 'shadow-xl']
   const accept = ['bg-primary', 'text-muted-foreground', 'border-input', 'dark:bg-card', 'bg-transparent', 'text-current', 'z-(--z-modal)', 'type-label', 'data-open:opacity-100', 'focus-ring']
@@ -182,16 +193,23 @@ const contrast = (args) => spawnSync('node', [script('check-contrast.mjs'), ...a
   reject.forEach((c, i) => (got[i] ? fail(`starter theme still compiles ${c}`) : null))
   accept.forEach((c, i) => (got[reject.length + i] ? null : fail(`starter theme does not compile ${c}`)))
   pass('starter theme closes the palette and keeps the semantic classes')
+
+  // --color-x is resolved once at :root, so a rule reading it does not follow a nested theme.
+  const built = (await compile(theme)).build(['bg-primary', 'focus-ring', 'border'])
+  const frozen = built.match(/var\(--color-[\w-]+/g)
+  frozen ? fail(`starter theme reads ${[...new Set(frozen)].join(', ')}), which stays at its :root value in a nested theme`) : pass('starter theme CSS follows nested themes')
 }
 
 // ---------- 4. audit and inspect ----------
 {
   const r = spawnSync('node', [script('audit-classes.mjs'), join(fixtures, 'app'), '--json'], { encoding: 'utf8' })
   const j = JSON.parse(r.stdout)
-  const want = { arbitrary: 4, palette: 3, literal: 5, 'inline-style': 1, important: 2, apply: 1 }
+  const want = { arbitrary: 5, palette: 5, literal: 5, 'inline-style': 1, important: 10, apply: 1 }
   const wrong = Object.entries(want).filter(([k, v]) => (j.totals[k] ?? 0) !== v)
   if (wrong.length) fail(`audit-classes totals ${JSON.stringify(j.totals)}, want ${JSON.stringify(want)}`)
-  else pass('audit-classes counts every planted bypass, and no data-[...] or group-[...] variant')
+  else pass('audit-classes counts every planted bypass, and no data-[...] or group-[...] variant or !negation')
+  const quotes = j.files.find((f) => f.file.endsWith('quotes.tsx'))?.important
+  quotes === 8 ? pass('audit-classes finds important classes after a stray quote') : fail(`audit-classes finds ${quotes} important classes in quotes.tsx, want 8`)
   const budget = spawnSync('node', [script('audit-classes.mjs'), join(fixtures, 'app'), '--max-palette', '2'], { encoding: 'utf8' })
   budget.status === 1 ? pass('audit-classes exits 1 over budget') : fail('audit-classes must exit 1 over budget')
 
@@ -204,6 +222,7 @@ const contrast = (args) => spawnSync('node', [script('check-contrast.mjs'), ...a
     [entry?.paletteCleared === true, 'sees --color-*: initial'],
     [i.leftovers.some((l) => l.path.endsWith('tailwind.config.js')), 'flags tailwind.config.js'],
     [i.pairs.some((p) => p.surface === '--brand'), 'flags a surface with no foreground'],
+    [i.entries.some((e) => e.path.endsWith('.storybook/preview.css') && e.themes[0]?.tokens.color === 1), 'reads a .storybook entry with a one-line @theme'],
   ]
   for (const [ok, label] of checks) ok ? pass(`inspect ${label}`) : fail(`inspect does not: ${label}`)
 }

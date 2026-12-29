@@ -6,7 +6,9 @@
 //
 // It reads every rule block (`:root`, `.dark`, `[data-theme="x"]`, `@theme`, ...),
 // collects `--custom-property: <colour>` declarations, resolves `var()` chains,
-// and measures the pairs a design system relies on:
+// and measures the pairs a design system relies on. A name a block does not set
+// comes from the blocks it builds on (a dark brand block from the dark block and
+// the brand block), then from `:root`, in any of the files:
 //
 //   text pairs, need 4.5:1     --X-foreground on --X   (shadcn convention)
 //                               --foreground on --background, --card, --popover
@@ -16,16 +18,19 @@
 //                               borders. A border that alone shows where a control is
 //                               belongs in --input, which is checked.)
 //
-// Extra pairs: --pair fg:bg (repeatable). Thresholds: --text 4.5 --ui 3.
+// Extra pairs, both repeatable: --pair fg:bg for text, --ui-pair fg:bg for
+// charts, icons and control boundaries. Thresholds: --text 4.5 --ui 3.
 // Only a ratio from a measurement counts. Guessing from a palette name does not.
 //
 // Colour syntaxes: #hex (3/4/6/8), rgb()/rgba(), hsl()/hsla(), oklch(), oklab(),
 // transparent, white, black. Alpha is composited over the background in sRGB,
 // which is what browsers do for a text colour with an opacity modifier.
 // Colours outside sRGB are clipped and marked, so a wide-gamut OKLCH value is
-// measured a little differently from what a P3 screen shows.
+// measured a little differently from what a P3 screen shows. color-mix() and
+// relative colours (`oklch(from ...)`) are not computed: those pairs print "skip".
 //
-// Exit 1 when any measured pair fails. Node built-ins only.
+// Exit 1 when any measured pair fails, or when a pair asked for by name could
+// not be measured. Node built-ins only.
 
 import { readFileSync } from 'node:fs'
 
@@ -37,7 +42,7 @@ let uiMin = 3
 let json = false
 for (let i = 0; i < args.length; i++) {
   const a = args[i]
-  if (a === '--pair') extraPairs.push(args[++i])
+  if (a === '--pair' || a === '--ui-pair') extraPairs.push({ spec: args[++i], kind: a === '--pair' ? 'text' : 'ui' })
   else if (a === '--text') textMin = Number(args[++i])
   else if (a === '--ui') uiMin = Number(args[++i])
   else if (a === '--json') json = true
@@ -47,23 +52,25 @@ for (let i = 0; i < args.length; i++) {
   } else files.push(a)
 }
 if (files.length === 0) {
-  console.error('usage: node check-contrast.mjs <theme.css> [more.css] [--pair fg:bg] [--text 4.5] [--ui 3] [--json]')
+  console.error('usage: node check-contrast.mjs <theme.css> [more.css] [--pair fg:bg] [--ui-pair fg:bg] [--text 4.5] [--ui 3] [--json]')
   process.exit(2)
 }
 
 // ---------- CSS reading ----------
 
 // Strips comments, then walks `selector { declarations }` blocks. Nested at-rules
-// such as `@layer base { :root { ... } }` are flattened by recursion. Returns
-// [{ selector, vars: Map<name, rawValue> }] in source order.
+// such as `@layer base { :root { ... } }` are flattened by recursion. `@media` is
+// kept with the block: a `:root` inside `prefers-color-scheme: dark` is a second
+// mode, and merging it into the plain `:root` would hide the light values.
+// Returns [{ selector, media, vars: Map<name, rawValue> }] in source order.
 function readBlocks(css) {
   const out = []
   const src = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  walk(src, out)
+  walk(src, out, '')
   return out
 }
 
-function walk(src, out) {
+function walk(src, out, media) {
   let i = 0
   while (i < src.length) {
     const open = src.indexOf('{', i)
@@ -75,10 +82,10 @@ function walk(src, out) {
       // Nested rules. Declarations before the first nested rule still belong here.
       const firstNested = body.indexOf('{')
       const head = body.slice(0, body.lastIndexOf(';', firstNested) + 1)
-      addBlock(out, selector, head)
-      walk(body.slice(head.length), out)
+      addBlock(out, selector, head, media)
+      walk(body.slice(head.length), out, selector.startsWith('@media') ? selector : media)
     } else {
-      addBlock(out, selector, body)
+      addBlock(out, selector, body, media)
     }
     i = close + 1
   }
@@ -93,13 +100,13 @@ function matchBrace(src, open) {
   return src.length
 }
 
-function addBlock(out, selector, body) {
+function addBlock(out, selector, body, media) {
   const vars = new Map()
   for (const decl of body.split(';')) {
     const m = decl.match(/^\s*(--[\w-]+)\s*:\s*([\s\S]+?)\s*$/)
     if (m) vars.set(m[1], m[2])
   }
-  if (vars.size > 0) out.push({ selector, vars })
+  if (vars.size > 0) out.push({ selector, media, vars })
 }
 
 // ---------- colour parsing ----------
@@ -114,6 +121,7 @@ function parseColor(raw) {
   const fn = s.match(/^([a-z]+)\((.*)\)$/s)
   if (!fn) return null
   const [, name, inner] = fn
+  if (/^from\s/.test(inner)) return null // a relative colour: its channels are expressions
   const [main, alphaPart] = inner.split('/')
   const parts = main.replace(/,/g, ' ').trim().split(/\s+/)
   let alpha = alphaPart !== undefined ? num(alphaPart, 1) : 1
@@ -152,8 +160,8 @@ function angle(token) {
   const t = token.trim()
   if (t === 'none') return 0
   if (t.endsWith('turn')) return parseFloat(t) * 360
-  if (t.endsWith('rad')) return (parseFloat(t) * 180) / Math.PI
   if (t.endsWith('grad')) return parseFloat(t) * 0.9
+  if (t.endsWith('rad')) return (parseFloat(t) * 180) / Math.PI
   return parseFloat(t)
 }
 
@@ -219,8 +227,8 @@ function ratio(fg, bg) {
 
 // ---------- resolution ----------
 
-// Resolves `var(--x, fallback)` chains inside one block, falling back to the
-// first `:root`-like block for names the block does not define.
+// Resolves `var(--x, fallback)` chains inside one block, falling back to
+// `root` (see `scopeFor`) for names the block does not define.
 function resolve(name, block, root, seen = new Set()) {
   if (seen.has(name)) return null
   seen.add(name)
@@ -228,7 +236,8 @@ function resolve(name, block, root, seen = new Set()) {
   if (raw === undefined) return null
   const m = raw.match(/^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]+))?\)$/)
   if (m) return resolve(m[1], block, root, seen) ?? (m[2] ? parseColor(m[2]) : null)
-  return parseColor(raw)
+  const color = parseColor(raw)
+  return color?.rgba.some(Number.isNaN) ? null : color // a var() inside a colour function
 }
 
 // ---------- pairs ----------
@@ -254,11 +263,42 @@ function pairsFor(block, root) {
   for (const bg of MUTED_ON) add('--muted-foreground', `--${bg}`, textMin, 'text')
   for (const fg of UI_ON_BACKGROUND) add(`--${fg}`, '--background', uiMin, 'ui')
   for (const p of extraPairs) {
-    const [fg, bg] = p.split(':').map((s) => (s.startsWith('--') ? s : `--${s}`))
-    if (fg && bg) add(fg, bg, textMin, 'text')
+    const [fg, bg] = pairNames(p.spec)
+    if (fg && bg) add(fg, bg, p.kind === 'ui' ? uiMin : textMin, p.kind)
   }
   const key = (p) => `${p.fg}|${p.bg}`
   return [...new Map(pairs.map((p) => [key(p), p])).values()]
+}
+
+const pairNames = (spec) => spec.split(':').map((s) => (s.startsWith('--') ? s : `--${s}`))
+
+// ---------- scopes ----------
+
+const IS_ROOT = /^(:root|html|:host)$/
+// `:root, [data-theme="light"]` is still the root scope.
+const isRoot = (block) => !block.media && block.selector.split(',').some((s) => IS_ROOT.test(s.trim()))
+
+// The attributes, classes and media query a block needs, one set per selector
+// alternative: `[data-theme="dark"] [data-brand="x"]` needs two. Quotes are
+// dropped, so `[data-theme=dark]` is the same condition.
+function conditions({ selector, media }) {
+  const bare = selector.replace(/:not\([^)]*\)/g, '')
+  return bare.split(/,(?![^(]*\))/).map((s) => new Set([...(s.match(/\[[^\]]+\]|\.[a-z][\w-]*/gi) ?? []).map((c) => c.replace(/["'\s]/g, '')), ...(media ? [media] : [])]))
+}
+
+// True when `a` applies wherever `b` does: each alternative of `b` has every
+// condition of some alternative of `a`. A block with no conditions never counts.
+const appliesTo = (a, b) => conditions(b).every((need) => conditions(a).some((has) => has.size > 0 && [...has].every((c) => need.has(c))))
+
+// What a block falls back to, weakest first: `:root` in the other files, `:root`
+// in its own, then every less specific block that also applies to it. Its own
+// file goes last, so with two themes in one run a block prefers its own.
+function scopeFor(block, all) {
+  const near = (list) => [...list.filter((b) => b.file !== block.file), ...list.filter((b) => b.file === block.file)]
+  const roots = near(all.filter(isRoot))
+  const under = near(all.filter((b) => b !== block && !isRoot(b) && appliesTo(b, block)))
+  under.sort((a, b) => conditions(a)[0].size - conditions(b)[0].size)
+  return { vars: new Map([...roots, ...under].flatMap((b) => [...b.vars])) }
 }
 
 // ---------- run ----------
@@ -267,38 +307,48 @@ const results = []
 let failures = 0
 let skipped = 0
 
-const IS_ROOT = /^(:root|html|:host)$/
 const IS_PURE_ALIAS = /^var\(\s*--[\w-]+\s*\)$/
 
+const every = files.flatMap((file) => readBlocks(readFileSync(file, 'utf8')).map((b) => ({ ...b, file })))
+
 for (const file of files) {
-  const all = readBlocks(readFileSync(file, 'utf8'))
+  const all = every.filter((b) => b.file === file)
   // Every plain :root block is one scope, measured once. A theme often splits
   // primitives and semantic tokens into separate :root blocks.
-  const root = { selector: ':root', vars: new Map(all.filter((b) => IS_ROOT.test(b.selector)).flatMap((b) => [...b.vars])) }
-  const blocks = [...(root.vars.size ? [root] : []), ...all.filter((b) => !IS_ROOT.test(b.selector))]
+  const ownRoot = { file, selector: ':root', vars: new Map(all.filter(isRoot).flatMap((b) => [...b.vars])) }
+  const blocks = [...(ownRoot.vars.size ? [ownRoot] : []), ...all.filter((b) => !isRoot(b))]
   for (const block of blocks) {
+    const root = scopeFor(block, every)
     for (const pair of pairsFor(block, root)) {
       // In @theme inline { --color-x: var(--x) } a pair of plain aliases repeats
       // what :root and the mode blocks already measured, so it is not counted twice.
       const aliasOnly = [pair.fg, pair.bg].every((n) => IS_PURE_ALIAS.test(block.vars.get(n) ?? 'var(--x)'))
       if (block.selector.startsWith('@theme') && aliasOnly) continue
+      const selector = block.media ? `${block.media} ${block.selector}` : block.selector
       const fg = resolve(pair.fg, block, root)
       const bg = resolve(pair.bg, block, root)
       if (!fg || !bg) {
         skipped++
-        results.push({ file, selector: block.selector, ...pair, ratio: null, note: 'unparsed colour' })
+        results.push({ file, selector, ...pair, ratio: null, note: 'unparsed colour' })
         continue
       }
       const r = ratio(fg.rgba, bg.rgba)
       const ok = r >= pair.min
       if (!ok) failures++
-      results.push({ file, selector: block.selector, ...pair, ratio: Number(r.toFixed(2)), ok, note: fg.clipped || bg.clipped ? 'clipped to sRGB' : '' })
+      results.push({ file, selector, ...pair, ratio: Number(r.toFixed(2)), ok, note: fg.clipped || bg.clipped ? 'clipped to sRGB' : '' })
     }
   }
 }
 
+// A pair asked for by name that no block could measure is a typo or a colour
+// this script cannot compute. Either way the check did not happen.
+const unmeasured = extraPairs.map((p) => p.spec).filter((spec) => {
+  const [fg, bg] = pairNames(spec)
+  return !results.some((r) => r.fg === fg && r.bg === bg && r.ratio !== null)
+})
+
 if (json) {
-  console.log(JSON.stringify({ textMin, uiMin, failures, skipped, results }, null, 2))
+  console.log(JSON.stringify({ textMin, uiMin, failures, skipped, unmeasured, results }, null, 2))
 } else {
   let lastSelector = ''
   for (const r of results) {
@@ -310,6 +360,7 @@ if (json) {
     const shown = r.ratio === null ? '  -  ' : `${r.ratio.toFixed(2)}:1`.padStart(7)
     console.log(`  ${status} ${shown}  needs ${r.min}:1  ${r.fg} on ${r.bg}${r.note ? `  (${r.note})` : ''}`)
   }
+  for (const spec of unmeasured) console.log(`\nNOT MEASURED  ${spec}`)
   console.log(`\n${results.length - skipped} pairs measured, ${failures} failed, ${skipped} skipped`)
 }
-process.exit(failures > 0 ? 1 : 0)
+process.exit(failures > 0 || unmeasured.length > 0 ? 1 : 0)

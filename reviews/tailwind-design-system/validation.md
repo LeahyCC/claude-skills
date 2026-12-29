@@ -1,6 +1,6 @@
 # Tailwind design system validation
 
-Run on 2026-10-26 with Node 26.12.1 on Windows, Tailwind CSS 4.3.3. Run again on 2026-12-17 with Tailwind CSS 4.3.5 (see the end of this file).
+Run on 2026-10-26 with Node 26.12.1 on Windows, Tailwind CSS 4.3.3. Run again on 2026-12-17 and 2026-12-29 with Tailwind CSS 4.3.5 (see the end of this file).
 
 ## The checker
 
@@ -72,7 +72,7 @@ The first run of the checker also found a bug in itself: the starter theme's hea
 
 - `npx skills add LeahyCC/claude-skills@tailwind-design-system` needs the branch on GitHub.
 - The model runs in tasks.md need Colin's approval.
-- Storybook, Chromatic and Playwright configurations in enforcement.md are from their docs, not run.
+- Chromatic, and Playwright's `toHaveScreenshot`, are from their docs, not run. Storybook was run on 2026-12-29.
 
 ## Re-run on 2026-12-17
 
@@ -89,3 +89,31 @@ Claims run again by hand in a scratch folder:
 | An unregistered `text-heading` makes `twMerge` and `cn` drop the colour beside it, and registering it under `theme.text` keeps both | tailwind-merge 3.7.3, cn 0.5.2 |
 | The slot sample in components.md merges a per-call `class`. An unregistered `text-heading` is dropped inside `tv()`, a `createTV({ twMergeConfig })` from `tailwind-variants/config` keeps both, and the default entry throws on `twMergeConfig`. | tailwind-variants 4.1.0 |
 | tailwindcss.com still returns 404 for `/llms.txt` and `.md` docs pages, shadcn returns 200 | HTTP status of each URL |
+
+## Run on 2026-12-29
+
+Node 26.12.1 on Windows, Tailwind CSS 4.3.5. The checker passes, with 9 new checks. Each of the four files they cover was put back to its old version on its own, and the checker failed each time:
+
+| Old file | Failures |
+| --- | --- |
+| `check-contrast.mjs` | 6: the light `:root` hidden by a media query, the `:root` inside it, a brand reading a primitive from another file, a dark brand on the dark background, the same with unquoted attributes, a named pair that cannot be measured |
+| `audit-classes.mjs` | 2: totals `arbitrary 4, palette 3, important 14`, want `5, 5, 10`, and 11 important classes in `quotes.tsx`, want 8 |
+| `inspect.mjs` | 1: the `.storybook` entry with a one-line `@theme` |
+| `templates/theme.css` | 1: reads `var(--color-ring)`, `var(--color-border)`, `var(--color-background)` and `var(--color-foreground)` |
+
+Run by hand in a scratch folder:
+
+| What | Result |
+| --- | --- |
+| Starter theme in Chromium, a `data-theme="dark"` area in a light page | Before: border `oklch(0.928 0.006 264)` and focus ring `oklch(0.546 0.215 263)`, both the light values. After: `oklch(0.278 0.033 257)` and `oklch(0.714 0.143 254)`. |
+| The brand, hover and alias samples as published, 13 nestings of theme and brand in Chromium | All as the text says, with one brand and with two |
+| `fixtures/app/components/quotes.tsx`: a quote in a regex, `5" pipe`, `Don't`, a template in a template, a class string over two lines, and negations | 8 important classes, as planted. The first version of the fix on 2026-12-29 paired quotes across lines and missed them. |
+| Every `ts` and `tsx` sample, TypeScript 6.0.3 strict | One failure (`cn.ts`), fixed. A planted `variant="nope"` is reported. |
+| ESLint config, 17 planted class strings | The six the text names are reported, and so are `dark:hover:bg-card`, `hover:dark:bg-card` and `!mt-2` after the pattern fix. A `fix` rule rewrites `hover:text-green-700`. |
+| tailwind-merge 3.7.3, cn 0.5.2, tailwind-variants 4.2.2, cva 0.7.1 | Every merge result in components.md holds |
+| Storybook 11.1.2 with addon-vitest and addon-a11y | A low-contrast story fails under `"error"` and passes under `"todo"`. A story with `globals: { theme: "dark" }` is measured in dark. |
+| shadcn 4.24.1 `registry validate`, `build`, `add` | The registry samples are valid. The theme item writes `:root`, `.dark` and `@theme inline`. |
+| `publint`, `attw` on the sample `exports` | `publint` passes. `attw` exits 1, or 0 with `--profile esm-only`. |
+| Changesets 3.2.0 | `fixed` with a glob bumps both packages, `linked` only the changed one |
+| Terrazzo 2.11.0, Style Dictionary 5.8.1 on the DTCG sample | `@theme` plus a dark block from a Resolver file. `:root` with OKLCH turned into hex. |
+| `@tailwindcss/upgrade` 4.3.5 on a small v3 project | The renames in migration.md. It left `bg-opacity-50` in place. |
