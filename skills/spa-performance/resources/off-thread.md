@@ -38,7 +38,7 @@ From MDN browser-compat-data. Chrome on Android and Firefox on Android match des
 
 `scheduler.yield()` pauses and continues at the front of similar tasks, so input and rendering can run, then your function resumes before unrelated work. `setTimeout(0)` queues at the back. Nested timers are clamped (the HTML spec uses 4 ms), so a long job of tiny timeouts falls behind.
 
-`isInputPending()` is deprecated. It can report no input when input is waiting, and animation needs a yield too. Yield on a time budget, not on that check.
+`isInputPending()` is superseded, and only Chromium has it. It can report no input when input is waiting, and animation needs a yield too. Yield on a time budget, not on that check.
 
 Safari does not implement `scheduler.yield()`, on desktop or iOS. Feature-detect. The fallback still yields. It does not get the front-of-queue continuation.
 
@@ -109,4 +109,4 @@ WebGPU pays when one of these is the measured wall:
 
 It does not pay for a DOM list, a hosted editor that paints SVG, or a document of images. Figma's WebGPU path came after a custom tile renderer that had already left the DOM. Their earlier notes name why HTML, SVG, and Canvas2D lost for that product: DOM cost, Canvas2D re-uploading geometry every frame, and effects those APIs do not have.
 
-Ship WebGL2 beside it until you have checked the browsers you support. How to set it up, detect it, and recover from device loss is in the `webgpu` skill. Readback (`getImageData`, a synchronous map) will stall whichever API you pick.
+Ship WebGL2 beside it until you have checked the browsers you support. How to set it up, detect it, and recover from device loss is in the `webgpu` skill. Synchronous readback (`getImageData`, WebGL `readPixels`) stalls the thread that calls it. WebGPU has only `mapAsync`, so the bytes arrive later instead.

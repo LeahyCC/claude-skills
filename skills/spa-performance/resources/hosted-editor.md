@@ -48,7 +48,7 @@ One PDF canvas on that SDK also found:
 - A culled image shape never dropped its bitmap, so pages had to be their own shape that owns the `<img>`.
 - Reading zoom inside `getGeometry` broke pin hit testing. A `scale` prop on the record, written from the debounced zoom, fixed it.
 - A 1% zoom floor made the first page about a second slower. The time was the host building hatch tiles for every power of two between min and max zoom, on the main thread, during load. The floor went back to 5%.
-- `createShapes` past the cap dropped the extra shapes and reported success. The stress code had counted the request.
+- A `createShapes` call that would pass the cap creates none of its shapes, does not throw, and emits `max-shapes`. The stress code had counted the request. Ask `canCreateShapes` first, or count what the page holds.
 - Camera export still blocked the main thread for about 430 ms after live page renders had moved to a worker.
 - A pin drag re-rendered none of the app's components. The long task was the host.
 - The host's `react()` subscription, started inside a `useEffect`, is how a shape component wrote the DOM without a React render. A `useValue` read of the same atom re-rendered from the root. The cost of that render is in the react-performance skill, `resources/rendering.md`.

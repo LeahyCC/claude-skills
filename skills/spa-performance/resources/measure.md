@@ -59,15 +59,15 @@ State the sampler's own time. A sampler that does real work is part of the numbe
 
 A pan is frame gaps. One click or one key is an Event Timing entry: input delay, processing, and presentation as separate numbers. Source: the Event Timing editor's draft. The API is in Chrome, Edge, Firefox, and Safari 26.2 and later (Baseline since December 2025), so this measurement is not Chromium only.
 
-Drive it through the browser's input path (the test runner's mouse or keyboard). `dispatchEvent` is not trusted, and the spec ignores it. `pointermove` and `wheel` are not entries, so a pan is not this measurement. The keystroke script stays in [typing.md](./typing.md). The grid script stays in [grids.md](./grids.md). A burst stays in [streams.md](./streams.md). Audio and video stay in [audio-video.md](./audio-video.md).
+Drive it through the browser's input path (the test runner's mouse or keyboard). `dispatchEvent` is not trusted, and the spec ignores it. `pointermove` and `wheel` are not entries, so a pan is not this measurement. The script that watches every key is in [typing.md](./typing.md). To split one key press, use the one below. The grid script stays in [grids.md](./grids.md). A burst stays in [streams.md](./streams.md). Audio and video stay in [audio-video.md](./audio-video.md).
 
 The observer drops a duration under 16 ms, and `duration` is rounded to the nearest 8 ms. That 16 ms is this API's reporting floor, not the frame row in the table above. A fast gesture the frame sampler saw can be absent here. `buffered: true` only replays entries that already beat the default 104 ms cutoff. Start the observer before the input, and leave buffered off.
 
-A click is several entries with one `interactionId` (`pointerdown`, `pointerup`, `click`). Keep the longest `duration`. `interactionId` 0 is not an interaction. Stop on the frame after the gesture. Duration is filled when rendering updates, so stopping inside the handler cuts off presentation. Rounding can leave the three phases a few milliseconds off `duration`. Leave that gap.
+A click is several entries with one `interactionId` (`pointerdown`, `pointerup`, `click`). Keep the longest `duration`. `interactionId` 0 is not an interaction. Take the handler time from every entry that ended at the same paint, not from the longest entry alone. `pointerup` starts before `click` and both wait for one paint, so on its own `pointerup` shows a 60 ms `click` handler as 0 ms of processing and 64 ms of presentation. The entry is queued after the paint, so the stop function waits two frames and then a second. Either wait alone loses entries. Two frames can pass before the paint reaches the screen, and a fixed wait can run out during a slow handler. A hidden tab gets no frames, so it stops waiting for them after 5 seconds or a little more. If it caught nothing it says so. That is a fast gesture, a script that stopped too early, or a tab that did not paint. Rounding can leave the three phases a few milliseconds off `duration`. Leave that gap.
 
 ```ts
 // One trusted click or key. Call before the input.
-// Call the returned function on the frame after the gesture.
+// Call the returned function after the gesture, and await it.
 export function startInteractionSplit(
   onSplit: (split: {
     name: string
@@ -75,25 +75,61 @@ export function startInteractionSplit(
     processing: number
     presentation: number
   }) => void,
-): () => void {
-  let best: PerformanceEventTiming | undefined
+): () => Promise<void> {
+  const entries: PerformanceEventTiming[] = []
+  const keep = (list: PerformanceEntryList) => entries.push(...list.filter(isEventTiming))
   const observer = new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) {
-      if (!isEventTiming(entry) || entry.interactionId === 0) continue
+    keep(list.getEntries())
+  })
+  // TypeScript's DOM types leave out durationThreshold.
+  const options: PerformanceObserverInit & { durationThreshold: number } = {
+    type: 'event',
+    durationThreshold: 16,
+  }
+  observer.observe(options)
+  return async () => {
+    const painted = await afterPaint()
+    keep(observer.takeRecords())
+    observer.disconnect()
+    let best: PerformanceEventTiming | undefined
+    for (const entry of entries) {
+      if (entry.interactionId === 0) continue
       if (!best || entry.duration > best.duration) best = entry
     }
-  })
-  observer.observe({ type: 'event', durationThreshold: 16 })
-  return () => {
-    observer.disconnect()
-    if (!best) return
+    if (!best) {
+      console.warn(
+        painted
+          ? 'startInteractionSplit: recorded no entries. Under 16 ms, no input, or a paint over a second late.'
+          : 'startInteractionSplit: recorded no entries. The tab painted no frame, so this is not a result.',
+      )
+      return
+    }
+    // `pointerup` and `click` end at the same paint, and so do `keydown` and
+    // `input`. The longest entry is often the one with no handler, so take the
+    // handler time from every entry that ended at that paint.
+    const end = best.startTime + best.duration
+    const frame = entries.filter((e) => Math.abs(e.startTime + e.duration - end) <= 8)
+    const first = Math.max(best.startTime, Math.min(...frame.map((e) => e.processingStart)))
+    const last = Math.max(...frame.map((e) => e.processingEnd))
     onSplit({
       name: best.name,
-      inputDelay: best.processingStart - best.startTime,
-      processing: best.processingEnd - best.processingStart,
-      presentation: Math.max(0, best.startTime + best.duration - best.processingEnd),
+      inputDelay: first - best.startTime,
+      processing: last - first,
+      presentation: Math.max(0, end - last),
     })
   }
+}
+
+// Entries are queued after the paint they describe. Resolves false if the tab
+// painted no frame in 5 seconds, which is what a hidden tab does.
+export async function afterPaint(): Promise<boolean> {
+  const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+  const twoFrames = new Promise<boolean>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))
+  })
+  const painted = await Promise.race([twoFrames, wait(5000).then(() => false)])
+  await wait(1000)
+  return painted
 }
 
 function isEventTiming(entry: PerformanceEntry): entry is PerformanceEventTiming {
@@ -127,7 +163,7 @@ The JS heap is one store. After you move pixels into blobs or decoded bitmaps, t
 
 | Store | What it sees | Trap |
 | --- | --- | --- |
-| `performance.memory` | Chromium JS heap only | Not in Safari or Firefox. Which reading you get is the next table. Say which. Do not invent a number. |
+| `performance.memory` | The JS heap plus `ArrayBuffer` bytes, in Chromium. Not blobs or decoded bitmaps | Not in Safari or Firefox. Which reading you get is the next table. Say which. Do not invent a number. |
 | Renderer resident set | Blobs, decoded bitmaps, the whole process | Read it from outside the page (`ps`, or the browser's process list). The page can flatter itself. |
 | `performance.measureUserAgentSpecificMemory` | A real breakdown | Needs cross-origin isolation. One reading can take from under a second to many seconds. Useless as a live readout. |
 
@@ -181,7 +217,8 @@ A `PerformanceObserver` with `buffered: true` reads them back for a panel. The b
 ## Smallest sampler
 
 ```ts
-// Gaps between paints. Call the returned function to stop.
+// Gaps between paints. Call the returned function to stop, two frames after
+// the gesture. A gap still open when you stop is not reported.
 // Leave out the first interval. It starts before the loop is running.
 // That does not exclude setup. Wait for a quiet canvas first. See above.
 export function startFrameSampler(onGap: (gapMs: number) => void): () => void {

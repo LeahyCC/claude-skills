@@ -52,7 +52,7 @@ Interface presence, from MDN browser-compat-data. This is not a codec matrix. Ed
 | `MediaStreamTrackGenerator` | 94 | no | no |
 | `VideoTrackGenerator` | no | no | 18 |
 
-WebCodecs codecs are a secure context. `isSecureContext` is false on a `file:` URL, so a check there fails closed.
+WebCodecs codecs and `AudioWorklet` need a secure context. `https:`, `localhost` and `file:` count. Plain `http:` on another host does not, so a phone testing against a LAN address has no `VideoEncoder`.
 
 `AudioWorkletProcessor.process` on MDN still says blocks are always 128 frames and that a change is only planned. The Web Audio editor's draft already allows another size, and Chrome 153 ships the hint. The spec wins. Read the output array's `length` inside `process()`. `renderQuantumSize` is 0 until a `"hardware"` context has started, then the UA fills it in. Firefox and Safari do not expose the attribute, so on those browsers the block is still the default 128.
 
@@ -60,7 +60,7 @@ Chrome's partial `MediaStreamTrackProcessor` is the reverse of the mediacapture-
 
 `MediaStreamTrackGenerator` has no spec URL in BCD. Do not build a portable pipeline on it. The draft's generator is `VideoTrackGenerator`, dedicated worker only. Safari 18 ships that one and Chrome does not, so neither generator is portable yet. Safari Technology Preview also has `MediaStreamTrackHandle`.
 
-Codec strings have to be fully specified (`"avc1.4d0034"`, not `"h264"`). MDN's WebCodecs overview (page updated 2026-08-12) says hardware encoders are still uneven. Chrome 158 on Windows moved hardware encoding to Direct3D 12 and added 10-bit HEVC and AV1 plus 4:4:4 and 4:2:2 profiles on supported GPUs. Availability depends on the GPU. Ask `VideoEncoder.isConfigSupported()` and `VideoDecoder.isConfigSupported()` (and the audio pair) with the config you will actually use. Publish that result. Do not copy a codec table out of a blog.
+Codec strings have to be fully specified (`"avc1.4d0034"`, not `"h264"`). MDN's WebCodecs overview (page updated 2026-08-12) says AV1 hardware encoding is still limited. Chrome 158 on Windows 11 24H2 or later uses a Direct3D 12 encoder on recent Intel and NVIDIA GPUs, which adds 10-bit HEVC and AV1 plus 4:4:4 and HEVC 4:2:2 profiles. AMD and Qualcomm GPUs, and VP9, stay on the older encoder. Ask `VideoEncoder.isConfigSupported()` and `VideoDecoder.isConfigSupported()` (and the audio pair) with the config you will actually use. Publish that result. Do not copy a codec table out of a blog.
 
 ```ts
 export async function videoConfigWorks(
@@ -92,7 +92,7 @@ Chrome's WebCodecs article (updated 2025-01-22) clocks a video-only demo from `p
 // frames are in presentation order, which is how VideoDecoder delivers them.
 export function takeDueFrame(frames: VideoFrame[], dueUs: number): VideoFrame | undefined {
   let chosen: VideoFrame | undefined
-  while (frames.length > 0 && frames[0].timestamp <= dueUs) {
+  while (frames[0] && frames[0].timestamp <= dueUs) {
     const next = frames.shift()
     if (!next) break
     if (chosen) chosen.close()
@@ -177,7 +177,7 @@ class Pull extends AudioWorkletProcessor {
         out[i] = 0
         continue
       }
-      out[i] = this.ring[this.read]
+      out[i] = this.ring[this.read] ?? 0
       this.read = (this.read + 1) % this.ring.length
       this.filled -= 1
     }
@@ -202,15 +202,28 @@ Run two configurations, same frame count, same pixel size. Raise the frame count
 Quote a rerun with DevTools closed, headed, production build. The pass is a main thread that stays inside the long-task line on the worker run and does not on the control. If the worker run still shows a main-thread long task, frame construction or the callback is still on the window. `longtask` is a Chromium entry type. Where `supportedEntryTypes` does not include it, use the frame sampler in [measure.md](./measure.md).
 
 ```ts
-export function watchLongTasks(onDuration: (ms: number) => void): () => void {
+import { afterPaint } from './measure' // the script in measure.md
+
+// Await the returned function. Stopping at once loses the last long task.
+export function watchLongTasks(onDuration: (ms: number) => void): () => Promise<void> {
   if (!PerformanceObserver.supportedEntryTypes.includes('longtask')) {
-    return () => {}
+    throw new Error('longtask is missing. Record gaps with the sampler in measure.md.')
   }
-  const observer = new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) onDuration(entry.duration)
-  })
+  let seen = 0
+  const report = (list: PerformanceEntryList) => {
+    for (const entry of list) {
+      seen++
+      onDuration(entry.duration)
+    }
+  }
+  const observer = new PerformanceObserver((list) => report(list.getEntries()))
   observer.observe({ entryTypes: ['longtask'] })
-  return () => observer.disconnect()
+  return async () => {
+    await afterPaint()
+    report(observer.takeRecords())
+    observer.disconnect()
+    if (seen === 0) console.warn('watchLongTasks: recorded no entries. No task passed 50 ms.')
+  }
 }
 ```
 

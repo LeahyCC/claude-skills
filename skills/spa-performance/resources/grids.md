@@ -98,13 +98,13 @@ The anchor is the viewport's top edge, and the row that contains it. Remember th
 
 When a measurement arrives, `delta` is the measured height minus the height you had been using (the estimate the first time, the previous cache after that).
 
-- The row's top is above `scrollTop`: add `delta` to `scrollTop`. The guess above the anchor was wrong, and the row under the anchor should stay where it is.
+- The whole row is above `scrollTop`: add `delta` to `scrollTop`. The guess above the anchor was wrong, and the row under the anchor should stay where it is.
 - The row is below the viewport: leave `scrollTop`. The spacer gets taller and the thumb shrinks. The pixels on screen stay.
 - The row crosses the top edge and grows downward: leave `scrollTop`. The new pixels are below the anchor.
 
 Write the new `scrollTop` and the new row positions in the same frame. If the scroll moves and the rows translate a frame later, the viewport jumps by `delta` and snaps back.
 
-TanStack Virtual's current `resizeItem` (main, fetched 2026-10-22) does this. On a later measure it only corrects a row that sits entirely above the fold, and it skips the correction while the user is scrolling upward, because that correction was feeding a jump. The geometric rule is the anchor. The upward-scroll skip is their guard against that loop.
+TanStack Virtual's current `resizeItem` (virtual-core 3.22.3) does this. On a first measure it also corrects a row that crosses the top edge. On a later measure it only corrects a row that sits entirely above the fold, and it skips the correction while the user is scrolling upward, because that correction was feeding a jump. The geometric rule is the anchor. The upward-scroll skip is their guard against that loop.
 
 AG Grid measures auto-height rows when they are rendered, not before. Their docs describe the uncorrected scrollbar: the thumb lags or jumps while the range changes, and a row revealed at the top pushes every row below it by the delta. Viewport and infinite row models cannot do variable height at all, because a row that is not loaded has no position unless the height is fixed.
 
@@ -152,6 +152,10 @@ function placeEditor(
   editInput.value = editing.draft
   editInput.oninput = () => editing.onChange(editInput.value)
   editInput.style.position = 'absolute'
+  // Without these, the origin is wherever the input sits in the flow, such as below the spacer.
+  // The scroll container needs `position: relative`, or the origin is the page and nothing clips it.
+  editInput.style.top = '0'
+  editInput.style.left = '0'
   editInput.style.transform = `translate(${editing.x}px, ${editing.y}px)`
   editInput.style.width = `${editing.width}px`
   editInput.style.height = `${editing.height}px`
@@ -258,7 +262,7 @@ The worker is the one in [off-thread.md](./off-thread.md): reuse it, and do not 
 
 The engine and its dependency graph live in the worker. The first message can be the sheet. A keystroke sends the block that changed, not a copy of every cell.
 
-HyperFormula 4.0.0 stores that graph and recalculates the cells a change reaches. `setCellContents` takes the top-left address and the block, and returns the cells whose values changed (address and new value). That returned list is the paint. `batch` and `suspendEvaluation` / `resumeEvaluation` fold several edits into one pass. Version 4.0.0 replaced the GPLv3 license with a proprietary one, and the `gpl-v3` key no longer works. 3.x stays GPLv3. Check the license before you ship it in a worker.
+HyperFormula 4.0.0 stores that graph and recalculates the cells a change reaches. `setCellContents` takes the top-left address and the block, and returns the cells whose values changed (address and new value). That returned list is the paint. `batch` and `suspendEvaluation` / `resumeEvaluation` fold several edits into one pass. Version 4.0.0 replaced the GPLv3 license with a proprietary one, and the `gpl-v3` key no longer works: `setCellContents` throws. 3.x stays GPLv3. Check the license before you ship it in a worker.
 
 ```ts
 type DirtyBlock = {
