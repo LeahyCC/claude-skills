@@ -33,13 +33,13 @@ context.configure({
 | `alphaMode` | `'opaque'` | Use `'premultiplied'` to show the page through. Your shader must then output premultiplied color. |
 | `colorSpace` | `'srgb'` | `'display-p3'` for wide gamut. Chrome 155 also takes `'srgb-linear'` and `'display-p3-linear'`. |
 | `toneMapping` | `{ mode: 'standard' }` | `'extended'` with `rgba16float` for HDR |
-| `usage` | `RENDER_ATTACHMENT` | Add `STORAGE_BINDING` to write from compute. `rgba8unorm` allows it. `bgra8unorm`, which `getPreferredCanvasFormat()` often returns, needs the `bgra8unorm-storage` feature. |
+| `usage` | `RENDER_ATTACHMENT` | Add `STORAGE_BINDING` to write from compute. `rgba8unorm` allows it. `bgra8unorm`, which `getPreferredCanvasFormat()` often returns, needs the `bgra8unorm-storage` feature. Setting `usage` replaces the default, so keep `RENDER_ATTACHMENT` in it if you also draw. |
 
 Pipelines that draw to the canvas must use the same `format` in their color target. Build them after you know it.
 
 ## One texture per frame
 
-Call `getCurrentTexture()` inside the frame, every frame. The texture is presented and expires at the next rendering update. Resizing the canvas or calling `configure()` also expires it.
+Call `getCurrentTexture()` inside the frame, every frame. The texture is presented and expires at the next rendering update, and may expire as early as the next task. Chrome does that, so never `await` between `getCurrentTexture()` and `submit()`. Resizing the canvas or calling `configure()` also expires it.
 
 FAIL. Caching the texture.
 
@@ -79,7 +79,7 @@ Command buffers are single-use. Build a new encoder each frame. Build the pipeli
 
 The canvas draws at `canvas.width` by `canvas.height` device pixels. CSS only stretches the result. Set the backing size from the element's real size, and clamp it to `device.limits.maxTextureDimension2D` (8192 by default, 4096 in compatibility mode).
 
-`devicePixelContentBoxSize` gives exact device pixels with no rounding guess. MDN compat data, 2026-10-22: Chrome 84, Firefox 108, no Safari. Fall back to the CSS size times `devicePixelRatio`.
+`devicePixelContentBoxSize` gives exact device pixels with no rounding guess. MDN compat data: Chrome 84, Firefox 108, no Safari. Fall back to the CSS size times `devicePixelRatio`.
 
 ```ts
 // Keeps the backing store in device pixels so lines stay sharp.
@@ -92,7 +92,7 @@ function observeSize(canvas: HTMLCanvasElement, device: GPUDevice, onResize: () 
     const h = exact ? exact.blockSize : Math.round(css.blockSize * devicePixelRatio)
     canvas.width = Math.max(1, Math.min(w, max))
     canvas.height = Math.max(1, Math.min(h, max))
-    onResize() // Recreate depth and other size-matched textures here.
+    onResize() // Recreate depth and other size-matched textures here, then draw.
   })
   try {
     observer.observe(canvas, { box: 'device-pixel-content-box' })
@@ -104,6 +104,8 @@ function observeSize(canvas: HTMLCanvasElement, device: GPUDevice, onResize: () 
 ```
 
 The canvas texture resizes itself. Your depth texture and offscreen targets do not. Recreate them in `onResize`, and destroy the old ones.
+
+Draw at the end of `onResize` too. Setting the size clears the canvas, and the observer runs after that frame's `requestAnimationFrame` callbacks, so without a draw every resize step paints a blank frame.
 
 ## React
 
@@ -143,15 +145,18 @@ export function GpuCanvas({ createScene }: { createScene: SceneFactory }) {
       const scene = await createScene(d, format)
       if (cancelled) return
 
-      stopResize = observeSize(canvas, d, () => scene.resize(canvas.width, canvas.height))
-
       const frame = () => {
         const encoder = d.createCommandEncoder()
         scene.encode(encoder, context.getCurrentTexture())
         d.queue.submit([encoder.finish()])
         rafId = requestAnimationFrame(frame)
       }
-      rafId = requestAnimationFrame(frame)
+      // The first call sizes the scene and starts the loop. Later ones redraw the canvas the resize cleared.
+      stopResize = observeSize(canvas, d, () => {
+        cancelAnimationFrame(rafId)
+        scene.resize(canvas.width, canvas.height)
+        frame()
+      })
     })()
 
     return () => {
@@ -175,7 +180,7 @@ type SceneFactory = (device: GPUDevice, format: GPUTextureFormat) => Promise<Sce
 - `createScene` must be stable (module scope or `useCallback`), or the effect rebuilds the device on every render.
 - Keep per-frame data in refs or a store the loop reads. Do not drive the loop with React state.
 - In Next.js the component needs `'use client'`. `navigator.gpu` does not exist on the server.
-- Add device-loss recovery from [errors-and-device-loss.md](./errors-and-device-loss.md) for production.
+- For production, add device-loss recovery from [errors-and-device-loss.md](./errors-and-device-loss.md), and a fallback with a logged reason from [setup.md](./setup.md). The early returns above are silent, and a rejected `requestDevice()` or `createScene()` is not caught.
 
 ## In a worker
 

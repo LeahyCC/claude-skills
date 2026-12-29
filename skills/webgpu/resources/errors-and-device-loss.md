@@ -91,7 +91,7 @@ Label with the owner and the role: `'shadow.depth'`, `'ui.quad.vertices'`. Label
 
 The device can be lost by a driver crash or update, a GPU reset, a shader that runs too long and trips the system's GPU timeout, or your own `device.destroy()`. The browser decides the rest, so treat loss as something that can happen at any time.
 
-After loss, every call is a silent no-op. No errors are reported, not even for bad calls. `device.lost` is the only signal.
+After loss, calls are silent no-ops. No errors are reported, not even for bad calls. `device.lost` is the signal. The one exception is `mapAsync()`, which rejects, so handle that rejection.
 
 | `info.reason` | Meaning | Do |
 | --- | --- | --- |
@@ -122,17 +122,22 @@ async function startGpu(
     const adapter = await navigator.gpu.requestAdapter()
     if (!adapter) return onFatal('No GPU adapter')
     const device = await adapter.requestDevice()
+    let lost = false
 
     device.lost.then((info) => {
+      lost = true
       renderer?.destroy()
       renderer = undefined
       if (stopped || info.reason === 'destroyed') return
       // A shader that crashes the GPU will crash it again. Give up after a few tries.
       if (++attempts > 3) return onFatal(info.message)
-      void boot()
+      boot().catch((err: unknown) => onFatal(String(err)))
     })
 
-    renderer = await build(device)
+    const built = await build(device)
+    // stop() or a loss may have come during the awaits. Do not leak what was just built.
+    if (stopped || lost) return built.destroy()
+    renderer = built
   }
 
   await boot()
@@ -145,7 +150,7 @@ async function startGpu(
 
 Each renderer's `destroy()` must call `device.destroy()`. That resolves `lost` with `'destroyed'`, and the loop stops.
 
-Test it. In Chrome, the `chrome://gpucrash` debug page crashes the GPU process. That page was not rechecked for this skill, so confirm it in your Chrome version. Calling `device.destroy()` from the console exercises the same path, but with reason `'destroyed'`, so stub the check while testing.
+Test it. In Chrome, type `chrome://gpucrash` in the address bar of another tab. It crashes the GPU process, and `lost` resolves with `'unknown'`. In a Playwright or Puppeteer test, send `Browser.crashGpuProcess` over a browser-level CDP session. Calling `device.destroy()` from the console exercises the same path, but with reason `'destroyed'`, so stub the check while testing.
 
 ## Checklist
 

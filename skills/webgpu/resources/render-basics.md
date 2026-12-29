@@ -20,9 +20,10 @@ Everything a render pipeline needs beyond a shader: vertex layouts, depth, culli
 | Clip-space Z (after divide) | 0 to 1 | -1 to 1 |
 | NDC Y | Up. Bottom-left is (-1, -1). | Up |
 | Framebuffer and fragment Y | Down. Top-left pixel is (0, 0). | Up from the bottom |
-| Texture (0, 0) | First texel in memory, the top row of an uploaded image | Bottom row, unless you set `UNPACK_FLIP_Y_WEBGL` |
+| Texture (0, 0), uploaded image | Top row of the image | Top row too, unless you set `UNPACK_FLIP_Y_WEBGL` |
+| Texture (0, 0), texture you rendered to | Top of what you drew | Bottom of what you drew |
 
-WebGPU matches DirectX here, per the spec.
+WebGPU matches DirectX here, per the spec. So a port flips `v` when it samples a texture it rendered to. For uploaded images, use `flipY: true` only where the WebGL code set `UNPACK_FLIP_Y_WEBGL`.
 
 FAIL. A WebGL projection matrix maps depth to -1..1. Half the depth range is clipped away, and near objects vanish.
 

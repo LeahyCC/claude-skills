@@ -80,11 +80,13 @@ import { afterAll, afterEach, beforeAll, expect, test } from 'vitest'
 import { makeParticles, runStep } from '../src/particles'
 
 Object.assign(globalThis, globals) // GPUBufferUsage, GPUMapMode, ...
+// Keep this reference. Once it is garbage collected, the next Dawn call crashes Node.
+const gpu = create([])
 let device: GPUDevice
 const gpuErrors: string[] = []
 
 beforeAll(async () => {
-  const adapter = await create([]).requestAdapter()
+  const adapter = await gpu.requestAdapter()
   if (!adapter) throw new Error('No GPU adapter in this environment')
   device = await adapter.requestDevice()
   // Throwing inside a listener would not fail the test. Collect, then assert.
@@ -112,6 +114,7 @@ For canvas output, run real Chrome under Playwright or Puppeteer. Chrome's guide
 
 ```ts
 const browser = await chromium.launch({
+  channel: 'chromium', // the full browser. The default is a separate headless shell, not Chrome.
   args: [
     '--no-sandbox',
     '--headless=new',
@@ -122,6 +125,8 @@ const browser = await chromium.launch({
   ],
 })
 ```
+
+The flags are for Linux. On Windows they left no adapter, and `channel` alone gave the real GPU.
 
 Check it worked before trusting a test. Open `chrome://gpu` in the same browser and assert the WebGPU line, or assert `await navigator.gpu.requestAdapter()` is not null in the page.
 
@@ -141,7 +146,7 @@ A change to WebGPU code is reported with the level it reached:
 
 Do not say "works" for code that only reached the first row.
 
-TypeScript 6 and 7 ship part of WebGPU in `lib.dom`: the interfaces, but not the `GPUBufferUsage` or `GPUTextureUsage` constants, and not newer methods like `setImmediates`. Keep `@webgpu/types` in `compilerOptions.types` and set `skipLibCheck: true`, or the two sets of declarations clash.
+TypeScript ships part of WebGPU in `lib.dom`. Versions 6 and 7.0 have the interfaces but not the `GPUBufferUsage` or `GPUTextureUsage` constants. 7.1 adds the constants, but still not `setImmediates`. Keep `@webgpu/types` in `compilerOptions.types` and set `skipLibCheck: true`, or the two sets of declarations clash.
 
 ## Checklist
 

@@ -119,7 +119,7 @@ pass.drawIndexed(indexCount, objectCount)
 
 ## Immediates for small per-draw data
 
-Immediates pass a few bytes straight from the pass to the shader, with no buffer and no bind group. The default budget is 64 bytes (`maxImmediateSize`), which is one `mat4x4f`. Chrome shipped them in 149. Check `navigator.gpu.wgslLanguageFeatures.has('immediate_address_space')` and keep the dynamic-offset path for browsers without it.
+Immediates pass a few bytes straight from the pass to the shader, with no buffer and no bind group. The default budget is 64 bytes (`maxImmediateSize`), which is one `mat4x4f`. Chrome shipped them in 150. Check `navigator.gpu.wgslLanguageFeatures.has('immediate_address_space')` and keep the dynamic-offset path for browsers without it.
 
 <!-- wgsl-prelude
 struct Frame { viewProj: mat4x4f }

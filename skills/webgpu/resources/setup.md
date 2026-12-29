@@ -103,7 +103,7 @@ The spec gives no fallback. Pick one by what you built:
 
 `featureLevel: 'compatibility'` reaches GPUs that only run OpenGL ES 3.1. Chrome shipped it in 146 on Android. ChromeOS on OpenGL ES 3.1 and Windows on Direct3D 11 are being explored. Firefox and Safari do not support it, and a browser that cannot enforce it gives you a core adapter instead.
 
-Limits are lower. `maxTextureDimension2D` is 4096, `maxComputeInvocationsPerWorkgroup` is 128, `maxUniformBufferBindingSize` is 16384, and the vertex stage has no storage buffers. If your shaders fit, request it and check `adapter.features.has('core-features-and-limits')` to know which you got. To test the compatibility path on a desktop, Chrome's `chrome://flags/#force-webgpu-adapter` runs WebGPU on OpenGL ES (see [debugging-and-testing.md](./debugging-and-testing.md)).
+Limits are lower. `maxTextureDimension2D` is 4096, `maxComputeInvocationsPerWorkgroup` is 128, `maxUniformBufferBindingSize` is 16384, and the vertex stage has no storage buffers. If your shaders fit, request it and check `device.features.has('core-features-and-limits')` to know which you got. Do not check the adapter: a desktop adapter lists that feature while its device still gets the lower limits. To get core where it exists, add the feature to `requiredFeatures` when the adapter has it. To test the compatibility path on a desktop, Chrome's `chrome://flags/#force-webgpu-adapter` runs WebGPU on OpenGL ES (see [debugging-and-testing.md](./debugging-and-testing.md)).
 
 ## Device
 

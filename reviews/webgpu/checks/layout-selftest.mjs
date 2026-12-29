@@ -79,6 +79,27 @@ check('runtime array struct', () => {
   assert.match(out, /struct LightStorage\s+size 16 \+ 32 per array element/)
 })
 
+// Offsets confirmed on a GPU: a shader wrote a marker into each member.
+check('suffixed and hex @align and @size, and a block opener in a line comment', () => {
+  const s = parse(run('literals-and-comments.wgsl').out)
+  assert.deepEqual(s.Lit, { size: 96, members: { a: 0, b: 16, c: 20, d: 64, e: 68 } })
+  assert.deepEqual(s.Com, { size: 32, members: { a: 0, b: 16, c: 28 } })
+})
+
+// The outer stride is 16, but the inner array<f32, 4> has stride 4, which naga rejects too.
+check('uniform rules reach arrays inside arrays', () => {
+  const r = run('nested-array.wgsl', '--uniform')
+  assert.equal(r.code, 1)
+  assert.match(r.out, /cells: array stride 4 is not a multiple of 16/)
+})
+
+// Printing a guess would be worse than stopping.
+check('refuses an @align it cannot read and an @size below the type size', () => {
+  const r = run('refused-attributes.wgsl')
+  assert.equal(r.code, 1)
+  assert.doesNotMatch(r.out, /struct (Const|Small)/)
+})
+
 let failed = 0
 for (const [name, fn] of checks) {
   try {

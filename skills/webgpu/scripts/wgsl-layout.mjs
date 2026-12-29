@@ -19,14 +19,23 @@ if (!file) {
   process.exit(2)
 }
 
-const source = readFileSync(file === '-' ? 0 : file, 'utf8')
-  .replace(/\/\*[\s\S]*?\*\//g, '')
-  .replace(/\/\/.*$/gm, '')
+// One pass over both comment kinds, so a /* inside a // comment does not open a block.
+const source = readFileSync(file === '-' ? 0 : file, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
 
 const roundUp = (k, n) => Math.ceil(n / k) * k
 
 const SCALARS = { f32: 4, i32: 4, u32: 4, f16: 2, bool: 4 }
 const SUFFIX = { f: 'f32', i: 'i32', u: 'u32', h: 'f16' }
+
+// Reads @align(16), @align(16u) or @align(0x10). Anything else, such as a const,
+// is an error: skipping it would print wrong offsets.
+function intAttr(attrs, name) {
+  const m = attrs.match(new RegExp(`@${name}\\s*\\(([^)]*)\\)`))
+  if (!m) return undefined
+  const text = m[1].trim().replace(/,$/, '')
+  if (!/^(0[xX][\da-fA-F]+|\d+)[iu]?$/.test(text)) throw new Error(`@${name} must be a literal number: ${m[0]}`)
+  return Number(text.replace(/[iu]$/, ''))
+}
 
 // Collect struct bodies first, so a struct can use one declared later.
 const bodies = new Map()
@@ -101,12 +110,13 @@ function layoutStruct(name) {
     const attrs = m[1]
     const type = m[3].trim()
     const t = layoutOf(type)
-    const alignAttr = attrs.match(/@align\(\s*(\d+)\s*\)/)
-    const sizeAttr = attrs.match(/@size\(\s*(\d+)\s*\)/)
-    const a = alignAttr ? Number(alignAttr[1]) : t.align
-    const size = sizeAttr ? Number(sizeAttr[1]) : t.size
+    const alignAttr = intAttr(attrs, 'align')
+    const sizeAttr = intAttr(attrs, 'size')
+    if (sizeAttr < t.size) throw new Error(`@size(${sizeAttr}) on ${m[2]} is smaller than its type, ${t.size}`)
+    const a = alignAttr ?? t.align
+    const size = sizeAttr ?? t.size
     const start = roundUp(a, offset)
-    members.push({ name: m[2], type, offset: start, align: a, size, pad: start - offset, t, alignAttr: !!alignAttr })
+    members.push({ name: m[2], type, offset: start, align: a, size, pad: start - offset, t, alignAttr: alignAttr !== undefined })
     offset = start + size
     align = Math.max(align, a)
   }
@@ -123,8 +133,9 @@ function layoutStruct(name) {
 function uniformProblems(s) {
   const out = []
   s.members.forEach((m, i) => {
-    if (m.t.kind === 'array' && m.t.stride % 16 !== 0)
-      out.push(`${m.name}: array stride ${m.t.stride} is not a multiple of 16`)
+    // Arrays of arrays: every level needs the 16-byte stride.
+    for (let t = m.t; t?.kind === 'array'; t = t.element)
+      if (t.stride % 16 !== 0) out.push(`${m.name}: array stride ${t.stride} is not a multiple of 16`)
     if (m.t.kind === 'array' || m.t.kind === 'struct') {
       const need = roundUp(16, m.t.align)
       if (m.offset % need !== 0) out.push(`${m.name}: offset ${m.offset} must be a multiple of ${need}`)

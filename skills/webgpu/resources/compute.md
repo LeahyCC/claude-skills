@@ -37,7 +37,7 @@ dispatchWorkgroups(4, 1, 1)          @workgroup_size(64)
 | `global_invocation_index` | `u32` | Position in the whole grid, flattened. Needs the `linear_indexing` language extension. |
 | `workgroup_index` | `u32` | Which workgroup, flattened. Same extension. |
 
-`linear_indexing` shipped in Chrome 147. Check `navigator.gpu.wgslLanguageFeatures.has('linear_indexing')` before using its built-ins, and keep the `vec3u` path for other browsers. naga 31 does not parse them yet.
+`linear_indexing` shipped in Chrome 148. Check `navigator.gpu.wgslLanguageFeatures.has('linear_indexing')` before using its built-ins, and keep the `vec3u` path for other browsers. naga 31 does not parse them yet.
 
 ## Default limits
 
@@ -56,7 +56,9 @@ A workgroup size of 64 is a common starting point. That is community practice, n
 
 The dispatch is in whole workgroups. When the element count is not a multiple of the workgroup size, the last workgroup runs past the end.
 
-FAIL. The last 36 invocations read and write outside the data. The spec keeps them inside the buffer, but the values are not defined.
+With 1000 elements at 64 per group, 16 groups run 1024 invocations. Without a bounds check the last 24 read and write outside the data. The spec keeps them inside the buffer, but the values are not defined.
+
+FAIL. Truncating instead of rounding up.
 
 ```ts
 pass.dispatchWorkgroups(1000 / 64) // 15.6 is truncated to 15, and 40 elements never run
@@ -143,7 +145,7 @@ No barrier syncs different workgroups. Work that needs every group to finish goe
 
 ## Atomics
 
-`atomic<u32>` and `atomic<i32>` only, in `workgroup` or `read_write` storage. Use them for counters and histograms. A hot atomic that every invocation hits serializes them. Accumulate in workgroup memory first, then do one atomic per group.
+`atomic<u32>` and `atomic<i32>`, in `workgroup` or `read_write` storage. Use them for counters and histograms. A hot atomic that every invocation hits serializes them. Accumulate in workgroup memory first, then do one atomic per group. The optional `atomic-vec2u-min-max` feature (Chrome 157) adds `atomic<vec2u>` as a 64-bit value, in storage only, and only for `atomicStoreMin` and `atomicStoreMax`.
 
 ## Getting results
 
