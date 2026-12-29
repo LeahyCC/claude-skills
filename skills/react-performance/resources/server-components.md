@@ -13,7 +13,7 @@
 ## Performance Benefits
 
 1. **Zero client JavaScript** — libraries used only for rendering stay on the server
-2. **No client-to-server fetch waterfall** — data fetching happens on the server, close to the database. Sequential awaits there still add up (see Parallel Data Fetching)
+2. **No client-to-server fetch waterfall**: data fetching happens on the server, close to the database. Sequential awaits there still add up (see Parallel Data Fetching)
 3. **Streaming** — content arrives progressively, not all-or-nothing
 4. **Smaller bundle** — heavy libraries (markdown, syntax highlighting, sanitization) never ship to client
 

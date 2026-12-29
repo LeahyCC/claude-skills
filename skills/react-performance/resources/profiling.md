@@ -94,7 +94,7 @@ A CPU profile of a dev server counts React's development instrumentation. On one
 **Critical**: Always profile with CPU throttling enabled. Your machine is probably faster than your users' devices.
 
 1. Performance → Settings gear → CPU: **4x slowdown**, or **Calibrate** to get presets for low- and mid-tier phones
-2. Now profile — this is closer to what users get. The slowdown is relative to your machine
+2. Now profile. This is closer to what users get. The slowdown is relative to your machine
 
 ## console.time for Specific Calculations
 
@@ -162,7 +162,7 @@ export function WebVitalsReporter() {
 ```bash
 npx next analyze                 # Interactive UI
 npx next analyze --output        # Writes .next/diagnostics/analyze, no server
-npx next build --analyze         # v16.5+: report from the real production build
+npx next build --analyze         # v16.4+: report from the real production build
 ```
 
 Next.js 16.1 shipped the command as `next experimental-analyze`. It became `next analyze` in 16.4, where the old name still works as an alias. On 16.1 to 16.3 only the old name works.

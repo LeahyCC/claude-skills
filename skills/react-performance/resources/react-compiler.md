@@ -128,7 +128,7 @@ A lint report does not always mean the compiler skips the component. The lint pr
 
 | Rule | Compiler, default options |
 | --- | --- |
-| `immutability`, `refs`, `globals`, `set-state-in-render`, `use-memo` | Skips the component. The rest of the file still compiles |
+| `immutability`, `refs`, `globals`, `set-state-in-render`, `use-memo`, `preserve-manual-memoization`, `unsupported-syntax`, `incompatible-library` | Skips the component. The rest of the file still compiles |
 | `set-state-in-effect`, `static-components`, `purity`, `error-boundaries` | Compiles it anyway |
 
 ## Rules of React (Required for Compiler)
@@ -142,7 +142,7 @@ The compiler requires code to follow these rules:
 5. **Follow the Rules of Hooks** — only call hooks at the top level, never conditionally
 
 ```tsx
-// BAD — mutation during render. A write like item.x = 1 is reported and skipped,
+// BAD: mutation during render. A write like item.x = 1 is reported and skipped,
 // but this method call is not: lint is silent and the component still compiles.
 // Catch it in review.
 function Component({ items }) {

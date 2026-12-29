@@ -18,7 +18,7 @@ Before optimizing, understand what's in your bundle:
 npx next analyze
 npx next analyze --output   # writes .next/diagnostics/analyze
 
-# v16.5+: write the report during the production build, no second compile
+# v16.4+: write the report during the production build, no second compile
 npx next build --analyze
 
 # v16.4+: export a saved snapshot
@@ -208,7 +208,13 @@ import { marked } from 'marked'
 import sanitizeHtml from 'sanitize-html'
 
 function Description({ markdown }: { markdown: string }) {
-  const html = sanitizeHtml(marked.parse(markdown, { async: false }))
+  // The defaults drop images, ~~strikethrough~~ and class names without an error.
+  // Allow what your content uses. This list still drops task-list checkboxes and
+  // table alignment.
+  const html = sanitizeHtml(marked.parse(markdown, { async: false }), {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'del']),
+    allowedClasses: { code: ['language-*'] },
+  })
   return <div dangerouslySetInnerHTML={{ __html: html }} />
 }
 // Neither library appears in the client bundle
@@ -218,13 +224,13 @@ function Description({ markdown }: { markdown: string }) {
 
 | Library | Size (gzipped) | Server Component? |
 |---------|---------------|-------------------|
-| marked | ~23KB | Yes — rendering only |
-| remark + remark-html | ~45KB | Yes — rendering only |
-| prism / shiki | ~7KB core / ~48KB before languages, themes and the regex engine | Yes — syntax highlighting |
+| marked | ~23KB | Yes, rendering only |
+| remark + remark-html | ~45KB | Yes, rendering only |
+| prism / shiki | ~7KB core / ~48KB before languages, themes and the regex engine | Yes, syntax highlighting |
 | date-fns (full) | ~20KB | Depends — format on server, use client for relative time |
 | lodash | ~25KB | Yes if used for data transforms |
 | zod | ~22KB (`zod/mini` ~4KB) | Server-side validation; client needs it for forms |
-| sanitize-html | ~71KB | Yes — sanitization before render |
+| sanitize-html | ~71KB | Yes, sanitization before render |
 
 ## Measuring Bundle Impact
 
@@ -246,7 +252,7 @@ import Script from 'next/script'
 // Load analytics after some hydration. It still runs on the main thread, so it can still hurt INP
 <Script
   src="https://www.googletagmanager.com/gtag/js"
-  strategy="afterInteractive"  // Default — loads after hydration
+  strategy="afterInteractive"  // Default: loads after some hydration
 />
 
 // Load non-critical scripts when browser is idle

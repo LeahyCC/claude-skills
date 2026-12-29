@@ -470,6 +470,9 @@ function Page({ id }: { id: string }) {
   }, [id])
   return <img ref={imgRef} alt="" />
 }
+
+// Key it by id. Without the key, a new id with no bitmap yet keeps the old picture.
+<Page key={id} id={id} />
 ```
 
 ## useState: Lazy Initial State and Updaters
