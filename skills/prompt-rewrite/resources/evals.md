@@ -80,4 +80,4 @@ Cases 4 to 8:
 | 7 (`plain-docs` not installed) | pass | pass | pass |
 | 8, two runs each | pass | pass | pass |
 
-These runs came before the last edit to step 2 (already good). Case 4 on Haiku failed 5 more times out of 5: it kept adding steps to a draft that was already good. After step 2 said to copy the draft back and stop, Haiku passed 2 of 5, and Sonnet and Opus passed 2 of 2 each. Haiku still over-writes good drafts.
+These runs came before the last edit to step 2 (already good). Case 4 on Haiku failed 5 more times out of 5: it kept adding steps to a draft that was already good. After step 2 said to copy the draft back and stop, Haiku passed 3 of 10, and Sonnet and Opus passed 3 of 3 each. Haiku still over-writes good drafts. After the last edit to step 6, only case 4 (all three models) and cases 1 and 5 (Sonnet) were run again.

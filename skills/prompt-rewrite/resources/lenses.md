@@ -21,8 +21,8 @@ One block per kind of task. Each answers the four questions. Use them as a start
 
 - **Pros do:** pin current behaviour with tests before moving anything, then take small steps that each keep tests green. This is one of the few places where ordered steps belong in the prompt. They pick what to refactor by where change and bugs pile up, not by what looks ugly.
 - **Raw material:** the code, an already clean module in the same repo as the exemplar, `git log` churn per file (the files changed most often), the bug history, call sites of the thing being changed, coverage for it.
-- **Method and tools:** characterization tests (Feathers), Fowler's named refactorings, one per commit. `tsc --noEmit`, the linter, `knip` for unused exports, `dependency-cruiser` or `npx madge --circular` for import cycles (npm will not install madge 8 beside TypeScript 6 or later), `ts-morph` or `jscodeshift` for mechanical changes across many files.
-- **Proof:** the same test suite passes before and after with no test edits. Type check clean. Public API unchanged (an API report or the exports list diffed). Cycle count or unused-export count goes down.
+- **Method and tools:** characterization tests (Feathers), Fowler's named refactorings, one per commit. `tsc --noEmit`, the linter, `knip` for unused exports, `dependency-cruiser` with a no-circular rule, or `npx madge --circular --warning --extensions ts,tsx --ts-config <tsconfig that holds the path aliases> <src>`, for import cycles (npm will not install madge 8 beside TypeScript 6 or later), `ts-morph` or `jscodeshift` for mechanical changes across many files.
+- **Proof:** the same test suite passes before and after with no test edits. Type check clean. Public API unchanged (an API report or the exports list diffed). Cycle count or unused-export count goes down. A clean madge run counts only if it processed more than 0 files and skipped none of the project's own imports. Both cycle tools miss cycles through path aliases when given a tsconfig without them, such as a Vite root `tsconfig.json`.
 
 ## Performance
 

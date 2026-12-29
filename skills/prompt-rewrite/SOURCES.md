@@ -26,17 +26,42 @@ Claude claims checked again against the live pages, and what could be run was ru
 | --- | --- | --- | --- |
 | SKILL.md step 6, effort level | WRONG | It gave `high` for Fable 5.2, which is the API default. Claude Code starts it at `medium`. It also left out Opus 5.5 and 5.6 and Sonnet 5.5 and 5.6, all `medium` there. (On the API, Fable 5.2 and Sonnet 5.5 default to `high`.) Run: a Stop hook that logs its `effort` input gave `medium` for all of these and for Haiku 5.5, and `high` for Opus 5. | [Model config](https://code.claude.com/docs/en/model-config), [Effort](https://platform.claude.com/docs/en/build-with-claude/effort) |
 | SKILL.md step 6, when to suggest `high` | REVISE | Was "multi-file or unclear work". The docs give `medium` for a new feature with a clear scope and `high` where verification matters or edge cases are likely. | [Model config](https://code.claude.com/docs/en/model-config#choose-an-effort-level) |
-| template.md, `/goal` | REVISE | The evaluator reads the conversation and runs no commands, so the condition must be something the output can show. Run: with every tool removed, `/goal npm test exits 0` was never accepted, though the tests passed. | [Goal](https://code.claude.com/docs/en/goal#write-an-effective-condition) |
-| template.md, Stop hook | WRONG | It was sold as the way to stop a run finishing while the check fails. Run: a hook that always blocks was called 9 times, then the run ended with exit 0. With `--json-schema` it was called once and the run ended with exit 0. `--bare` skipping hooks is from the docs, not run (it needs an API key). | [Stop hooks](https://code.claude.com/docs/en/hooks#stop-input), [Headless](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode) |
-| Plan gate and interview under `claude -p` | ADD | The Full shape said "wait for approval" with no exception. Run on Haiku and Sonnet: with that line the run printed a plan, changed nothing and exited 0. Without it, both made the change. In eval case 5 all three models left the gate out by themselves even before this edit, so it is a guard, not a fix for a failure seen in a rewrite. The `-p` tool list has no AskUserQuestion. | [Hooks](https://code.claude.com/docs/en/hooks), run |
+| template.md, `/goal` | REVISE | The evaluator reads the conversation and runs no commands, so the condition must be something the output can show. Run: with every tool removed, `/goal npm test exits 0` was never accepted, though the tests passed. That run gave up after 10 turns with exit 0. The docs give two ways it stops unmet: several turns with no tool call, or a condition judged impossible. | [Goal](https://code.claude.com/docs/en/goal#write-an-effective-condition) |
+| template.md, Stop hook | WRONG | It was sold as the way to stop a run finishing while the check fails. Run: a hook that always blocks was called 9 times, then the run ended with exit 0. With `--json-schema` it was called once (twice in a second reviewer's run) and the run ended with exit 0. SKILL.md step 6 now carries the warning too. `--bare` skipping hooks is from the docs, not run (it needs an API key). | [Stop hooks](https://code.claude.com/docs/en/hooks#stop-input), [Headless](https://code.claude.com/docs/en/headless#start-faster-with-bare-mode) |
+| Plan gate and interview under `claude -p` | ADD | The Full shape said "wait for approval" with no exception. Run on Haiku and Sonnet: with that line the run printed a plan, changed nothing and exited 0. Without it, both made the change. In eval case 5 all three models left the gate out by themselves even before this edit, so it is a guard, not a fix for a failure seen in a rewrite. The diagram in SKILL.md now shows the condition, and the already good exit. The `-p` tool list has no AskUserQuestion. | [Hooks](https://code.claude.com/docs/en/hooks), run |
 | Where it runs, subagent row | REVISE | A fork does see the conversation, and Claude can start one by itself. | [Subagents](https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation) |
 | SKILL.md step 2, already good | REVISE | Steps 4 to 6 still asked for the four answers and a rewrite. See case 4 in [evals.md](./resources/evals.md). | Evals |
 | template.md, interview | REVISE | No longer credited to the docs word for word. AskUserQuestion still takes 1 to 4 questions. | [Best practices](https://code.claude.com/docs/en/best-practices), [User input](https://code.claude.com/docs/en/agent-sdk/user-input) |
-| lenses.md, `madge` | REVISE | madge 8.0.0 wants TypeScript `^5.4.4`. `npm i -D` beside TypeScript 7.1.2 or 6 fails with ERESOLVE. `npx madge --circular` works. | Run |
+| lenses.md, `madge` | REVISE | madge 8.0.0 wants TypeScript `^5.4.4`. `npm i -D` beside TypeScript 7.1.2 or 6 fails with ERESOLVE. `npx madge --circular src` is not a safe swap: it looks at `.js` files only, so on a TypeScript folder it processes 0 files, prints a green tick and exits 0. The lens now gives the full command and says when a clean result counts. Results below. | Run |
 | evals.md | REVISE | All eight cases run on three models. Case 8 now says how it is typed: with `/prompt-rewrite` in front, all three models wrote a prompt, as asked. | Run |
 | Rules table, checklist, README, examples.md, the other lenses | KEEP | Rules still stated in the pages above. Counts, relative links and anchors right, and the four XML samples close every tag, by a script that failed on a planted bad anchor and a planted missing tag. | Pages above |
 
 Tools run on a scratch project with TypeScript 7.1.2, a planted import cycle and a planted unused export: knip 6.59.0 and dependency-cruiser 18.9.1 each found theirs, ts-morph 29.1.1 renamed across files, jscodeshift 17.4.1 rewrote a name, fast-check 5.0.1 found a planted bug, Spectral 6.17.1 flagged a bad spec, and `tsc --noEmit`, `npm test -- <name>` and the `git log --follow` line ran. web-vitals 6.2.3 exports `onLCP`, `onINP` and `onCLS`.
+
+The madge 8.0.0 command from lenses.md, run on three small TypeScript 7.1.2 projects:
+
+```text
+npx madge --circular --warning --extensions ts,tsx --ts-config tsconfig.json src
+
+relative cycle (./a and ./b)
+  Processed 3 files (402ms)
+  ✖ Found 1 circular dependency!
+  1) a.ts > b.ts
+  exit 1
+
+alias cycle (@/a and @/b)
+  Processed 3 files (396ms)
+  ✖ Found 1 circular dependency!
+  1) a.ts > b.ts
+  exit 1
+
+no cycle
+  Processed 3 files (393ms)
+  ✔ No circular dependency found!
+  exit 0
+```
+
+It also found a `.tsx` cycle. With aliases kept in `tsconfig.app.json` (the Vite layout) and the root `tsconfig.json` passed, it exited 0 and listed `@/a` and `@/b` as skipped; passing `tsconfig.app.json` found the cycle. dependency-cruiser with a no-circular rule gave the same answers on all of these but the `.tsx` one, which was not tried, and says nothing about the skipped aliases. madge also lists npm packages as skipped, so the rule is about the project's own imports.
 
 Not checked: Stryker, Pact, Schemathesis, Semgrep, Storybook, Playwright and axe were only confirmed to have a current release, not run. For the OpenAI guide, Kiro and the other tools compared below, only the links were checked, and the star counts stay as dated. The books were not checked.
 

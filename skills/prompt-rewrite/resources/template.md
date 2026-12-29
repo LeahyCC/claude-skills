@@ -94,7 +94,7 @@ Then run SPEC.md in a fresh session.
 | Unattended, must not finish failing | A Stop hook that runs the check and blocks the turn from ending, and the same check run again by whatever started Claude |
 | Long run, high stakes | Also a fresh subagent reviewing the diff for correctness gaps only |
 
-A Stop hook can be outlasted, and the run still exits 0. Claude Code ends the turn after 8 blocks in a row with no tool call between them (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` raises it), a reply that matches `--json-schema` can end it at once, and `--bare` skips hooks.
+A Stop hook can be outlasted, and the run still exits 0. Claude Code ends the turn after 8 blocks in a row with no tool call between them (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` raises it), a reply that matches `--json-schema` can end it at once, and `--bare` skips hooks. A `/goal` can also stop unmet, again with exit 0 under `claude -p`: after several turns with no tool call, or when the evaluator judges it impossible.
 
 ## Why each section
 

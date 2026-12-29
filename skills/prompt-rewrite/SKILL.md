@@ -28,8 +28,9 @@ draft prompt
 1. look first -------> open the code, data, docs it points at
      |
      v
-2. size it ----------> one-sentence diff?  -> short prompt
-     |                 multi-file / unclear -> full prompt + plan gate
+2. size it ----------> already good? -> hand it back, stop
+     |                 one-sentence diff?  -> short prompt
+     |                 multi-file / unclear -> full prompt (+ plan gate if someone can approve)
      |                 new feature, open design -> interview prompt
      v
 3. ask (maybe) ------> 1 to 4 questions, only if an answer changes the prompt
@@ -60,7 +61,7 @@ draft prompt
 6. **Hand back**, in this order, then stop:
    - the four answers, short
    - the rewritten prompt in one code block, ready to paste
-   - how to enforce the proof if the run will be long or unattended: put it in the prompt, set it as a `/goal` condition, or make it a Stop hook
+   - how to enforce the proof if the run will be long or unattended: put it in the prompt, set it as a `/goal` condition, or make it a Stop hook. Both can give up with the check still failing, so have the caller run the check again (see [template.md](./resources/template.md#enforcing-the-proof))
    - a suggested effort level only if it differs from the model's default. In Claude Code that is `medium` on Fable 5.2, Opus 5.5 and later, Sonnet 5.5 and later, and Haiku 5.5, and `high` on Opus 5. Suggest `high` when the scope is unclear or edge cases are likely
 
 Offer to run it. Do not run the task unless asked.
