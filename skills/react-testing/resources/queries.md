@@ -95,11 +95,11 @@ Two buttons named "Choose" make `getByRole('button', { name: 'Choose' })` throw.
 // FAIL: passes even when the error is missing, and when it is present
 expect(screen.queryByRole('alert')).toBeDefined()
 
-// FAIL: passes with no match, but also passes when getBy would have found it
+// FAIL: the wrong way round. It passes when the alert is there and fails when it is gone
 expect(screen.queryByRole('alert')).not.toBeNull()
 ```
 
-The second line works by accident in one direction only. Use the jest-dom matchers, which say what they mean:
+`not.toBeNull()` checks that something is there, not that it is absent. Use the jest-dom matchers, which say what they mean:
 
 ```tsx test
 import { render, screen } from '@testing-library/react'

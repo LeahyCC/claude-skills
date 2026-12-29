@@ -27,7 +27,7 @@ The broader trap, a test that mocks the unit under test and goes green while the
 
 ## MSW 3 for the network
 
-MSW 3 is ESM-only and needs Node 22 or later. `setupServer` from `msw/node` intercepts requests in Vitest's Node process, including `fetch` called from a jsdom test. MSW 3 moved its exports to entrypoints: `http` and `HttpResponse` from `msw/http`, `graphql` from `msw/graphql`, `delay` from `msw/utils/delay`. The root `msw` still exports `http` and `HttpResponse`, but the 3.x docs and the migration guide use the new paths, and the root has no `graphql`.
+MSW 3 is ESM-only and needs Node 22 or later. `setupServer` from `msw/node` intercepts requests in Vitest's Node process, including `fetch` called from a jsdom test. MSW 3 moved its exports to entrypoints: `http` and `HttpResponse` from `msw/http`, `graphql` from `msw/graphql` (install the `graphql` package too, MSW no longer brings it), `delay` from `msw/utils/delay`. The root `msw` still exports `http` and `HttpResponse`, but the 3.x docs and the migration guide use the new paths, and the root has no `graphql`.
 
 ```ts
 // src/mocks/handlers.ts
@@ -115,8 +115,8 @@ vi.mock('@/lib/analytics', () => ({ track }))
 ```
 
 - The path is resolved like an import from the test file. Mock the module the component imports, by the same specifier or alias.
-- A factory that returns only some exports makes the rest `undefined`. Spread the real module when you only want to replace one: `vi.mock(import('./format'), async (orig) => ({ ...(await orig()), now: () => 0 }))`.
-- `vi.mock` applies to the whole file. For one test, use `vi.spyOn` on the module namespace, or pass the dependency as a prop.
+- A factory that returns only some exports makes the rest throw when used: `No "x" export is defined on the "./format" mock`. Spread the real module when you only want to replace one: `vi.mock(import('./format'), async (orig) => ({ ...(await orig()), now: () => 0 }))`.
+- `vi.mock` applies to the whole file. Vitest 5 throws when it is called inside a test, hook, or `describe`. For one test, use `vi.spyOn` on the module namespace, or pass the dependency as a prop.
 
 ## Framework hooks: next/navigation
 
@@ -151,6 +151,6 @@ test('goes back to the order list', async () => {
 | --- | --- | --- |
 | `vi.restoreAllMocks()` | yes, for `vi.spyOn` spies | no |
 | `vi.clearAllMocks()` | no | yes |
-| `vi.resetAllMocks()` | no | yes, and resets implementations |
+| `vi.resetAllMocks()` | no, it stays a spy but calls the original again | yes, and resets implementations |
 
 Vitest 5 sets `clearMocks: true` by default, so call history is already cleared before each test. Set `restoreMocks: true` in the config (see [setup.md](./setup.md#vitestconfigts)) and stop thinking about it. A `console.error` spy that silences one expected warning should also assert it was called, so a new, unexpected error does not hide behind it.

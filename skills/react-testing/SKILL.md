@@ -68,11 +68,11 @@ writing or fixing a test
 | An absence check can never fail | `expect(queryBy...).toBeDefined()`: `null` is defined | [queries.md](./resources/queries.md#asserting-absence) |
 | Assertion runs before the click finished, at random | Missing `await` on a user-event call | [user-events.md](./resources/user-events.md#one-setup-per-test) |
 | Click handler fires twice, or a request is sent repeatedly | Side effect inside a `waitFor` callback, which retries | [async.md](./resources/async.md#waitfor-rules) |
-| `TypeError: window.matchMedia is not a function` (or `ResizeObserver`, `scrollIntoView`, `showModal`) | jsdom has no `ResizeObserver`, `IntersectionObserver`, `scrollIntoView`, or `dialog.showModal`, and no `matchMedia` before 31.1 | [setup.md](./resources/setup.md#what-jsdom-does-not-have) |
+| `TypeError: window.matchMedia is not a function` (or `scrollIntoView`, `showModal`), or `ReferenceError: ResizeObserver is not defined` | jsdom has no `ResizeObserver`, `IntersectionObserver`, `scrollIntoView`, or `dialog.showModal`, and no `matchMedia` before 31.1 | [setup.md](./resources/setup.md#what-jsdom-does-not-have) |
 | Unhandled requests reach the real network after upgrading MSW | MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame` and ignores the old name | [network-and-mocks.md](./resources/network-and-mocks.md#msw-3-for-the-network) |
 | `vi.mock` factory says a variable is not defined | `vi.mock` is hoisted above the file's declarations; use `vi.hoisted` | [network-and-mocks.md](./resources/network-and-mocks.md#module-mocks-with-vimock) |
 | Async page stays on its `Suspense` fallback, nothing throws | RTL cannot render async Server Components; await the function or use E2E | [server-components.md](./resources/server-components.md#async-server-components) |
-| `An update to X inside a test was not wrapped in act(...)` | A promise or timer settled after the test stopped waiting | [async.md](./resources/async.md#act-warnings) |
+| `An update to X inside a test was not wrapped in act(...)` | A promise or timer settled after the test stopped waiting. Under `globals: false` the warning is silent until the setup file turns it on | [async.md](./resources/async.md#act-warnings) |
 
 ## Review checklist
 
@@ -82,7 +82,7 @@ writing or fixing a test
 - [ ] `userEvent.setup()` per test, and every user-event call is awaited
 - [ ] Late content uses `findBy`; `waitFor` holds one assertion and no side effects; no `setTimeout` sleeps
 - [ ] Fake timers under Vitest use `shouldAdvanceTime: true` and are restored in `afterEach`
-- [ ] The setup file imports `@testing-library/jest-dom/vitest` and calls `cleanup` (or `globals: true`)
+- [ ] The setup file imports `@testing-library/jest-dom/vitest` and, unless `globals: true`, calls `cleanup` and sets `IS_REACT_ACT_ENVIRONMENT`
 - [ ] The network is mocked with MSW and `onUnhandledFrame: 'error'`; the failure path has its own test
 - [ ] No mock of the component, hook, or helper under test
 - [ ] Assertions check what the user sees or what leaves the component, not internal state

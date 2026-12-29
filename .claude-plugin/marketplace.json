@@ -307,7 +307,7 @@
         "web-development"
       ],
       "metadata": {
-        "verified_against": "Testing Library, user-event, jest-dom, React act, Vitest 5, MSW 3 and Next.js Vitest docs, plus probes and runnable examples on a pinned stack. Scoped in skills/react-testing/SOURCES.md (checked 2026-12-17).",
+        "verified_against": "Testing Library, user-event, jest-dom, React act, Vitest 5, MSW 3 and Next.js Vitest docs, plus probes and runnable examples on a pinned stack. Scoped in skills/react-testing/SOURCES.md (checked 2026-12-29).",
         "resource_files": 6,
         "install": "npx skills add LeahyCC/claude-skills@react-testing"
       }

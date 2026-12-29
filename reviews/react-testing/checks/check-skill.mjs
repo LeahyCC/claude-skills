@@ -19,7 +19,7 @@ const skill = join(root, 'skills/react-testing')
 // Keep in step with the versions named in skills/react-testing/SOURCES.md.
 const stack = {
   vitest: '5.1.2',
-  '@vitejs/plugin-react': '6.3.1',
+  '@vitejs/plugin-react': '6.4.0',
   jsdom: '31.3.0',
   react: '19.3.1',
   'react-dom': '19.3.1',
@@ -27,7 +27,7 @@ const stack = {
   '@testing-library/dom': '10.4.2',
   '@testing-library/user-event': '14.6.15',
   '@testing-library/jest-dom': '8.0.0',
-  msw: '3.0.11',
+  msw: '3.0.13',
 }
 
 function markdownFiles(dir) {
@@ -88,6 +88,7 @@ writeFileSync(
   `import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 afterEach(() => {
   cleanup()
 })
