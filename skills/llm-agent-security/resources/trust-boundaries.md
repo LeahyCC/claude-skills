@@ -159,7 +159,7 @@ These are the patterns to design against. Details and links are in the [incident
 | Zero-click mail and documents | A message the user did not have to open still reached a workspace model (EchoLeak, Microsoft 365 Copilot, CVE-2025-32711; OWASP LLM01 scenario 7) | Inbound mail is data. The reader has no exfiltration tool |
 | Fetched pages on abandoned domains | 36 sites returned to agents sat on domains nobody owned (AIR Security, 23 Oct 2026) | A search hit is untrusted data, including the HTML the user never sees |
 | Hidden page text | Reader-invisible instruction blocks on public help pages (Redact, 19 Oct 2026) | Index the text you fetched, not the text the browser painted |
-| Self-copying instructions | Research finding: injections that ask the model to repeat themselves into mail, files, or comments (OpenAI, as reported 28 Sep 2026) | The model has no free-form send or commit tool |
+| Self-copying instructions | Research finding: injections that ask the model to repeat themselves into mail, files, or comments (OpenAI, 25 Sep 2026) | The model has no free-form send or commit tool |
 
 Do not add a corpus of sample injections to the repo to "test the prompt." OWASP LLM01:2026 mitigation 11: static payloads understate adaptive attackers. Test the architecture: given a hostile document, which tools exist, and which credentials do they carry?
 

@@ -99,6 +99,9 @@ If the product truly needs to run model-written code, that is ASI05. Run it in a
 ASI03: an agent that borrows a human's admin token, or keeps a key in memory for the next task, is an identity bug.
 
 ```tsx
+import { and, eq, gte, sql } from 'drizzle-orm'
+import { orders, refunds } from '@/data/schema'
+
 // FAIL — one long-lived admin token, cached on the agent object
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -117,17 +120,34 @@ export async function refundOwnedOrder(raw: unknown) {
 
   const order = await getOwnedOrder(user.id, args.orderId)
   if (!order?.chargeId) throw new Error('Not found')
-  if (args.amountCents > order.refundableCents) throw new Error('Amount not allowed')
+
+  // refunds.key is unique. Store it and claim the balance together, or do neither.
+  const key = `${user.id}:${order.id}:${args.amountCents}`
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(refunds)
+      .values({ key, orderId: order.id, amountCents: args.amountCents })
+      .onConflictDoNothing()
+      .returning()
+    if (!row) throw new Error('Already requested')
+
+    const [claimed] = await tx
+      .update(orders)
+      .set({ refundableCents: sql`${orders.refundableCents} - ${args.amountCents}` })
+      .where(and(eq(orders.id, order.id), gte(orders.refundableCents, args.amountCents)))
+      .returning({ id: orders.id })
+    if (!claimed) throw new Error('Amount not allowed')
+  })
 
   return createRefund({
     chargeId: order.chargeId,
     amountCents: args.amountCents,
-    idempotencyKey: `${user.id}:${order.id}:${args.amountCents}`,
+    idempotencyKey: key,
   })
 }
 ```
 
-This key treats a second refund of the same amount as a retry. If an order can have two equal partial refunds, key on the approval id, as [Human Approval](human-approval.md) does.
+The balance is claimed in the same `UPDATE` that checks it, so two calls cannot refund more than the order holds. This key allows each amount once per order. If an order can have two equal partial refunds, key on the approval id, as [Human Approval](human-approval.md) does. If `createRefund` throws, the balance stays claimed: a server job retries with the stored key.
 
 `createRefund` uses a server-side secret the model never sees. The secret's identity at the payment provider should be unable to create charges or change account settings if the product only refunds.
 

@@ -41,14 +41,14 @@ Fail closed on unknown servers. A user-supplied MCP URL is a new trust decision,
 
 FastMCP fixed two 2026 bugs that match this function. One let a server transform return a tool the policy had already denied, because authorization ran before the transform and was not repeated (fixed in 3.4.10 and 4.1.2). Recheck the allowlist on the tool you are about to call, not on the tool you saw before the transform. The other let the 4.x machine-to-machine OAuth providers accept an authorization server advertised by the MCP server, so a server could receive the client secret (fixed in 4.1.2). Upgrading alone is not enough there: the advisory says to set the new `issuer` parameter. The issuer in the config above is the pin. The interactive `OAuth` client had the same bug on 3.x and 4.x (fixed in 3.4.12 and 4.2.1), and so did `@prefecthq/fastmcp-ts`, fixed in 1.19.0 on 15 December 2026. Both need their new `issuer` option set. See the [incident appendix](incident-appendix.md).
 
-The official MCP SDKs had it first, so check any client built on them. An `authorizationIssuer` in your own config does nothing until you hand it to the SDK:
+The official MCP SDKs had it first, so check any HTTP client that uses their OAuth support. Stdio clients are not affected. An `authorizationIssuer` in your own config does nothing until you hand it to the SDK:
 
 | SDK | Fixed in | Also set |
 |-----|----------|----------|
 | Python `mcp` ([CVE-2026-115563](https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-qx49-fqc8-xw99)) | 1.30.0, 2.2.0 | `issuer=` on the client credentials and private key JWT providers |
 | TypeScript `@modelcontextprotocol/sdk`, `@modelcontextprotocol/client` ([CVE-2026-104850](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories/GHSA-6qxp-vccf-f47h)) | 1.31.0, 2.2.0 | `expectedIssuer` on the bundled providers |
 
-Without the option, a patched SDK still sends the secret to whichever authorization server the MCP server names. Credentials stored before the upgrade have no issuer on them: clear them. Rotate a secret that may have reached a server you do not trust.
+Without the option, a patched SDK still sends the secret to whichever authorization server the MCP server names. Credentials stored before the upgrade have no issuer on them: clear them. If you store a pre-registered client yourself, set `issuer` on that record instead. In TypeScript that is what your `clientInformation()` returns. Python's deprecated `RFC7523OAuthClientProvider` has no issuer option, so move off it. Rotate a secret that may have reached a server you do not trust.
 
 opencode on Windows could be driven into local command execution by a remote MCP server's OAuth authorization endpoint, fixed in 1.18.33. The cause was the `open` package passing the URL to PowerShell (CVE-2026-119025, fixed in `open` 11.0.0). MCP Inspector 2.0.0 to 2.11.0 had the same hole, fixed in 2.12.0. If your own client opens sign-in URLs with `open`, move to 11 by hand: a `^10` range never gets there, and the payload is a valid `https://` URL, so a scheme check does not stop it. The client chooses the authorization endpoint from its own configuration. A server reply is not a command channel.
 

@@ -47,13 +47,13 @@ The PASS is incomplete without CI. The install runs in a job whose credentials c
 
 Admit packages through an internal mirror after review. Re-check hashes at deploy, not only on the day someone first added the dependency (ASI04 mitigations 2, 6, and 7).
 
-A valid signature or provenance record says which pipeline built the artifact. It does not say the source was clean. In both cases below the attacker used the project's own release pipeline: the LiteLLM 1.107.0 images carry a valid cosign signature, and `tensorlake@0.5.144` had valid npm provenance. Waiting would have worked. Both bad packages were pulled in under two hours, so refuse releases younger than a week: `min-release-age=7` in `.npmrc` (npm 11.10 or later), or `exclude-newer = "7 days"` for uv. Exempt a package when you need its security fix the same day.
+A valid signature or provenance record says which pipeline built the artifact. It does not say the source was clean. In both cases below the attacker used the project's own release pipeline: the LiteLLM 1.107.0 images carry a valid cosign signature, and `tensorlake@0.5.144` had valid npm provenance. Waiting would have worked. Both bad packages were pulled in under two hours, so refuse releases younger than a week when you add or update a dependency: `min-release-age=7` in `.npmrc` (npm 11.10 or later), or `exclude-newer = "7 days"` for uv. Both act when versions are chosen. Neither protects an install from a lockfile that already names a young version. Exempt a package when you need its security fix the same day.
 
 ## Install-Time Execution
 
 Two October 2026 cases are the spec for this section. Full entries are in the [incident appendix](incident-appendix.md).
 
-**LiteLLM 1.107.0** (published 21 October 2026). The LiteLLM project's own incident post and Microsoft's 23 October analysis agree: all seven PyPI wheels and the container images (tags `v1.107.0`, `latest`, `main-latest`, and `main-stable`) shipped a credential collector that Python could run during interpreter startup, even when the application never imported LiteLLM. Removing the package directory could leave the startup files in place. Microsoft's guidance: find every copy, including caches and mirrors; do not start the affected interpreter to investigate; rebuild from verified artifacts; rotate secrets from a clean machine, including model-provider keys and the proxy's stored credentials. Do not follow the incident post's advice to pin 1.106.2. A later critical advisory covers every release before 1.108.33. The [incident appendix](incident-appendix.md) has the fixed versions. The durable control for everyone else is the pin and the isolated install, not a one-time file deletion copied out of the advisory.
+**LiteLLM 1.107.0** (published 21 October 2026). The LiteLLM project's own incident post and Microsoft's 23 October analysis agree: all seven PyPI wheels and the container images (tags `v1.107.0`, `latest`, `main-latest`, and `main-stable`) shipped a credential collector that Python could run during interpreter startup, even when the application never imported LiteLLM. Removing the package directory could leave the startup files in place. Microsoft's guidance: find every copy, including caches and mirrors; do not start the affected interpreter to investigate; rebuild from verified artifacts; rotate secrets from a clean machine, including model-provider keys and the proxy's stored credentials. Do not follow the incident post's advice to pin 1.106.2. Later critical advisories cover it and many releases after it. The [incident appendix](incident-appendix.md) has the ranges, and the project's [advisory list](https://github.com/BerriAI/litellm/security/advisories) is the source of truth. The durable control for everyone else is the pin and the isolated install, not a one-time file deletion copied out of the advisory.
 
 **Tensorlake SDK 0.5.144** (8 October 2026). Socket and SafeDep: `tensorlake@0.5.144` on npm ran a Mini Shai-Hulud worm from a `preinstall` script. Socket flagged it about 11 minutes after publish, and the vendor withdrew it. A `preinstall` script runs on the developer machine or the build server, outside any platform sandbox for agent code. Teams that isolate generated code can still install the SDK with deployment credentials. Check lockfiles if a range could have resolved to 0.5.144, and check the `tensorlake-native-*` packages at 0.5.144 too. The vendor's clean release is 0.5.145. SafeDep warns that a token-revocation monitor can delete the home directory, so read the write-ups and rebuild before you revoke and restore secrets. This skill does not restate removal commands.
 
@@ -133,6 +133,8 @@ ignore-scripts=true
 min-release-age=7
 ```
 
+`min-release-age` does nothing for the `npm ci` job above. `npm ci`, and `npm install` with a lockfile, take the locked version whatever its age. The setting works where lockfiles are created or updated. In review, check the publish date of every new lockfile entry (`npm view <package> time`).
+
 Python installs get the same split. A lockfile with hashes, a fresh virtualenv in CI, and no reuse of a developer machine's site-packages. LiteLLM 1.107.0 ran from those site-packages at interpreter startup. A venv created on a laptop that already executed the bad wheel is not a clean environment.
 
 ## The Gateway Is Its Own Host
@@ -161,7 +163,8 @@ ASI04 mitigation 8: be able to disable a tool, a prompt, or a remote agent conne
 
 - [ ] AI SDK, MCP server, model, and dataset versions are exact and hashed
 - [ ] Lifecycle scripts are off, or the one exception is reviewed
-- [ ] Installs refuse releases younger than a set age, and a valid signature is not treated as a review
+- [ ] Lockfile updates refuse releases younger than a set age, and review checks the age of new lockfile entries
+- [ ] A valid signature is not treated as a review
 - [ ] The install does not run on a host that holds production or personal AI credentials
 - [ ] Image tags are digests
 - [ ] A cloned repo cannot run agent config or connect MCP servers by itself
