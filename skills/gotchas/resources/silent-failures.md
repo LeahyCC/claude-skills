@@ -71,7 +71,7 @@ export async function loadInvoices(
 
 ## Batch operations that drop items past a cap
 
-Many editors, queues, and storage APIs enforce a per-page or per-call limit (`maxShapesPerPage`, DynamoDB `BatchWriteItem`'s 25-item cap, browser storage quotas). Some drop the whole batch when `existing + batch.length > limit` and return `undefined` without throwing. Others accept a prefix and return the unprocessed items in a field the caller never reads.
+Many editors, queues, and storage APIs enforce a per-page or per-call limit (`maxShapesPerPage`, DynamoDB `BatchWriteItem`'s 25-item cap, browser storage quotas). Some drop the whole batch when `existing + batch.length > limit` and return without throwing. Others accept some of the items and return the rest in a field the caller never reads (`UnprocessedItems` in DynamoDB).
 
 Before sending a batch, check the remaining room, slice to what fits, verify what landed, and tell the user if the batch was cut short.
 
@@ -116,9 +116,9 @@ export function addItems<T extends { id: string }>(
 
 ## Removing a button without removing its shortcut
 
-In command-driven UIs (tldraw, ProseMirror, Monaco, Radix menus, custom shortcut maps), a toolbar button, a menu item, a keyboard shortcut, and a command-palette row are four views of one action registry entry. Hiding the button in JSX leaves the keyboard shortcut active: pressing `F` or `Cmd+U` still activates the tool you removed.
+In command-driven UIs (tldraw, Monaco actions, custom command registries), a toolbar button, a menu item, a keyboard shortcut, and a command-palette row are four views of one action registry entry. Hiding the button in JSX leaves the keyboard shortcut active: pressing `F` or `Cmd+U` still activates the tool you removed.
 
-Delete the action and tool from the registry, not just from the toolbar component.
+Delete the action and tool from the registry, not just from the toolbar component. Where there is no shared registry, find the key binding and remove it too: ProseMirror keeps its keymap and its menu in separate plugins.
 
 ```ts
 export interface ToolItem {
