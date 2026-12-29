@@ -400,7 +400,7 @@ Tools that were not installed on the test machine. Nothing was installed for thi
 
 Crates that are not in the checker project, so nothing that needs them was compiled:
 
-- `async-trait` and `trait-variant`. The boxed future written by hand was compiled.
+- `async-trait` and `trait-variant`. They were compiled in a scratch crate on 2026-12-29, see the deep check below.
 - The third-party crates in the "Old habit" cells of std-replacements.md. Each was only confirmed to exist on docs.rs.
 
 Toolchains that were not installed:
@@ -412,11 +412,81 @@ Toolchains that were not installed:
 
 Platforms not tried:
 
-- Every run here was on Windows 11, host `x86_64-pc-windows-msvc`. Nothing was run by hand on macOS or Linux. The CI job for this skill runs both checkers on `ubuntu-latest`. On 2026-12-20 the first CI run of this job on `ubuntu-latest` passed with the same numbers as the Windows runs: 366 blocks checked, 171 must compile clean, 195 must fail as marked, 2 manifest samples, and the structure check passing. The commands the skill tells an agent to run (the diff sweep, the rustup checks) were not run on Linux or macOS.
-- The shell commands (the diff sweep, the "Before the first edit" block and the rustup checks in verification.md, and the `git grep` line in escape-hatches.md) were run only in Git Bash, with GNU awk 5.4.1 and GNU grep 3.0. No BSD awk or mawk was tried.
+- Every run here was on Windows 11, host `x86_64-pc-windows-msvc`. Nothing was run by hand on macOS or Linux. The CI job for this skill runs both checkers on `ubuntu-latest`. On 2026-12-20 the first CI run of this job on `ubuntu-latest` passed with the same numbers as the Windows runs: 366 blocks checked, 171 must compile clean, 195 must fail as marked, 2 manifest samples, and the structure check passing. The diff sweep and the `git grep` line were run on Linux on 2026-12-29, see the deep check below. The rustup checks were not run on Linux, and nothing was run on macOS.
+- The "Before the first edit" block and the rustup checks in verification.md were run only in Git Bash.
 - The rustup behaviour was seen on rustup 1.29.4 on Windows only.
 - The OS message in the anyhow output is the Windows text.
 - `CommandExt::before_exec` is Unix only, so no block compiles it.
 - Runtimes other than Tokio.
 
-Nothing was tried on a toolchain newer than 1.100.1. A nightly toolchain is installed, and it was used only to ask whether Miri is present.
+Rust 1.101.0 was not run. It is not installed, and nothing was installed for this work. Nightly 1.102 was used in its place, see the deep check below.
+
+## Deep check, 2026-12-29
+
+Same machine. Toolchains: 1.100.1, 1.98.1 and nightly 1.102.0 (995a63205 2026-12-14). Rust 1.101.0 came out on 2026-12-24 and sits between 1.100.1 and that nightly. Scratch crates were outside the repository, and the Linux runs were in throwaway containers.
+
+### The checker on other toolchains and crates
+
+| Run | Result |
+| --- | --- |
+| 1.100.1, before any edit | 366 blocks, all as marked |
+| Nightly, before any edit | One problem: `expected clippy::manual_is_multiple_of` on the "old habits" sample in std-replacements.md |
+| Nightly, after the edits | 366 blocks, all as marked |
+| 1.100.1, after the edits | 366 blocks, all as marked |
+| 1.98.1 | 24 problems, each one a thing the skill dates to 1.99 or 1.100 (`!`, `DropGuard`, allocators, never type fallback, the deprecated integer modules, `[lints.cargo]`) |
+| 1.100.1 with tokio 1.55.1 and thiserror 2.0.27, from `cargo update` in a copy | 366 blocks, all as marked |
+| Planted errors in a copy: `read_to_endd` in a PASS sample, a misspelt lint in the manifest sample | Exit 1 each: E0599, and `unknown lint: clippy::missing_errors_docs` |
+
+### PASS samples, run and not only compiled
+
+Every PASS sample in `resources/` with a result to check was put in its own crate with assertions.
+
+| Sample | Result |
+| --- | --- |
+| `through_pipe`, as it was | Returned for 1000 and 4096 bytes. Hung for 4097, 65536, 65537 and 1048576 bytes. |
+| `through_pipe`, now | Returns for every one of those lengths |
+| `append_line`, two handles on one file | Opened with `write(true)`: the file held only `second`. With `append(true)`: `Access is denied` from `lock`. With `read(true).append(true)`: both lines. |
+| The `read_exact` sample in async.md marked FAIL that compiles | It lost the first bytes, as the text says. The PASS version returned them all. |
+| The rest | As the text says |
+
+### Claims
+
+| Claim | Run |
+| --- | --- |
+| The 52 std versions | One function per API with `msrv = "1.0.0"` in `clippy.toml`: `incompatible_msrv` printed the version the skill gives for each |
+| `allow-unwrap-in-tests` and a helper in `tests/*.rs` | Single package: reported on 1.98.1, silent on 1.100.1 and nightly. Member of a workspace: reported on all three, from the root and from inside the member. The two rows above that say "a `tests/*.rs` file" were single packages. |
+| `module_name_repetitions` is not in `pedantic` | `clippy-driver +1.100.1 -W help` lists it under `restriction`. With `pedantic` on, the same warnings appear with and without `module_name_repetitions = "allow"`. The row above on lint groups did not catch this. |
+| Clippy and a literal divisor | `n % 2 == 0`, `n % 3 == 0` and `n % d == 0`: all three reported on 1.98.1 and 1.100.1, only the last on nightly |
+| `let _ = DropGuard::new(..)` | The cleanup printed before the next line ran. 1.100.1 is silent. Nightly: `error: non-binding let on a DropGuard`. |
+| `cargo fmt --workspace` | `error: unexpected argument '--workspace' found`. Plain `cargo fmt --check` at a root that is also a package reported the member's file too. |
+| Cooldown of 7 days on 1.100.1 | `cargo add tokio` took 1.55.0 (`available: v1.55.1, published 40 hours ago`). `cargo add tokio@1.55.1` failed with the `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow` hint. |
+| Cargo's own lints start at `rust-version` 1.79 | `unused_dependencies` and `missing_lints_inheritance`: silent at 1.78, both warn at 1.79 |
+| `cargo add` of a crate that is in `[workspace.dependencies]` | It wrote `anyhow.workspace = true` |
+| `cargo info` with an older lock | tokio locked at 1.53.4: `version: 1.53.4 (latest 1.55.1)` |
+| `cargo publish --workspace --dry-run` | Packaged and verified the member |
+| `MIN / -1` in a release build | `attempt to divide with overflow`. `checked_div` gave `None`. |
+| The `RwLock` version of `fill` | Edition 2021 was still hanging after 20 seconds, three times out of three. Edition 2024 finished. |
+| Combined doc tests | `Location::caller().line()` was 3 on 2021 and 6 on 2024. `type_name` was `rust_out::..` and then `doctest_bundle_2024::..`. With `standalone_crate` both were as on 2021. |
+| A nested `include_str!` in a README doc test | 2021 read the file next to the `.rs` file, 2024 the one next to the README |
+| `#[non_exhaustive]` from another crate | A `match` naming every variant: E0004, `_` not covered |
+| `trait_variant::make` and `#[async_trait]` | Compiled and run, spawned and behind `Box<dyn Trait>` |
+| Tokio test features | Without `rt`, without `macros`, `multi_thread` without `rt-multi-thread` and `start_paused` without `test-util` each fail to compile. With the feature each passes. |
+| The deny flag in other shells | PowerShell and cmd both exit 101 with the line as written |
+
+### The stub sweep
+
+One scratch repository with 9 expected hits. Every line of output was compared by checksum.
+
+| Setup | Old block | Block now |
+| --- | --- | --- |
+| Git Bash with GNU awk. Alpine with BusyBox awk and mawk. Ubuntu with mawk and the BSD awk. bash 3.2. | 9 | 9 |
+| `diff.external` set | 0 | 9 |
+| `color.ui=always` | 0 | 9 |
+| `diff.noprefix=true` | 9, with the first letters of each path cut off | 9 |
+| Run from `tests/` | 7 | 9 |
+| An untracked `src/é.rs` holding a `todo!()` | Not reported, one line on stderr | Reported |
+| A clean tree | 0 | 0 |
+
+### Links and quotes
+
+303 addresses in the skill: all 200, no redirect, every anchor found. Each sentence in quotation marks in `resources/` was searched for in the pages its file cites. All that quote a page were found.

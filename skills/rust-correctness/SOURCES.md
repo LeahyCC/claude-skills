@@ -1,6 +1,6 @@
 # Sources
 
-Checked on 2026-12-19 and 2026-12-20. When a file changes, update its entry here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
+Checked on 2026-12-19 and 2026-12-20, and again on 2026-12-29 against Rust 1.101.0 ([record](#review-record-2026-12-29)). When a file changes, update its entry here. Check dates live in this file only. Do not copy rules back into [SKILL.md](./SKILL.md).
 
 ## Contents
 
@@ -13,6 +13,7 @@ Checked on 2026-12-19 and 2026-12-20. When a file changes, update its entry here
 - Prior art and what was not taken
 - Overlap
 - Review record, 2026-12-20
+- Review record, 2026-12-29
 
 ## Versions
 
@@ -20,9 +21,12 @@ Checked on 2026-12-19 and 2026-12-20. When a file changes, update its entry here
 | --- | --- | --- |
 | `rustc` | 1.100.1 (20ddd0171 2026-11-25) | `rustc +1.100.1 --version`, 2026-12-20. The pinned toolchain for every sample, and for every run unless its row names another. |
 | Rust 1.100.1 release date | 2026-11-27 | The heading "Version 1.100.1 (2026-11-27)" in the [Rust release notes](https://doc.rust-lang.org/stable/releases.html#version-11001-2026-11-27), opened 2026-12-20 |
+| Newest stable Rust | 1.101.0, released 2026-12-24 | The [release notes](https://doc.rust-lang.org/stable/releases.html), opened 2026-12-29. Not installed and not run. Its notes, the Cargo 1.101 changelog and parts of its Clippy source were read. The samples were run on 1.100.1 and on the nightly below, one on each side of it. |
+| Nightly | rustc 1.102.0-nightly (995a63205 2026-12-14), Clippy 0.1.102 | `rustc +nightly --version`, 2026-12-29. Already installed. |
 | `cargo` | 1.100.1 (3acc79c0c 2026-11-05) | `cargo +1.100.1 --version` |
 | Clippy | 0.1.100 (20ddd01716 2026-11-25) | `cargo +1.100.1 clippy --version` |
 | rustfmt | 1.11.0-stable (20ddd01716 2026-11-25) | `cargo +1.100.1 fmt --version` |
+| Newest crates on 2026-12-29 | tokio 1.55.1, tokio-util 0.7.20, anyhow 1.0.105, thiserror 2.0.27 | `cargo update` in a scratch copy of the checker project. Every sample behaves as marked on them too. The pinned versions below did not change. |
 | `anyhow` | 1.0.105 | `reviews/rust-correctness/checks/project/Cargo.lock` |
 | `thiserror` | 2.0.21 | The same `Cargo.lock` |
 | `tokio` | 1.54.2 | The same `Cargo.lock`. `Cargo.toml` turns on the `full` feature. |
@@ -96,6 +100,7 @@ No probe file. The file's two samples are compiled by the checker, and its other
 - [Rust Version, The Cargo Book](https://doc.rust-lang.org/stable/cargo/reference/rust-version.html): `cargo add` selects the latest version compatible with `rust-version` and tells the user when that is not the latest.
 - [cargo add](https://doc.rust-lang.org/stable/cargo/commands/cargo-add.html): `--features`, `--no-default-features`, `--dev`, `--build`, `--dry-run`, `crate@version`. The page itself does not describe the `rust-version` selection. It also says nothing about `[workspace.dependencies]`, so the file gives the manual `name.workspace = true` step and makes no claim about what `cargo add` does there.
 - [cargo info](https://doc.rust-lang.org/stable/cargo/commands/cargo-info.html): shows package information; "If no version is specified, the appropriate version will be selected based on the Minimum Supported Rust Version". The page does not say which release added the command.
+- [Configuration, The Cargo Book](https://doc.rust-lang.org/stable/cargo/reference/config.html), read 2026-12-29: `registry.global-min-publish-age`, "Respected as of 1.100+". What `cargo add` prints under it, and the `help:` that offers to switch it off, are runs.
 - [cargo tree](https://doc.rust-lang.org/stable/cargo/commands/cargo-tree.html): `-i`, `-d`, `-e features`, the `cargo tree -e features -i <crate>` example.
 - [cargo metadata](https://doc.rust-lang.org/stable/cargo/commands/cargo-metadata.html): `manifest_path` is the absolute path to each package's manifest; `--format-version 1` is recommended.
 - [cargo doc](https://doc.rust-lang.org/stable/cargo/commands/cargo-doc.html): output goes to `target/doc`; `--no-deps`; `-p`.
@@ -188,7 +193,7 @@ Probe: [probes/ownership-and-lifetimes.md](../../reviews/rust-correctness/probes
 - [Profiles, the Cargo Book](https://doc.rust-lang.org/stable/cargo/reference/profiles.html): `panic = "abort"` ends the process on a panic.
 - [Rust release notes](https://doc.rust-lang.org/stable/releases.html): `core::error` 1.81, abort on uncaught panic in `extern "C"` 1.81, `#[expect]` 1.81, `extern "C-unwind"` 1.71, `let else` 1.65, `Option::is_some_and` 1.70, `Option::is_none_or` 1.82, the never type and "`Infallible` is now a type alias to `!`" 1.100.
 - [Lint Configuration, Clippy book](https://doc.rust-lang.org/stable/clippy/lint_configuration.html): `allow-unwrap-in-tests` exists and defaults to false.
-- [Operator expressions, the Reference](https://doc.rust-lang.org/stable/reference/expressions/operator-expr.html): `?` on `Err(e)` returns `Err(From::from(e))`, on `None` returns `None`; integer division by zero panics.
+- [Operator expressions, the Reference](https://doc.rust-lang.org/stable/reference/expressions/operator-expr.html): `?` on `Err(e)` returns `Err(From::from(e))`, on `None` returns `None`; integer division by zero panics. Read again on 2026-12-29: `/` and `%` with the smallest signed value and `-1` panic "even when -C overflow-checks is disabled".
 - [Error code E0277](https://doc.rust-lang.org/stable/error_codes/E0277.html): a trait bound is not met (here `From`).
 - [std::error::Error](https://doc.rust-lang.org/stable/std/error/trait.Error.html) (trait): `source()` and its signature.
 - [std::process::Termination](https://doc.rust-lang.org/stable/std/process/trait.Termination.html) and [Crates and source files, the Reference](https://doc.rust-lang.org/stable/reference/crates-and-source-files.html): `main` may return `Result<T, E>` where `E: Debug`; failure maps to a failure exit code.
@@ -338,7 +343,8 @@ Probe: [probes/edition-2024.md](../../reviews/rust-correctness/probes/edition-20
 - [Overrides, the rustup book](https://rust-lang.github.io/rustup/overrides.html): `rust-toolchain.toml` and its `channel` key.
 - [LazyLock, std docs](https://doc.rust-lang.org/stable/std/sync/struct.LazyLock.html): opened; no separate claim rests on it.
 - [OnceLock, std docs](https://doc.rust-lang.org/stable/std/sync/struct.OnceLock.html): `get_or_try_init` is marked nightly-only.
-- [File, std docs](https://doc.rust-lang.org/stable/std/fs/struct.File.html): "This lock may be advisory or mandatory".
+- [File, std docs](https://doc.rust-lang.org/stable/std/fs/struct.File.html): "This lock may be advisory or mandatory". Read again on 2026-12-29: "On Windows, locking a file will fail if the file is opened only for append."
+- [pipe, std docs](https://doc.rust-lang.org/stable/std/io/fn.pipe.html), read 2026-12-29: "A write on a PipeWriter blocks when the pipe is full", and an application should not rely on a particular capacity.
 - [available_parallelism, std docs](https://doc.rust-lang.org/stable/std/thread/fn.available_parallelism.html): the return type, an approximation, not cached.
 - [home_dir, std docs](https://doc.rust-lang.org/stable/std/env/fn.home_dir.html): points to other folders for config data.
 - [absolute, std docs](https://doc.rust-lang.org/stable/std/path/fn.absolute.html): no filesystem access, no symlink resolution.
@@ -347,7 +353,8 @@ Probe: [probes/edition-2024.md](../../reviews/rust-correctness/probes/edition-20
 - [assert_matches, std docs](https://doc.rust-lang.org/stable/std/macro.assert_matches.html): 1.96, the example imports it.
 - [cfg_select, std docs](https://doc.rust-lang.org/stable/std/macro.cfg_select.html): 1.95.
 - [bool, std docs](https://doc.rust-lang.org/stable/std/primitive.bool.html): `ok_or` 1.98, an eager argument.
-- [DropGuard, std docs](https://doc.rust-lang.org/stable/std/mem/struct.DropGuard.html): 1.100.
+- [DropGuard, std docs](https://doc.rust-lang.org/stable/std/mem/struct.DropGuard.html): 1.100. The `let_underscore_drop_guard` lint is in the 1.101.0 release notes, and `Deny` in `compiler/rustc_lint/src/let_underscore.rs` at tag 1.101.0.
+- `clippy_lints/src/operators/manual_is_multiple_of.rs`, compared at tags 1.100.1 and 1.101.0 on 2026-12-29: 1.101.0 skips a literal divisor. Neither changelog mentions it.
 - [from_fn, std docs](https://doc.rust-lang.org/stable/std/fmt/fn.from_fn.html): 1.93.
 - [Allocator, std docs](https://doc.rust-lang.org/stable/std/alloc/trait.Allocator.html): opened; no separate claim rests on it.
 - [The Rust Standard Library index](https://doc.rust-lang.org/stable/std/index.html): no serialization or regex module, `random` listed as experimental.
@@ -381,6 +388,7 @@ Probe: [probes/std-replacements.md](../../reviews/rust-correctness/probes/std-re
 - [Usage, Clippy book](https://doc.rust-lang.org/stable/clippy/usage.html): default lints are in `clippy::all`; restriction lints can contradict other lints; "Since Cargo 1.97, the recommended way to do this is by using the `build.warnings` config option"; `-Dwarnings` "will invalidate build caches".
 - [Configuring Clippy, Clippy book](https://doc.rust-lang.org/stable/clippy/configuration.html): `clippy.toml` or `.clippy.toml`, the search order (config dir env var, manifest directory, then parents); it holds `variable = value` settings; `[lints.clippy]` in `Cargo.toml` sets levels.
 - [Lint Configuration, Clippy book](https://doc.rust-lang.org/stable/clippy/lint_configuration.html): `allow-unwrap-in-tests` ("Whether `unwrap` should be allowed in test functions or `#[cfg(test)]`"), `allow-expect-in-tests`, `msrv` ("Defaults to the `rust-version` field in `Cargo.toml`", and it lists `allow_attributes` and `allow_attributes_without_reason` as affected), `future-size-threshold` (16384), `check-incompatible-msrv-in-tests` (default false).
+- [rust-clippy pull request 16786](https://github.com/rust-lang/rust-clippy/pull/16786), read 2026-12-29 (in the Clippy changelog under Rust 1.100): `allow-unwrap-in-tests` covers integration tests. The check is `path.starts_with("tests")`, unchanged at tag 1.101.0, and Cargo passes the path from the workspace root. So a member crate is not covered, which was also run.
 - [Clippy Lints, stable list](https://clippy.rust-lang.org/stable/index.html): the group and default level of every lint in the baseline table and the extras table, `lint_groups_priority` (correctness, deny) and `blanket_clippy_restriction_lints` (suspicious, warn). Parsed with a node script: 849 entries, 17 of them deprecated. The older address, `rust-lang.github.io/rust-clippy/stable/index.html`, answered 301 to this one on 2026-12-20. The page shows "Total number: 832" and a "Default" group filter.
 - [Configuration, Cargo Book](https://doc.rust-lang.org/stable/cargo/reference/config.html): `build.warnings`, the values `warn`, `allow`, `deny`, env `CARGO_BUILD_WARNINGS`, local packages only, "MSRV: Respected as of 1.97".
 - [Rustfmt: Style edition, Edition Guide](https://doc.rust-lang.org/stable/edition-guide/rust-2024/rustfmt-style-edition.html): `style_edition`; `cargo fmt` uses the edition in `Cargo.toml`, bare `rustfmt` defaults to 2015; set it in `rustfmt.toml`.
@@ -440,6 +448,8 @@ No probe file. The file's ten samples are compiled by the checker as tests, and 
 | The checker fails on a broken PASS sample, a FAIL sample that compiles, a marker that names the wrong code, and a new lint warning | Confirmed on 2026-12-20, see [validation.md](../../reviews/rust-correctness/validation.md) |
 | The checker fails on nine ways a sample or a marker could slip past it (a marker with trailing text, two unknown fence spellings, a misspelt toml marker, two markers on one block, prose between marker and block, a one-character fragment, an unmarked extra warning, `cfg(not(test))`) | Confirmed on 2026-12-20 after the rewrite, see [validation.md](../../reviews/rust-correctness/validation.md) |
 
+On 2026-12-29 the PASS samples in `resources/` were also run, with assertions on their results. The checker only compiles them, and two that compiled clean were wrong at run time: see the [record](#review-record-2026-12-29).
+
 Before the review fixes the same run counted 339 blocks (160 and 179). The difference is the probes and samples added for the review findings, less the two samples removed from toolchain-and-lints.md when its duplicate `#[allow]` to `#[expect]` pair was dropped in favour of the one in escape-hatches.md.
 
 ## Judgement and not verified
@@ -466,9 +476,8 @@ Not verified:
 
 - The behaviour of `build.warnings` on a Cargo older than 1.97 (no such toolchain was installed). The file relies on the Cargo Book line "Respected as of 1.97". The oldest Cargo tried was 1.98.1, which honours the flag.
 - Miri, cargo-semver-checks, cargo-deny, cargo-audit and cargo-nextest were not run. They are not installed, and nothing was installed for this work. Their rows rest on their own docs.
-- The diff sweep, the "Before the first edit" block and the rustup checks on macOS and Linux. They were run only in Git Bash with GNU awk 5.4.1, under bash and `bash --posix`. The awk program uses `ENVIRON`, `tolower`, `split`, `substr` and `sub`, which POSIX awk has, but no BSD awk or mawk was tried.
+- The "Before the first edit" block and the rustup checks on macOS and Linux. They were run only in Git Bash. The diff sweep was run on Linux on 2026-12-29 (BusyBox awk, mawk, the BSD awk that macOS uses, dash, ash and bash 3.2, all with the same output). It was not run on a Mac.
 - The automatic toolchain download was seen on rustup 1.29.4 on Windows only. The rustup book documents `RUSTUP_AUTO_INSTALL` and does not say that `rustup toolchain list` or `rustup component list --toolchain` can trigger it. Those two are observations.
-- The Miri README link in the file and in escape-hatches.md still points at the `master` branch. It was not reopened after the review.
 - "Local Clippy newer than the one CI pins" as a common cause of failures that were already there is experience, not a measured claim.
 
 ### names-and-paths.md
@@ -487,12 +496,11 @@ Not verified, or shown only by a run:
 
 - Which release stopped emitting E0412. The error index only says it is no longer emitted; 1.98.1 and 1.100.1 both give E0425.
 - The wording "perhaps two different versions of crate are being used", common in older material, could not be reproduced, and the string is not in the 1.100.1 compiler. The file describes the note that 1.100.1 prints.
-- `cargo info` picking the locked version. The page only says it selects by MSRV. In the scratch project it showed the locked 1.54.2.
+- `cargo info` picking the locked version is observed, not documented. The page only says it selects by MSRV. With tokio locked at 1.53.4 it printed `version: 1.53.4 (latest 1.55.1)` (2026-12-29).
 - Not sampled in the file or the probes: E0761, the multi-version note and feature-gated items (they need more than one file or crate). All are runs.
 - `rustup doc --path` could not be run on the pinned 1.100.1 toolchain because it has no `rust-docs` component, and nothing was installed for this work. It was run on stable 1.100.0.
 - The `text` blocks are real output with paths shortened and gutter lines removed.
 - The serde derive message was recorded once, with serde 1.0.230. serde is not in the checker project, so no block compiles it.
-- What `cargo add` does when the crate is already in `[workspace.dependencies]` was not run. The file gives the manual step only.
 
 ### traits-and-types.md
 
@@ -522,7 +530,7 @@ Judgement (stated as Use when / Not when lines): when to use indices, scoped thr
 Not verified:
 
 - "No study measures how often agents add a needless clone" rests on the research done before the skill was written; no study was found.
-- Lock ordering, deadlock on a second `lock()` and `RwLock` waiter priority are from the std docs. Nothing was run for them.
+- Lock ordering, deadlock on a second `lock()` and `RwLock` waiter priority are from the std docs. Nothing was run for them, except the edition 2021 `RwLock` deadlock listed under edition-2024.md.
 
 ### errors-and-panics.md
 
@@ -538,7 +546,7 @@ Judgement (not labelled word for word): the Use when / Not when lines for `expec
 Not verified:
 
 - The cause line in the anyhow output is the Windows message from one run. On Linux and macOS the OS text is `No such file or directory (os error 2)` (that is the text anyhow's docs show). It was not run there.
-- `#[non_exhaustive]` forcing a wildcard arm outside the defining crate is from the Reference. A single-crate sample cannot show it, so no probe compiles it.
+- `#[non_exhaustive]` forcing a wildcard arm outside the defining crate has no probe, because one crate cannot show it. It was run with two scratch crates on 2026-12-29 (E0004).
 
 ### escape-hatches.md
 
@@ -550,7 +558,7 @@ Not verified:
 - Judgement: a `SAFETY` comment must name the precondition and the line that checks it.
 - Judgement: run Miri only if it is already installed (judgement, not from a page).
 - Not verified: Miri behaviour. Miri is not installed on the test machine, so every Miri statement rests on its README and the Book.
-- Not verified: the search command on macOS and Linux. After the review it is `git grep --untracked -nE`, run only in Git Bash. The diff form moved to verification.md.
+- Not verified: the search command on macOS. `git grep --untracked -nE` was run in Git Bash and, on 2026-12-29, on Alpine Linux with the same hits. The diff form moved to verification.md.
 - Added after review, judgement (labelled in the file): the "Do" and "Do not" columns of "Warnings your own change caused", and when a `_` prefix is right.
 - E0793, `clippy::let_underscore_must_use` and `clippy::unused_result_ok` have no marker in the skill file. The probe file compiles them.
 - `clippy::ignore_without_reason` (pedantic, allow, added 1.88) exists and is not named in the file or the probe. It is left out by choice, not because it could not be proven: the checker compiles every sample as a test, so `#[cfg(test)]` modules and the bodies of `#[test]` functions are type-checked and linted. An earlier draft of this record said the checker does not compile `#[cfg(test)]` code; that was wrong.
@@ -563,9 +571,8 @@ Not verified:
 - Judgement: the checklist line that a `JoinHandle` is awaited, kept in a `JoinSet`, or dropped on purpose.
 - Judgement: the fixes in the spawn error table (owned copy, `Arc` clone, `async move`). Each one was compiled, none comes from an official page.
 - The two prose fixes in "Async closures and recursion" and E0405 for `Future` in edition 2021 have no marker in the skill file. The probe file compiles them. The panic text of `block_on` is a runtime result and is a run.
-- Not verified: `trait_variant::make`. The crate is not in the checker project, so the attribute was not compiled. The description rests on its docs.rs page and the announcement.
-- Not verified: `#[async_trait]` itself was not compiled (the crate is not in the checker project). The by-hand boxed version was.
-- Not verified: whether a later Rust will accept `drop(guard)` for the Send check. The file says "on 1.100".
+- `trait_variant::make` 0.1.3 and `#[async_trait]` 0.1.95 are not in the checker project. Both were compiled and run in a scratch crate on 2026-12-29: the `Send` variant was spawned, the local one held an `Rc` across an `.await`, and `Box<dyn Trait>` worked with async-trait.
+- Whether a later Rust will accept `drop(guard)` for the Send check is not known. Nightly 1.102 still refuses it. The file says "on 1.100".
 - Not verified: behaviour on runtimes other than Tokio.
 - Older material gives E0277 for the Send error. On 1.100.1 it carries no error code in any shape tried, so the file uses the quoted message.
 - Older material lists `drop` as a fix for a guard held across an `.await`. It does not compile on 1.100.1 in a spawned task, and Tokio's tutorial says to use a scope, so the file says a block, not `drop`.
@@ -589,10 +596,8 @@ Judgement, not labelled:
 Not verified:
 
 - "Rust 1.82 or later" for the PASS sample was not compiled on 1.82 (not installed). It rests on the 1.82.0 release notes.
-- The RwLock deadlock on 2021 is the Guide's claim. Only the `RefCell` version was run.
-- Combined doc tests, the nested `include!` path and resolver behaviour in a virtual workspace are from the Guide, not run.
 - The newer name of rand's `gen` method. Left out.
-- `CommandExt::before_exec` being unsafe on 2024 is the Guide's claim. It is Unix only, so the probe file (checked on Windows and Linux) has no block for it.
+- `CommandExt::before_exec` is Unix only, so the probe file (checked on Windows and Linux) has no block for it. The std source at tag 1.101.0 marks it `rustc_deprecated_safe_2024`, which is what makes it unsafe on 2024.
 - `&Some(&n)` in a `match` where every arm starts with `&` trips `clippy::match_ref_pats`. The table cell now also offers matching on `*slot`.
 
 ### std-replacements.md
@@ -607,14 +612,14 @@ Judgement (labelled in the file):
 
 Not verified:
 
-- The "Since" versions were read from the release notes. Only 1.100.1 compiled the APIs, so "needs 1.89" was not tested against 1.88.
+- The "Since" versions were read from the release notes. On 2026-12-29 the 52 that belong to a std function, method or type were also read out of std itself: `clippy::incompatible_msrv` with `msrv = "1.0.0"` prints each one's stable-since version, and all 52 agree. No toolchain older than 1.98.1 was used.
 - The third-party items in the "Old habit" cells were confirmed to exist on docs.rs. None was compiled, because the checker has none of those crates.
 - cargo-machete and cargo-udeps were not installed or run. The comparison rests on their READMEs and on Cargo's lint documentation.
 - `async fn` in traits conditions: one line only, async.md owns them.
-- `cargo publish --workspace` was not run, only its help text and the release note.
-- The 1.79 threshold for Cargo's own lints is from the Cargo Book. The runs tried `rust-version` 1.75 (silent), 1.85 and none (both warn), not 1.78 against 1.79.
+- `cargo publish --workspace` was run with `--dry-run` only.
 - `build.warnings = "deny"` fails the run on Cargo's own unused dependency warning. Two runs on 1.100.1 on a crate with an unused `anyhow` and no other warning exited 101 (`cargo check --config 'build.warnings="deny"'` and `CARGO_BUILD_WARNINGS=deny cargo clippy --all-targets`). An earlier draft of this record said the Cargo lint warning "stayed a warning"; that was wrong. The resource file never said so. It says "only warnings that are lints", which is right, because `unused_dependencies` is a Cargo lint.
 - No official page lists "what std does not cover". The bullets rest on the Book's runtime sentence, the std module index and the E0658 runs.
+- "Unstable on 1.101" was not run on 1.101.0. Every such row is E0658 on 1.100.1 and on nightly 1.102, and the 1.101.0 notes stabilise none of them.
 
 ### toolchain-and-lints.md
 
@@ -633,11 +638,9 @@ Judgement (labelled in the file):
 Not verified, or verified only in part:
 
 - Resolver 3 picking an older dependency version for a low `rust-version` was run: once for names-and-paths.md (tokio 1.53.4 locked under `rust-version = "1.75"`) and once for edition-2024.md and std-replacements.md (tokio 1.47.5 locked under `rust-version = "1.70"`). On 2026-12-20 `cargo add tokio` was run again in a crate with `rust-version = "1.75"` on resolver 2: it wrote the 1.53.4 requirement and the lock took 1.54.2, as the file says. The runs are in [validation.md](../../reviews/rust-correctness/validation.md). An earlier draft of this record said the claim was not run; that was wrong.
-- "Cargo did not rerun Clippy after an edit to `clippy.toml`" is one observation on Windows with cargo 1.100.1. No official page describes it.
-- The scope of `allow-unwrap-in-tests` beyond "test functions or `#[cfg(test)]`" (helpers in `tests/*.rs`) is observed behaviour, not documented.
+- "Cargo did not rerun Clippy after an edit to `clippy.toml`" is observed on Windows with cargo 1.100.1 and with nightly. No official page describes it.
 - `default-features = false` on an inherited workspace dependency (edition 2024, Rust 1.99, per the Workspaces page and the 1.99 changelog) is left out of the file. It was run for edition-2024.md, which owns it.
 - `clippy-driver -W help` on 0.1.100 lists a `clippy::default` group and no `clippy::all`, while `#![warn(clippy::all)]` still works and the Clippy book still names `clippy::all`. The file follows the book, and after the review it names both. `#![allow(clippy::default)]` and `#![allow(clippy::all)]` were each run and each silenced a default lint with no warning.
-- The 1.79 threshold for Cargo's own lints: see the note under std-replacements.md.
 
 ### testing.md
 
@@ -656,8 +659,6 @@ Not verified:
 
 - `assert_matches!` on a toolchain older than 1.96 (none installed; the version comes from the std docs and the release notes).
 - Whether `--no-capture` existed before 1.88. The file only says the old spelling was `--nocapture` before 1.88, which is safe either way.
-- The edition 2024 `Location` and `type_name` breakages were not reproduced; they are taken from the Edition Guide.
-- Tokio feature requirements were read from the docs, not tested by turning features off.
 - The nextest sentence (one process per test) rests on nextest's own docs. nextest is not installed.
 - No sample in testing.md is skipped. No block in the skill carries a skip marker, and the checker reports 10 blocks for this file. An earlier draft of this record listed the "Where tests live" sample as skipped; that was wrong.
 
@@ -741,3 +742,25 @@ After review:
 | check-rust-snippets.mjs | REVISE | Rewritten after the review of the checks: every diagnostic in a marked block must be listed, markers must sit on one line directly above a block, unknown fence spellings and unknown toml markers fail, fragments need 12 characters, `cfg(not(test))` is rejected, manifest samples start from the samples lockfile. Checked by nine planted attacks and a control, in [validation.md](../../reviews/rust-correctness/validation.md). |
 | check-structure.mjs | REVISE | It now checks heading anchors, that each contents list matches its headings, the resource and skill counts, and that the toolchain version agrees across the files that name it. An inline triple backtick no longer hides the rest of a file from the link check. Checked by six planted breaks, in [validation.md](../../reviews/rust-correctness/validation.md). |
 | The CI job in `.github/workflows/validate.yml` | REVISE | It runs both checkers on the pinned toolchain, and its toolchain version is one of the values the structure check compares. First run on `ubuntu-latest` on 2026-12-20: both checkers passed with the same counts as on Windows. |
+
+## Review record, 2026-12-29
+
+A deep check: every claim that a run or a primary source can settle, not a reread. Rust 1.101.0, Tokio 1.55 and thiserror 2.0.22 to 2.0.27 came out after the first check. The runs are in [validation.md](../../reviews/rust-correctness/validation.md#deep-check-2026-12-29).
+
+| File | What changed | Why, and the source |
+| --- | --- | --- |
+| std-replacements.md | `through_pipe` writes from its own thread | The old PASS sample hung on any message longer than the pipe holds (4096 bytes on Windows). [std::io::pipe](https://doc.rust-lang.org/stable/std/io/fn.pipe.html), and a run |
+| std-replacements.md | `append_line` says how to open the file, and the `File::lock` row names the Windows limit | Without append mode a second writer overwrote the first one's line, with the lock held. [File::lock](https://doc.rust-lang.org/stable/std/fs/struct.File.html#method.lock), and a run |
+| std-replacements.md | The `manual_is_multiple_of` sample divides by a variable, and the row says why | Clippy 0.1.101 no longer reports a literal divisor, so `n % 2 == 0` stopped firing. The lint's source at tags 1.100.1 and 1.101.0, and a nightly run |
+| std-replacements.md | A catch on the `DropGuard` row | `let _ = DropGuard::new(..)` runs the cleanup at once. 1.100.1 is silent, 1.101.0 denies it. Release notes, and a run |
+| verification.md | The stub sweep passes `--no-ext-diff`, `--no-color` and fixed prefixes, lists untracked files from the repository root, and does not quote paths | With `diff.external` or `color.ui=always` it printed nothing, which reads as a clean diff. From a subfolder it missed untracked files elsewhere. It skipped an untracked file with a non-ASCII name. Runs |
+| SKILL.md, verification.md | `--workspace` does not go on `cargo fmt` | `cargo fmt --workspace` is `error: unexpected argument`. A run |
+| toolchain-and-lints.md | The priority sample uses `missing_errors_doc` | `module_name_repetitions` is in `restriction`, not `pedantic`, so allowing it did nothing. `clippy-driver -W help`, and a run |
+| toolchain-and-lints.md, testing.md | What `allow-unwrap-in-tests` covers under `tests/` | Only from Clippy 0.1.100, and only in a package at the workspace root. The file said it covered them, from one run on a single package. [Pull request 16786](https://github.com/rust-lang/rust-clippy/pull/16786), and runs on 1.98.1, 1.100.1 and nightly |
+| names-and-paths.md | The dependency cooldown, `registry.global-min-publish-age` | New in Cargo 1.100. The `help:` offers to switch it off, and this file tells an agent to follow `help:` lines. The Cargo Book, and a run |
+| errors-and-panics.md | The division row names `MIN / -1` | It panics in a release build too. The Reference, and a run |
+| SKILL.md, README.md, std-replacements.md, marketplace.json | Current stable is 1.101 | 1.101.0 is out. Its notes were read, and nothing else in them changes what this skill says. The samples are still compiled on 1.100.1 |
+
+Checked and right, so not changed: 270 source links plus the other links in the skill (303 addresses, every one answers 200 and every anchor exists), every sentence quoted from a page, the 52 std versions, the language and Cargo versions, the group and level of every lint named apart from the one above, the Clippy counts, the figures from the three papers, and the cancel safety table.
+
+Could not check: 1.101.0 itself, `build.warnings` on a Cargo older than 1.97, the 1.82 floor of the edition sample, Miri, cargo-semver-checks, cargo-deny, cargo-audit, cargo-nextest, cargo-machete, cargo-udeps, and anything on a Mac. None of these is installed, and nothing was installed for this check.

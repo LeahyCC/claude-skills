@@ -182,7 +182,7 @@ Source: [assert_matches in std](https://doc.rust-lang.org/stable/std/macro.asser
 
 ## unwrap in tests
 
-`unwrap` in a test is fine: a panic is how a test fails. The skill's baseline warns on `clippy::unwrap_used`, and `cargo clippy --all-targets` lints test code too. The `clippy.toml` key `allow-unwrap-in-tests = true` turns the lint off in test functions and `#[cfg(test)]` code. On Clippy 0.1.100 that also covered the helpers of an integration test under `tests/`. The key is set up in [toolchain-and-lints.md](./toolchain-and-lints.md).
+`unwrap` in a test is fine: a panic is how a test fails. The skill's baseline warns on `clippy::unwrap_used`, and `cargo clippy --all-targets` lints test code too. The `clippy.toml` key `allow-unwrap-in-tests = true` turns the lint off in test functions and `#[cfg(test)]` code. Since Clippy 0.1.100 it also covers the helpers in `tests/*.rs`, but only for a package at the workspace root. In a member crate a helper in `tests/` is still reported, so write `expect("...")` there. The key is set up in [toolchain-and-lints.md](./toolchain-and-lints.md).
 
 Judgement: without the key, return `Result` from the test and use `?`. Do not add `#[allow]` to each test.
 

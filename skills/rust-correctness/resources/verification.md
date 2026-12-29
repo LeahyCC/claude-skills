@@ -133,7 +133,7 @@ On a Cargo older than 1.97 the clippy line is `cargo clippy --all-targets -- -D 
 | `cargo doc --no-deps` | Rustdoc lints such as broken intra-doc links. rustc and Clippy do not report them. | Whether the examples in the docs run (that is `cargo test`) |
 
 - `--all-targets` means `--lib --bins --tests --benches --examples`. Doc tests are not a target. `cargo clippy --all-targets` passed a crate whose doc test did not compile, and `cargo test` caught it. `cargo test --all-targets` skips doc tests too. Plain `cargo test` runs them. If the project tests with `--all-targets`, add `cargo test --doc`.
-- With no feature flag, only the `default` feature is on. `--all-features` turns on every feature, which breaks a crate whose features are mutually exclusive. Use the feature sets CI uses. If there are none, run the default set and say so in the report. In a workspace, add `--workspace` to cover every member. See [toolchain-and-lints.md](./toolchain-and-lints.md).
+- With no feature flag, only the `default` feature is on. `--all-features` turns on every feature, which breaks a crate whose features are mutually exclusive. Use the feature sets CI uses. If there are none, run the default set and say so in the report. In a workspace, add `--workspace` to cover every member, except on `cargo fmt`, which rejects it. See [toolchain-and-lints.md](./toolchain-and-lints.md).
 - Judgement: on a large workspace, the first run before editing may cover only the crates you will touch (`-p <crate>` on each line). Say so in the report. The run after your last edit covers what CI covers.
 
 Source: [cargo test](https://doc.rust-lang.org/stable/cargo/commands/cargo-test.html), [Features](https://doc.rust-lang.org/stable/cargo/reference/features.html), [Usage](https://doc.rust-lang.org/stable/clippy/usage.html), [Rustdoc-specific lints](https://doc.rust-lang.org/stable/rustdoc/lints.html)
@@ -161,14 +161,15 @@ Source: [cargo miri](https://doc.rust-lang.org/stable/cargo/commands/cargo-miri.
 
 ## Stub sweep
 
-This is the one sweep over your own diff. It reads every line the diff adds or removes: tracked files against `BASE`, committed or not, and files git does not track yet. Each hit prints as `file:line: text`, and a clean diff prints nothing. It uses `git`, a POSIX shell and POSIX `awk`, so it runs in Git Bash and on macOS and Linux. Run the block as one command, because shell functions do not survive from one tool call to the next.
+This is the one sweep over your own diff. It reads every line the diff adds or removes: tracked files against `BASE`, committed or not, and files git does not track yet. Each hit prints as `file:line: text`, and a clean diff prints nothing. It uses `git`, a POSIX shell and POSIX `awk`, so it runs in Git Bash and on macOS and Linux. The options on `git diff` undo personal git settings: with an external diff tool or forced colour, a sweep without them prints nothing and looks clean. Run the block as one command, because shell functions do not survive from one tool call to the next.
 
 ```bash
 BASE=HEAD   # or the commit you started from, if you have committed since
+plain_diff() { git -c core.quotePath=false diff -U0 --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ "$@"; }
 changes() {
-  git diff -U0 "$BASE"
-  git ls-files --others --exclude-standard | while IFS= read -r f; do
-    git diff -U0 --no-index -- /dev/null "$f"
+  plain_diff "$BASE"
+  git -c core.quotePath=false ls-files --others --exclude-standard :/ | while IFS= read -r f; do   # :/ is the whole repository, also from a subfolder
+    plain_diff --no-index -- /dev/null "$f"
   done
 }
 # sweep + 'regex' prints added lines that match, sweep - 'regex' removed ones.

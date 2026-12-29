@@ -1,6 +1,6 @@
 # rust-correctness
 
-Getting agent-written Rust to compile, pass Clippy and tests, and be current for stable Rust 1.100 and edition 2024. A loop the agent runs to prove its work, the errors agents hit most (names and paths, traits and types, borrows), error handling, escape hatches, Tokio async, edition 2024, what std now covers, Cargo features and lints, and tests.
+Getting agent-written Rust to compile, pass Clippy and tests, and be current for stable Rust 1.101 and edition 2024. A loop the agent runs to prove its work, the errors agents hit most (names and paths, traits and types, borrows), error handling, escape hatches, Tokio async, edition 2024, what std now covers, Cargo features and lints, and tests.
 
 WGSL and browser WebGPU are in [webgpu](../webgpu/). Naming and magic numbers are in [code-readability](../code-readability/). Hooks and AGENTS.md are in [repo-agent-setup](../repo-agent-setup/). Silent failures in any language are in [gotchas](../gotchas/), and the Rust forms of them (`let _ =`, `.ok()`, `unwrap`) are here. Security review of a Rust web API has no skill here yet: [api-security](../api-security/) is for Next.js.
 

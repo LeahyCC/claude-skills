@@ -155,7 +155,7 @@ FAIL. A group and one of its lints at the same priority. `cargo check` says noth
 ```toml
 [lints.clippy]
 pedantic = "warn"
-module_name_repetitions = "allow"
+missing_errors_doc = "allow"
 ```
 
 PASS. The group gets a lower priority than the single lints:
@@ -181,7 +181,7 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)'] }
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }
-module_name_repetitions = "allow"
+missing_errors_doc = "allow"
 
 [lints.rustdoc]
 broken_intra_doc_links = "deny"
@@ -318,9 +318,9 @@ fn parses_a_port() {
 }
 ```
 
-On 1.100.1 the key also covered helper functions in a `#[cfg(test)]` module and in a `tests/*.rs` file. Plain `cargo clippy` does not build tests, so lint with `--all-targets`. Cargo did not rerun Clippy after an edit to `clippy.toml` alone: change a source file to see the effect.
+The key also covers helper functions in a `#[cfg(test)]` module. Helpers in a `tests/*.rs` file are covered since Clippy 0.1.100, and only when the path starts with `tests/` from the workspace root. In a member crate (`crates/api/tests/x.rs`) they are still reported, and so they are on an older Clippy. Plain `cargo clippy` does not build tests, so lint with `--all-targets`. Cargo did not rerun Clippy after an edit to `clippy.toml` alone: change a source file to see the effect.
 
-Source: [Configuring Clippy](https://doc.rust-lang.org/stable/clippy/configuration.html), [Lint Configuration](https://doc.rust-lang.org/stable/clippy/lint_configuration.html)
+Source: [Configuring Clippy](https://doc.rust-lang.org/stable/clippy/configuration.html), [Lint Configuration](https://doc.rust-lang.org/stable/clippy/lint_configuration.html), [rust-clippy pull request 16786](https://github.com/rust-lang/rust-clippy/pull/16786)
 
 ## rustfmt
 

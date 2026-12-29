@@ -33,7 +33,7 @@ Source: [Rust Version](https://doc.rust-lang.org/stable/cargo/reference/rust-ver
 | `atty`, `is-terminal` | `std::io::IsTerminal` | 1.70 | |
 | `num_cpus::get()` | `std::thread::available_parallelism()` | 1.59 | Returns `io::Result<NonZero<usize>>`, an estimate of what the process may use. Not cached |
 | crossbeam scoped threads | `std::thread::scope` | 1.63 | |
-| `fs2`, `fd-lock` | `File::lock`, `lock_shared`, `try_lock`, `try_lock_shared`, `unlock` | 1.89 | The lock "may be advisory or mandatory", by platform |
+| `fs2`, `fd-lock` | `File::lock`, `lock_shared`, `try_lock`, `try_lock_shared`, `unlock` | 1.89 | The lock "may be advisory or mandatory", by platform. On Windows a file opened only for append cannot be locked: open it with `.read(true).append(true)` |
 | `os_pipe::pipe()` | `std::io::pipe()` | 1.87 | |
 | `dirs::home_dir()` for the home folder only | `std::env::home_dir()` | 1.87 | Deprecated from 1.29 to 1.86. The Windows fix landed in 1.85. Config and cache folders still need a crate |
 | `path-absolutize`, or `canonicalize` only to get an absolute path | `std::path::absolute` | 1.79 | Does not touch the filesystem or resolve symlinks |
@@ -45,7 +45,7 @@ Source: [Rust Version](https://doc.rust-lang.org/stable/cargo/reference/rust-ver
 | `drain_filter`, or `retain` that pushes to a side vector | `Vec::extract_if(range, pred)`, `HashMap::extract_if(pred)` | 1.87, 1.88 | `BTreeMap` needs 1.91. Nothing is removed unless the iterator is consumed |
 | `num-integer`, hand-written helpers | `abs_diff` 1.60, unsigned `div_ceil` 1.73, `isqrt` 1.84, `midpoint` 1.85 (signed 1.87), unsigned `is_multiple_of` 1.87 | see left | Signed `div_ceil` is unstable (E0658, feature `int_roundings`) |
 | A wrapper struct only to implement `Display` | `std::fmt::from_fn` | 1.93 | |
-| `scopeguard` for a simple cleanup | `std::mem::DropGuard` | 1.100 | |
+| `scopeguard` for a simple cleanup | `std::mem::DropGuard` | 1.100 | Bind it to a name such as `_guard`. `let _ = DropGuard::new(..)` runs the cleanup at once, and only 1.101 and newer reject it (`let_underscore_drop_guard`) |
 | `cfg-if` | `cfg_select!` | 1.95 | |
 | `assert!(matches!(..))`, the `assert_matches` crate | `assert_matches!` | 1.96 | Not in the prelude: `use std::assert_matches;` |
 | `cstr!`, `CStr::from_bytes_with_nul(b"hi\0")` | `c"hi"` | 1.77 | |
@@ -75,6 +75,8 @@ fn level(name: &str) -> Option<u8> {
     LEVELS.get(name).copied()
 }
 
+// Open `file` with `File::options().read(true).append(true)`. Without append, a second
+// writer starts at its own old position and overwrites the line, lock or no lock.
 fn append_line(file: &mut File, line: &str) -> io::Result<()> {
     file.lock()?;
     let written = writeln!(file, "{line}");
@@ -84,11 +86,15 @@ fn append_line(file: &mut File, line: &str) -> io::Result<()> {
 
 fn through_pipe(message: &[u8]) -> io::Result<Vec<u8>> {
     let (mut reader, mut writer) = io::pipe()?;
-    writer.write_all(message)?;
-    drop(writer);
-    let mut out = Vec::new();
-    reader.read_to_end(&mut out)?;
-    Ok(out)
+    std::thread::scope(|scope| {
+        // A write blocks while the pipe is full, so it needs its own thread. `move` drops
+        // `writer` when the thread ends, and that is what ends `read_to_end`.
+        let sent = scope.spawn(move || writer.write_all(message));
+        let mut out = Vec::new();
+        reader.read_to_end(&mut out)?;
+        sent.join().expect("write_all should not panic")?;
+        Ok(out)
+    })
 }
 ```
 
@@ -119,7 +125,7 @@ fn joined(parts: &[u32]) -> impl fmt::Display {
 }
 ```
 
-Source: [Rust release notes](https://doc.rust-lang.org/stable/releases.html), [LazyLock](https://doc.rust-lang.org/stable/std/sync/struct.LazyLock.html), [File](https://doc.rust-lang.org/stable/std/fs/struct.File.html), [available_parallelism](https://doc.rust-lang.org/stable/std/thread/fn.available_parallelism.html), [home_dir](https://doc.rust-lang.org/stable/std/env/fn.home_dir.html), [absolute](https://doc.rust-lang.org/stable/std/path/fn.absolute.html), [Vec](https://doc.rust-lang.org/stable/std/vec/struct.Vec.html)
+Source: [Rust release notes](https://doc.rust-lang.org/stable/releases.html), [LazyLock](https://doc.rust-lang.org/stable/std/sync/struct.LazyLock.html), [File](https://doc.rust-lang.org/stable/std/fs/struct.File.html), [available_parallelism](https://doc.rust-lang.org/stable/std/thread/fn.available_parallelism.html), [home_dir](https://doc.rust-lang.org/stable/std/env/fn.home_dir.html), [absolute](https://doc.rust-lang.org/stable/std/path/fn.absolute.html), [pipe](https://doc.rust-lang.org/stable/std/io/fn.pipe.html), [DropGuard](https://doc.rust-lang.org/stable/std/mem/struct.DropGuard.html), [Vec](https://doc.rust-lang.org/stable/std/vec/struct.Vec.html)
 
 ## Workarounds the language now covers
 
@@ -128,7 +134,7 @@ Source: [Rust release notes](https://doc.rust-lang.org/stable/releases.html), [L
 | `opt.map_or(false, f)` | `opt.is_some_and(f)` | 1.70 | Clippy flags the old form: `clippy::unnecessary_map_or` |
 | `opt.map_or(true, f)` | `opt.is_none_or(f)` | 1.82 | Same lint |
 | `std::i32::MAX`, `std::u8::MIN` | `i32::MAX`, `u8::MIN` | 1.43 | The old integer modules are deprecated since 1.99 and warn |
-| `n % d == 0` | `n.is_multiple_of(d)` | 1.87 | Unsigned only. `clippy::manual_is_multiple_of` |
+| `n % d == 0` | `n.is_multiple_of(d)` | 1.87 | Unsigned only. `clippy::manual_is_multiple_of` flags it. From 1.101 it leaves a literal divisor (`n % 2 == 0`) alone |
 | `if cond { Ok(()) } else { Err(e) }` | `cond.ok_or(e)`, `cond.ok_or_else(f)` | 1.98 | `ok_or` builds `e` every time |
 | `addr_of!(x)`, `addr_of_mut!(x)` | `&raw const x`, `&raw mut x` | 1.82 | |
 | `Infallible`, or an empty enum, for "cannot fail" | The never type `!` | 1.100 | `Infallible` is now an alias of `!`, so an `impl` for each is E0119 |
@@ -146,12 +152,12 @@ FAIL. Five old habits that compile on 1.100.1, each with a warning that names it
 ```rust
 use std::ffi::CStr;
 
-fn old(role: Option<&str>, n: u32) -> (bool, bool, bool, usize, i32) {
+fn old(role: Option<&str>, n: u32, step: u32) -> (bool, bool, bool, usize, i32) {
     let admin = role.map_or(false, |r| r == "admin");
-    let even = n % 2 == 0;
+    let aligned = n % step == 0;
     let c_name = CStr::from_bytes_with_nul(b"hello\0").is_ok();
     let zeros = std::iter::repeat(0).take(3).count();
-    (admin, even, c_name, zeros, std::i32::MAX)
+    (admin, aligned, c_name, zeros, std::i32::MAX)
 }
 ```
 
@@ -240,7 +246,7 @@ Source: [Cargo changelog](https://doc.rust-lang.org/nightly/cargo/CHANGELOG.html
 
 ## What std still does not cover
 
-These stay as crates on 1.100. Judgement: do not hand-roll them.
+These stay as crates on 1.101. Judgement: do not hand-roll them.
 
 - An async runtime. The Book: "Most languages that support async bundle a runtime, but Rust does not."
 - `async-trait`, or boxing by hand, when a trait with async methods is used as `dyn Trait`. See [async.md](./async.md).
