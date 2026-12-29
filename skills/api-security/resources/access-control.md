@@ -208,7 +208,7 @@ export async function deleteAllInactiveUsers() {
 
 ## Rule 5: Use Unpredictable IDs
 
-Sequential IDs (1, 2, 3...) make enumeration trivial. Use UUIDs or CUIDs.
+Sequential IDs (1, 2, 3...) make enumeration trivial. Use UUIDs or CUID2s.
 
 ```tsx
 // FAIL — sequential IDs are enumerable
@@ -221,7 +221,7 @@ const user = await db.insert(users).values({
 import { createId } from '@paralleldrive/cuid2'
 
 const user = await db.insert(users).values({
-  id: createId(),  // e.g., "clh3am1gf0000356789abcdef"
+  id: createId(),  // e.g., "xdc4mvrc5aec7d8tj7auwn0p"
   name: 'Alice',
 })
 ```
@@ -261,6 +261,7 @@ export async function GET(request: Request) {
     'Access-Control-Allow-Methods': 'GET, POST',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
+    Vary: 'Origin', // the answer depends on Origin, so a cache must not share it
   }
 
   // Only set Allow-Origin for allowed origins — omit entirely for others
@@ -310,8 +311,8 @@ grep -rln "'use server'" --include="*.ts" --include="*.tsx" | \
 # Route Handlers without auth checks
 find . -name "route.ts" -exec grep -L "getCurrentUser\|requireAdmin\|auth()" {} \;
 
-# Client-supplied IDs used directly in queries (potential BOLA)
-grep -rn "params\." --include="route.ts" | grep -v "getCurrentUser"
+# Route Handlers that take an ID from the URL. Check each one for ownership (potential BOLA)
+grep -rn "await params\|params\." --include="route.ts"
 
 # Wildcard CORS
 grep -rn "Access-Control-Allow-Origin.*\*" --include="*.ts"

@@ -114,7 +114,7 @@ import { z } from 'zod'
 const EnvSchema = z.object({
   DATABASE_URL: z.url(),
   AUTH_SECRET: z.string().min(32),
-  STRIPE_SECRET_KEY: z.string().startsWith('sk_'),
+  STRIPE_SECRET_KEY: z.string().regex(/^(sk|rk)_/), // rk_ keys have limited permissions. Prefer one
   STRIPE_WEBHOOK_SECRET: z.string().startsWith('whsec_'),
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 })
@@ -134,12 +134,18 @@ export const env = parsed.data // typed: env.AUTH_SECRET is a string
 // register() runs once per server instance and must finish before it serves requests.
 export async function register() {
   if (process.env.NEXT_RUNTIME === 'nodejs') {
-    await import('./lib/env') // throws here, so a bad deploy never takes traffic
+    try {
+      await import('./lib/env')
+    } catch (error) {
+      // A throw alone leaves `next start` running and answering 500, so exit.
+      console.error(error)
+      process.exit(1)
+    }
   }
 }
 ```
 
-Then import `env` from `@/lib/env` everywhere else, for example `new Stripe(env.STRIPE_SECRET_KEY)`. `z.object()` drops every variable not in the schema, so `env` holds only what you declared. Keep `NEXT_PUBLIC_` values out of this schema. Next.js inlines them into the client bundle at `next build`, and only where the code writes `process.env.NEXT_PUBLIC_NAME` in full.
+Then import `env` from `@/lib/env` everywhere else, for example `new Stripe(env.STRIPE_SECRET_KEY)`. `z.object()` drops every variable not in the schema, so `env` holds only what you declared. `next build` runs the top level of every route module, so a build also needs these variables when a route imports `env`. Keep `NEXT_PUBLIC_` values out of this schema. Next.js inlines them into the client bundle at `next build`, and only where the code writes `process.env.NEXT_PUBLIC_NAME` in full.
 
 ### .gitignore
 
@@ -160,15 +166,19 @@ Then import `env` from `@/lib/env` everywhere else, for example `new Stripe(env.
 Prevent secrets from leaking into git history:
 
 ```bash
+# Neither tool is on npm. `npx trufflehog` runs an unrelated package with the same name,
+# and `npx gitleaks` has nothing to run. Install the binaries: brew install trufflehog gitleaks
+
 # TruffleHog — scan for secrets in git history
-npx trufflehog git file://. --only-verified
+trufflehog git file://. --results=verified
 
 # Gitleaks — fast secret scanner
-gitleaks detect --source .
+# -m also reads merge commits, which git log skips by default
+gitleaks git . --log-opts="--full-history --all -m"
 
 # Pre-commit hook to prevent secret commits
 # .husky/pre-commit
-npx gitleaks protect --staged
+gitleaks git --pre-commit --staged --redact
 ```
 
 ### Vercel Environment Variables
@@ -178,9 +188,9 @@ npx gitleaks protect --staged
 vercel link
 vercel env pull .env.local
 
-# Add sensitive env vars via CLI
-vercel env add STRIPE_SECRET_KEY production
-vercel env add DATABASE_URL production preview
+# Add sensitive env vars via CLI (--environment needs Vercel CLI 64.6.0 or later)
+vercel env add STRIPE_SECRET_KEY --environment production
+vercel env add DATABASE_URL --environment production,preview
 
 # List current env vars
 vercel env ls
@@ -202,6 +212,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@<40-character SHA>  # release tag
+        with:
+          fetch-depth: 0  # the secret scan reads history. The default fetches one commit
 
       - name: Install dependencies (frozen lockfile)
         run: npm ci
@@ -210,7 +222,11 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Scan for secrets
-        run: npx gitleaks detect --source . --no-git
+        # v8.30.1, pinned by digest. -m also reads merge commits, which git log skips by default
+        run: >-
+          docker run --rm -v "$PWD:/repo"
+          ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --log-opts="--full-history --all -m"
 
       - name: Type check
         run: npx tsc --noEmit
@@ -223,7 +239,9 @@ jobs:
 
 | Check | Why |
 |-------|-----|
-| Frozen lockfile in CI (`npm ci`) | Prevents supply chain injection via modified lockfile |
+| Frozen lockfile in CI (`npm ci`) | Installs the exact versions in the lockfile you reviewed. It does not catch a bad lockfile, so review lockfile changes |
+| Block dependency install scripts | A `postinstall` runs with the CI job's secrets. npm 12 blocks them until you approve each one (`npm install-scripts approve <pkg>`). On npm 11, use `npm ci --ignore-scripts` |
+| Set `min-release-age=7` in `.npmrc` (days) | npm will not pick a version published in the last 7 days, so a bad release has time to be found. `npm ci`, and any install from an existing lockfile, do not check it, so set it where lockfiles are made. A security fix can be held back too: list that package in `min-release-age-exclude` |
 | Pin GitHub Actions to commit SHA | Prevents compromised action versions |
 | Audit dependencies in CI | Catches newly disclosed vulnerabilities |
 | Scan for secrets before deploy | Prevents secret leaks to production |
@@ -347,10 +365,10 @@ Sources: [Next multi-server key/build guidance](https://nextjs.org/docs/app/guid
 
 ```bash
 # Find hardcoded secrets
-grep -rn "sk_live\|sk_test\|password\s*=\s*['\"]" --include="*.ts" --include="*.tsx" --include="*.env" | grep -v node_modules
+grep -rn "[sr]k_live\|[sr]k_test\|password\s*=\s*['\"]" --include="*.ts" --include="*.tsx" --include=".env*" | grep -v node_modules
 
 # Find NEXT_PUBLIC_ vars that look like secrets
-grep -rn "NEXT_PUBLIC_.*SECRET\|NEXT_PUBLIC_.*KEY\|NEXT_PUBLIC_.*PASSWORD\|NEXT_PUBLIC_.*TOKEN" --include="*.ts" --include="*.env"
+grep -rn "NEXT_PUBLIC_.*SECRET\|NEXT_PUBLIC_.*KEY\|NEXT_PUBLIC_.*PASSWORD\|NEXT_PUBLIC_.*TOKEN" --include="*.ts" --include=".env*"
 
 # Find unvalidated third-party API responses
 grep -rn "await.*fetch\|axios\.\(get\|post\)" --include="*.ts" -A5 | grep -v "safeParse\|parse(\|Schema\|validate"
@@ -365,6 +383,9 @@ find . -name "route.ts" -path "*/api/*" | sort
 - [OWASP API10:2023 — Unsafe Consumption of APIs](https://api-security.owasp.org/editions/2023/en/0xaa-unsafe-consumption-of-apis/)
 - [OWASP A03:2025 — Software Supply Chain Failures](https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/)
 - [OWASP A08:2025 — Software or Data Integrity Failures](https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/)
+- [Gitleaks](https://github.com/gitleaks/gitleaks) and [TruffleHog](https://github.com/trufflesecurity/trufflehog)
+- [npm 12: `allowScripts`](https://docs.npmjs.com/cli/v12/using-npm/config)
+- [Stripe API keys](https://docs.stripe.com/keys) and [Vercel `env`](https://vercel.com/docs/cli/env)
 - [Socket.dev — Supply Chain Security](https://socket.dev/)
 - [npm audit](https://docs.npmjs.com/cli/v11/commands/npm-audit/) and [pnpm audit](https://pnpm.io/cli/audit)
 - [Next.js instrumentation `register`](https://nextjs.org/docs/app/guides/instrumentation)

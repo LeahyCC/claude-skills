@@ -76,6 +76,8 @@ export async function readCappedForm(request: Request, limit: number): Promise<F
 }
 ```
 
+When `proxy.ts` runs for a path, Next.js 16 keeps only the first 10 MB of the request body and passes the cut body on with no error to the client. With no `matcher`, that is every path. For a larger limit, leave the upload route out of the `matcher`, or raise `experimental.proxyClientMaxBodySize`.
+
 Then check `file.size` per file, and cap the number of files per request. Rate limit uploads per user with `uploadLimiter` from [Rate Limiting](rate-limiting.md). A presigned direct-to-storage upload needs its own size condition in the signature, set by your storage provider's API.
 
 ## Type From the Bytes, Not the Name
@@ -243,6 +245,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 }
 ```
 
+S3 cannot set `X-Content-Type-Options` from a presigned URL. It only overrides the content type, disposition, encoding, language, expiry and cache headers. There, set `nosniff` on the CDN in front of the bucket.
+
 Look up files by an ID you issued, never by a path the client sends. Path checks for anything that must read from disk are in [Input Validation](input-validation.md#path-traversal-prevention).
 
 ## Audit Patterns
@@ -270,6 +274,8 @@ grep -rn "new Response(" --include="route.ts" | grep -v "nosniff\|Content-Dispos
 - [OWASP API4:2023 Unrestricted Resource Consumption](https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption/)
 - [OWASP A06:2025 Insecure Design](https://top10.owasp.org/2025/A06_2025-Insecure_Design/)
 - [Next.js `serverActions.bodySizeLimit`](https://nextjs.org/docs/app/api-reference/config/next-config-js/serverActions#bodysizelimit)
+- [Next.js `proxyClientMaxBodySize`](https://nextjs.org/docs/app/api-reference/config/next-config-js/proxyClientMaxBodySize)
+- [Amazon S3 GetObject: response header overrides](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html)
 - [MDN Content-Disposition](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Disposition)
 - [MDN X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options)
 - [MDN SVG `<script>`](https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Element/script)

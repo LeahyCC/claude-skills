@@ -178,22 +178,29 @@ In development, `script-src` also needs `'unsafe-eval'`.
 ### CSP for Common Third-Party Services
 
 ```
-# Analytics
-script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com;
-img-src 'self' https://www.google-analytics.com;
+# Google Analytics 4 (more hosts with Google Signals or Ads)
+script-src 'self' https://www.googletagmanager.com;
+img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com;
+connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com;
 
-# Stripe
-script-src 'self' https://js.stripe.com;
-frame-src https://js.stripe.com;
+# Stripe.js and Elements (hooks.stripe.com is for 3D Secure)
+script-src 'self' https://*.js.stripe.com https://js.stripe.com;
+frame-src https://*.js.stripe.com https://js.stripe.com https://hooks.stripe.com;
+connect-src 'self' https://api.stripe.com;
 
-# Vercel Analytics
+# Vercel Analytics: same origin in production. This host is for development only
 script-src 'self' https://va.vercel-scripts.com;
 
-# Clerk Auth
-script-src 'self' https://*.clerk.accounts.dev;
-connect-src 'self' https://*.clerk.accounts.dev;
+# Clerk Auth (your Frontend API URL, for example https://clerk.example.com)
+script-src 'self' https://YOUR_FRONTEND_API_URL https://challenges.cloudflare.com https://*.protect.clerk.com;
+connect-src 'self' https://YOUR_FRONTEND_API_URL https://*.protect.clerk.com:*;
 img-src 'self' https://img.clerk.com;
+worker-src 'self' blob:;
+style-src 'self' 'unsafe-inline';
+frame-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com;
 ```
+
+These are the hosts to add, not whole policies. Your app still needs its own script rule from the approaches above. Vendors change their lists, so check the vendor page: [Google](https://developers.google.com/tag-platform/security/guides/csp), [Stripe](https://docs.stripe.com/security/guide), [Clerk](https://clerk.com/docs/guides/secure/best-practices/csp-headers).
 
 ## CORS Configuration
 
@@ -224,6 +231,7 @@ export async function OPTIONS(request: Request) {
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE',
     'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
   }
 
   // Only set Allow-Origin for allowed origins — omit entirely for others
@@ -237,7 +245,8 @@ export async function OPTIONS(request: Request) {
 export async function GET(request: Request) {
   const origin = request.headers.get('origin') ?? ''
 
-  const headers: HeadersInit = {}
+  // The answer depends on Origin, so a cache must not share it between sites.
+  const headers: HeadersInit = { Vary: 'Origin' }
   if (ALLOWED_ORIGINS.has(origin)) {
     headers['Access-Control-Allow-Origin'] = origin
   }
@@ -337,6 +346,9 @@ cookieStore.set('__Host-session', token, {
   sameSite: 'lax',
   path: '/',
 })
+
+// Delete it with the same flags. delete('__Host-session') sends no Secure, so the browser keeps the cookie.
+cookieStore.delete({ name: '__Host-session', path: '/', secure: true })
 ```
 
 `SameSite` is defence in depth, not the fix. `Lax` still sends the cookie on a top-level GET from another site, and "site" means the registrable domain, so every subdomain counts as same-site. Keep the origin checks above.

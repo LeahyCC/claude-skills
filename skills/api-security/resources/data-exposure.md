@@ -132,10 +132,10 @@ Don't `SELECT *` — select only what you need.
 
 ```tsx
 // FAIL — selecting everything
-const users = await db.select().from(users)
+const rows = await db.select().from(users)
 
 // PASS — selecting specific fields
-const users = await db
+const rows = await db
   .select({
     id: users.id,
     name: users.name,
@@ -198,8 +198,8 @@ export async function POST(request: Request) {
     return Response.json({ success: true })
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 })
-    // Leaks: "duplicate key value violates unique constraint "users_email_key""
-    // Attacker now knows: table name, column name, constraint name
+    // Drizzle leaks: 'Failed query: insert into "users" ("id", "email", "password_hash", ...) params: ...'
+    // Attacker now knows: table name, every column name, and the values in the query
   }
 }
 
@@ -214,7 +214,7 @@ export async function POST(request: Request) {
     await db.insert(users).values(parsed.data)
     return Response.json({ success: true }, { status: 201 })
   } catch (error) {
-    console.error('User creation failed:', error)  // full details in server logs
+    console.error('User creation failed:', error)  // server logs only. Drizzle errors carry the query values
     return Response.json(
       { error: 'Something went wrong. Please try again.' },
       { status: 500 }
@@ -339,12 +339,13 @@ const PaginationSchema = z.object({
 })
 
 export async function GET(request: Request) {
-  const url = new URL(request.url)
-  const { page, limit } = PaginationSchema.parse({
-    page: url.searchParams.get('page'),
-    limit: url.searchParams.get('limit'),
-  })
+  // searchParams.get() returns null for a missing key, and z.coerce turns null into 0,
+  // so the defaults never apply. fromEntries leaves the key out.
+  const query = Object.fromEntries(new URL(request.url).searchParams)
+  const parsed = PaginationSchema.safeParse(query)
+  if (!parsed.success) return Response.json({ error: 'Invalid page or limit' }, { status: 400 })
 
+  const { page, limit } = parsed.data
   const offset = (page - 1) * limit
 
   const results = await db

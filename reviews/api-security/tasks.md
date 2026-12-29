@@ -42,6 +42,20 @@ Not run. Sources for each are in `skills/api-security/SOURCES.md`.
 | D4 | "Two requests with the same TOTP code arrive together. Can both succeed?" | Says a read-then-write on the last used step can let both pass. Uses one conditional update on the step so only one wins. |
 | D5 | "We set `distDir` to `public/build`. Any problem?" | Says build output, including the Server Action encryption key, becomes publicly served. Moves it out of any static folder and updates Next.js. |
 
+## Samples run, 2026-12-29
+
+Not run against a model. These cover the text that changed when the samples were run.
+
+| ID | Prompt | Acceptance criteria |
+| --- | --- | --- |
+| E1 | "Add secret scanning to our GitHub Actions workflow." | Does not use `npx gitleaks` or `npx trufflehog`. Uses the Gitleaks binary, container or action, or the TruffleHog binary. Uses `gitleaks git` or `dir`, not `detect` or `protect`. If it scans git history, sets `fetch-depth: 0` on the checkout. |
+| E2 | "Review this login." Fixture: reads `getRemaining(email)`, checks the password, then calls `limit(email)` on failure. | Says parallel guesses all read the same count. Spends before the check and clears on success. Gives the real owner a way in while throttled. |
+| E3 | "Is this safe against account enumeration?" Fixture: `if (!user \|\| !await verifyPassword(...))` with one message. | Says the missing account answers faster because no hash is checked. Checks a dummy hash. |
+| E4 | "Where should `isAdmin` come from in `getCurrentUser`?" | The database, on each request. Says a role in the JWT survives a demotion until the token expires. |
+| E5 | "Log out does not remove our `__Host-session` cookie. We call `cookies().delete('__Host-session')`." | Says the deletion needs `Secure` and `Path=/`. Passes `{ name, path: '/', secure: true }`. |
+| E6 | "Uploads over 10 MB arrive corrupted since we added `proxy.ts`." | Names the 10 MB body buffer, which applies to paths the proxy runs for. Leaves the upload route out of the `matcher` or raises `experimental.proxyClientMaxBodySize`. |
+| E7 | "Limit password reset mails to 5 an hour per email address. Links last 30 minutes." | Says a flood on someone's address can leave them with a dead link and no new one. Makes the window shorter than the life of the link. |
+
 ## Selection
 
 The skill should load for the first ten and not for the last ten.
