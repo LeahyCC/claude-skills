@@ -16,7 +16,7 @@ Every claim was listed and checked against its source or by running it, and ever
 | async.md: `waitFor` rule 2 | REVISE | "The timeout grows with each" was wrong. The timeout is one 1000 ms budget for the callback: two assertions, the second impossible, took 1016 ms. | [Async Methods](https://testing-library.com/docs/dom-testing-library/api-async), probe below |
 | user-events.md: upload example | REVISE | The test could not fail. With no `multiple`, `upload` keeps only the first file, which was the PNG, so it passed with `applyAccept: false` and with no `accept` at all. It now has `multiple` and fails when the filter is off. | Probe below |
 | user-events.md: `user.click` | REVISE | It said `user.click` skips an element with `pointer-events: none`. It rejects, as the later section and its example say. | Runnable example |
-| user-events.md: form example | REVISE | `FormEvent` is marked `@deprecated` in `@types/react` 19.3.4. Now `SubmitEvent`, which `onSubmit` is typed with. | `@types/react` 19.3.4 `index.d.ts` |
+| user-events.md: form example | REVISE | `FormEvent` is marked `@deprecated` in `@types/react` 19.3.4. Now `SubmitEvent`, which `onSubmit` is typed with. It is missing up to `@types/react` 19.2.9 (`TS2305`) and present from 19.2.10, so the file says to use `FormEvent` on older types. | `@types/react` `index.d.ts`, `tsc` on versions from 18.3.27 to 19.3.4 |
 | queries.md: second FAIL line | REVISE | The comment said `not.toBeNull()` passes with no match. It fails with no match and passes with one. | Probe below |
 | network-and-mocks.md: `vi.mock` factory | REVISE, ADD | A missing export throws `No "x" export is defined on the ... mock`. It is not `undefined`. Added that Vitest 5 throws on `vi.mock` inside a test, hook or `describe`; before 5 it only warned. | Probe below, [Vitest migration guide](https://vitest.dev/guide/migration) |
 | network-and-mocks.md: `resetAllMocks` row | REVISE | A reset spy calls the original again. | [mockReset](https://vitest.dev/api/mock#mockreset), probe below |
@@ -26,7 +26,7 @@ Every claim was listed and checked against its source or by running it, and ever
 | setup.md and SKILL.md: missing observers | REVISE | `new ResizeObserver()` throws `ReferenceError: ResizeObserver is not defined`, not `is not a function`. | Probe below |
 | setup.md: `@/` imports | ADD | Vite 8 has `resolve.tsconfigPaths` and prints a notice when it sees `vite-tsconfig-paths`. The Next.js guide still uses the plugin. Both resolve the alias. | [Vite shared options](https://vite.dev/config/shared-options#resolve-tsconfigpaths), probe below |
 | setup.md: browser mode row | ADD | Vitest 5 made browser `toHaveTextContent` a full match with no regex, added `toMatchTextContent`, and made locators exact. A test moved from jsdom with `/saved/i` fails. | [Vitest migration guide](https://vitest.dev/guide/migration), probe below |
-| setup.md: packages, CI job comment | ADD, REVISE | npm 10 no longer crashes on this stack. It crashes when `vitest` is older than the newest release, which includes any Vitest 4. The job stays on Node 26 so that a new Vitest release does not break it. | npm matrix below, [npm/cli 9787](https://github.com/npm/cli/issues/9787) |
+| setup.md: packages, CI job comment | ADD, REVISE | npm 10 no longer crashes on this stack. npm before 11.6.0 crashes when `vitest` resolves to 4.1 or later but not the newest release. The job stays on Node 26 so that a new Vitest release does not break it. | [npm and Vitest versions](#npm-and-vitest-versions), [npm/cli 9787](https://github.com/npm/cli/issues/9787) |
 | Everything else | KEEP | 122 claims listed: 97 right, 16 wrong, 6 out of date or missing a change, 3 could not be checked. MSW 3.0.12 and 3.0.13 and `@vitejs/plugin-react` 6.4.0 change nothing in the skill. | [MSW releases](https://github.com/mswjs/msw/releases), [plugin-react releases](https://github.com/vitejs/vite-plugin-react/releases) |
 
 ## Review record, 2026-12-17
@@ -77,7 +77,7 @@ Newest stack above, plus `next` 16.5.3, `@types/react` 19.3.4, TypeScript 7.1.2 
 - Act flag: a `setState` from a 20 ms timer after `render` logged nothing with the old setup file. It logged `not wrapped in act` with the flag set, and with `globals: true`. All 22 tests pass all three ways.
 - Fake timers: every cell of the table in [async.md](./resources/async.md#fake-timers-in-vitest) re-run, same results. `vi.setTimerTickMode('nextTimerAsync')` also stops the hang, but it fires the timers under test on its own, so the skill does not recommend it. It came in Vitest 4.1, not 5.1 as this file used to say.
 - MSW 3.0.13: the old option name let a request reach the socket (`ECONNREFUSED`). `onUnhandledFrame: 'error'`, `resetHandlers`, the relative URL, the `null` cookie header and `delay` under a fake clock all behave as written.
-- npm 10.9.9 and 10.9.11 install Vitest 5.1.2 and crash with `edgesOut` on 5.1.1. 10.9.9 also crashes on 5.1.0, 5.0.5 and 4.1.12, with or without the rest of the stack. npm 11.21.3 and 12.2.3 install 5.1.1. Node 22.24.0 ships npm 10.9.9.
+- npm: see [npm and Vitest versions](#npm-and-vitest-versions).
 - Browser mode: Vitest 5.1.2, `vitest-browser-react` 2.3.0, Chromium. `render` returns a promise and clicks are trusted events. `toHaveTextContent` failed on part of the text and on a regex, `toMatchTextContent` passed.
 - `@typescript-eslint/no-floating-promises` (typescript-eslint 8.79.0, TypeScript 6.0.3) flags an unawaited `user.click`.
 
@@ -86,6 +86,27 @@ Not checked:
 - That `happy-dom` starts faster and covers less than jsdom, and that browser mode is slower. That needs a benchmark on a large suite. On `happy-dom` 21.0.4 the MSW example failed, which fits the advice to run the suite on both.
 - The prompts in [tasks.md](../../reviews/react-testing/tasks.md). They need model runs.
 - macOS and Linux, beyond the CI job.
+
+### npm and Vitest versions
+
+`npm install` in an empty folder on 2026-12-29, when 5.1.2 was the newest Vitest. "Crash" is `Cannot read properties of null (reading 'edgesOut')`.
+
+| npm | Installs | Crashes |
+| --- | --- | --- |
+| 10.9.9 | 3.2.4, 4.0.0, 4.0.18, 5.1.2 | 4.1.0, 4.1.12, 5.0.0, 5.0.5, 5.1.0, 5.1.1, 5.2.0-beta.3 |
+| 10.9.11 | 5.1.2 | 5.1.1 |
+| 11.0.0, 11.3.0, 11.5.1 | 5.1.2 | 4.1.12, 5.1.1 |
+| 11.5.2 | 4.0.18, 5.1.2 | 4.1.12, 5.1.1 |
+| 11.6.0 | 4.1.12, 5.0.5, 5.1.1, 5.1.2, 5.2.0-beta.3 | none |
+| 11.20.0 | 4.1.12, 5.1.1, 5.1.2 | none |
+| 11.21.3 | 4.1.12, 5.1.1, 5.1.2 | none |
+| 12.2.3 | 5.1.1, 5.1.2 | none |
+
+- 4.0.18 is the last 4.0 release and 4.1.0 is the next one, so the crash starts at 4.1.
+- A range counts by what it resolves to. On npm 10.9.9 `^4.0.0` crashes (4.1.12), and `~4.0.0` and `^5.0.0` install.
+- On npm 11.6.0 the package list in setup.md installs with Vitest 5.0.5 and 4.1.12, and so do 5.1.1 with `coverage-v8` and `ui`, and a 5.0.5 lockfile bumped to 5.1.1.
+- Comments on [npm/cli 9787](https://github.com/npm/cli/issues/9787) also put the fix in 11.6.0.
+- From the [Node release index](https://nodejs.org/dist/index.json): Node 22.24.0 ships npm 10.9.9, 24.0 to 24.7 ship 11.3.0 to 11.5.1, 24.8 ships 11.6.0, and 26.0 ships 11.12.1.
 
 ## Probes, 2026-12-17
 

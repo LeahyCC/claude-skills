@@ -100,9 +100,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # Node 22 bundles npm 10, whose peer resolver crashes ("Cannot read properties of
-      # null (reading 'edgesOut')") when the pinned Vitest is older than the newest release.
-      # It installs this stack today and is likely to fail on the next Vitest release. Node 26
-      # bundles npm 11, which does not crash (skills/react-testing/SOURCES.md).
+      # null (reading 'edgesOut')") when the pinned Vitest is 4.1 or later but not the newest
+      # release. It installs this stack today and is likely to fail on the next Vitest release.
+      # Node 26 bundles npm 11.6 or later, which does not crash (skills/react-testing/SOURCES.md).
       - uses: actions/setup-node@v7
         with:
           node-version: 26

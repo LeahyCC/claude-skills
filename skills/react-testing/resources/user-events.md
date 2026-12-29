@@ -120,6 +120,7 @@ test('submits what the user entered', async () => {
 })
 ```
 
+- `SubmitEvent` needs `@types/react` 19.2.10 or later. On older types use `FormEvent`.
 - `user.type` clicks the element first, then types. `user.clear` empties it. To replace a value, `clear` then `type`.
 - `selectOptions` accepts the option's value or its visible text.
 - Assert what leaves the component (the submitted data, the request, the new screen), not the internal state that produced it.

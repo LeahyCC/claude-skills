@@ -24,7 +24,7 @@ npm install -D vitest @vitejs/plugin-react jsdom @testing-library/react @testing
 - jest-dom 8 supports Vitest 5 and later only. On Vitest 4 or earlier, stay on jest-dom 7 and upgrade the two together.
 - Vitest 5 needs Node 22 and Vite 6.4 or later. jsdom 31 needs Node 22.22.2, 24.15, or 26 and later.
 - `@vitejs/plugin-react` 6 needs Vite 8. On Vite 6 or 7, use `@vitejs/plugin-react` 5.
-- npm 10, which ships with Node 22, crashes on `npm install` (`Cannot read properties of null (reading 'edgesOut')`) when `vitest` resolves to a release older than the newest, Vitest 4 included. npm 11 and later install it.
+- Use npm 11.6 or later. Older npm, including the npm 10 that ships with Node 22, can crash on `npm install` with `Cannot read properties of null (reading 'edgesOut')`, depending on the Vitest version. The versions tested are in [SOURCES.md](../SOURCES.md#npm-and-vitest-versions).
 
 ## vitest.config.ts
 
