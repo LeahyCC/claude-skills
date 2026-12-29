@@ -60,15 +60,15 @@ A README section as AI tends to write it, then the same facts after the cut ladd
 
 ```
 cut      "Introduction" heading and welcome        said nothing
-cut      importance claims (no source)             rungs 1, sound: borrowed authority
-cut      last paragraph                            repeated line 1 word for word
+cut      importance claims (no source)             rung 1, sound: borrowed authority
+cut      last paragraph                            its one fact became line 1
 picture  the architecture paragraph                became the 4 box flow
 moved    nothing                                   no layer 5 needed
 kept     install, the working example, the limit   the never cut list
 words    257 -> 34, code not counted
 ```
 
-The word counts and the "no facts added" claim come from `scripts/check-trim.mjs`, run on these two versions.
+The word counts come from `scripts/check-trim.mjs`, run on these two versions. It found no new number, code or link.
 
 Layers check: 1 is line one. 2 is the flow. 3 is "Run it", example first. 4 is "Limits". 5 dropped, nothing needs it.
 

@@ -26,6 +26,7 @@ Notes:
 
 - API reference is the one type where layer 5 is the point. Keep layers 1 to 3 to one screen, then let the reference run.
 - An ADR with no layer 4 is not finished. A choice with no cost listed was not a choice.
+- An ADR also needs a status: proposed, accepted, deprecated or superseded. When a later choice replaces it, keep the old ADR, mark it superseded, and link the new one. Do not rewrite it to match.
 - A README layer 3 that needs layer 5 to work is broken. Move the missing step up.
 
 ## Skeleton

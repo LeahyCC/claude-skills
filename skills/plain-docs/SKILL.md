@@ -32,7 +32,7 @@ Sources checked: [SOURCES.md](SOURCES.md)
 
 ## The shape
 
-Every doc, every type, same order. Only layer 3 changes by type.
+Every doc, every type, same order. What goes in each layer changes by type.
 
 ```
 1 FOUNDATION   Why this exists, what problem it solves. 1 to 2 lines.
@@ -74,7 +74,7 @@ Point it at a file. It changes prose only. Code, links, headings it must keep, a
    node <this skill's folder>/scripts/check-trim.mjs /tmp/before.md docs/setup.md
    ```
 
-   It fails on a number, code block, inline code or outside link the original did not have. It lists what went missing and every limit or warning that was cut or reworded. It cannot tell that a reworded sentence changed meaning, so read those yourself: "may" stays "may", "do not" stays "do not".
+   The script is a net with holes, not proof that a trim is safe. It fails on a number, code block, inline code or outside link the original did not have, and on a link that now goes somewhere else. It lists what went missing, sentences with a limit or warning word ("not", "may", "at least") that were cut, added or reworded, and words the original never used. It says nothing about some changes, such as steps in a new order, and cannot tell that a reworded sentence changed meaning, so read both versions yourself: "may" stays "may", "do not" stays "do not".
 4. Report at the end: what was cut, what was moved to layer 5, word count before and after.
 
 Never invent a fact to fill a gap. Cut the sentence, or leave it marked `<needs: ...>`.
