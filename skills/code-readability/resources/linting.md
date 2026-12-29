@@ -1,6 +1,6 @@
 # Linting, tuned balanced
 
-A linter can catch the mechanical half of readability — a bare literal, an unused variable, depth past a ceiling — so human review can spend itself on whether the name is true. Tuned wrong, the same linter produces warning fatigue and gets switched off. This file is the balanced tuning: loud about meaning, quiet about most of the exempt cases in [magic-numbers.md](./magic-numbers.md). The ones it still flags are listed under the config.
+A linter can catch the mechanical half of readability (a bare literal, an unused variable, depth past a ceiling) so human review can spend itself on whether the name is true. Tuned wrong, the same linter produces warning fatigue and gets switched off. This file is the balanced tuning: loud about meaning, quiet about most of the exempt cases in [magic-numbers.md](./magic-numbers.md). The ones it still flags are listed under the config.
 
 Sources are in [SOURCES.md](../SOURCES.md).
 
@@ -22,8 +22,8 @@ import tseslint from 'typescript-eslint'
 
 export default [
   {
-    files: ['src/**/*.{js,ts,tsx}'],
-    ignores: ['**/*.{test,spec}.*'], // fixtures and expected values are exempt
+    files: ['src/**/*.{js,jsx,ts,tsx}'],
+    ignores: ['**/*.{test,spec}.*', '**/__tests__/**', '**/fixtures/**'], // tests are exempt: match your own folders
     languageOptions: { parser: tseslint.parser },
     plugins: { '@typescript-eslint': tseslint.plugin },
     rules: {
@@ -57,9 +57,9 @@ Why these settings, option by option:
 Known limits, stated honestly: the rule cannot judge whether a name is true, and it flags these, which a human would pass:
 
 - A one-off literal in a formula (`width / 2`).
-- The parts of a computed constant (`const MAX_UPLOAD_BYTES = 10 * 1024 * 1024`). If you have many, add the unit factors you use (`60`, `1000`, `1024`) to `ignore`. The cost is that a bare `sleep(1000)` then passes too.
+- The parts of a computed constant (`const MAX_UPLOAD_BYTES = 10 * 1024 * 1024`). If you have many, add the unit factors you use (`60`, `1000`, `1024`) to `ignore`. That quiets the factors only: any other number (`10` here, `24` in `24 * 60 * 60 * 1000`) is still flagged, so disable that line with a reason. The cost is that a bare `sleep(1000)` then passes too.
 - Numbers in an array literal (`[5, 10, 25]`).
-- `const PORT = 22 as const`. Drop the `as const`: a `const` number already has the literal type `22`.
+- `const PORT = 22 as const`. Drop the `as const`: a `const` number already has the literal type `22`. Keep it, and disable the line, if a copy has to stay `22`: without it, `{ port: PORT }` and `let port = PORT` widen to `number`.
 - A literal explained by a unit-and-why comment. The rule does not read comments, so put that text after the `--` of the disable.
 
 Inline-disable the rest one at a time with the reason on the same line (`// eslint-disable-next-line @typescript-eslint/no-magic-numbers -- halving finds the centre`), never with a file-level disable.
