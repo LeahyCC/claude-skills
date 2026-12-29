@@ -51,9 +51,9 @@
 // Nothing here is silent: a rust fence the parser does not understand, a
 // marker with no block, and a run that finds no blocks all fail.
 //
-// RUST_TOOLCHAIN picks the toolchain (default 1.100.1, run as
-// `cargo +1.100.1`); set it to an empty string to use whatever `cargo` is on
-// PATH.
+// RUST_TOOLCHAIN picks the toolchain (default 1.101.0, run as
+// `cargo +1.101.0`, which rustup downloads if it is missing); set it to one you
+// have, or to an empty string to use whatever `cargo` is on PATH.
 
 import { execFileSync, spawnSync } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -62,7 +62,7 @@ import { basename, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const SKILL_NAME = 'rust-correctness'
-const DEFAULT_TOOLCHAIN = '1.100.1'
+const DEFAULT_TOOLCHAIN = '1.101.0'
 const EDITIONS = ['2024', '2021']
 // Lints a sample trips only because it is a sample.
 const SAMPLE_ALLOWS = ['dead_code', 'unused_variables']

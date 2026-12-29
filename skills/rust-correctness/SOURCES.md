@@ -19,7 +19,8 @@ Checked on 2026-12-19 and 2026-12-20, and again on 2026-12-29 against Rust 1.101
 
 | What | Version checked | How |
 | --- | --- | --- |
-| `rustc` | 1.100.1 (20ddd0171 2026-11-25) | `rustc +1.100.1 --version`, 2026-12-20. The pinned toolchain for every sample, and for every run unless its row names another. |
+| `rustc` | 1.101.0 (4fe83d837 2026-12-22) | The pinned toolchain for every sample since 2026-12-29. The samples are compiled on it in CI. It is not installed on the machine the runs were done on. |
+| `rustc` for the runs | 1.100.1 (20ddd0171 2026-11-25) | `rustc +1.100.1 --version`, 2026-12-20. The toolchain for every run unless its row names another, and the pin for the samples until 2026-12-29. |
 | Rust 1.100.1 release date | 2026-11-27 | The heading "Version 1.100.1 (2026-11-27)" in the [Rust release notes](https://doc.rust-lang.org/stable/releases.html#version-11001-2026-11-27), opened 2026-12-20 |
 | Newest stable Rust | 1.101.0, released 2026-12-24 | The [release notes](https://doc.rust-lang.org/stable/releases.html), opened 2026-12-29. Not installed and not run. Its notes, the Cargo 1.101 changelog and parts of its Clippy source were read. The samples were run on 1.100.1 and on the nightly below, one on each side of it. |
 | Nightly | rustc 1.102.0-nightly (995a63205 2026-12-14), Clippy 0.1.102 | `rustc +nightly --version`, 2026-12-29. Already installed. |
@@ -35,7 +36,7 @@ Checked on 2026-12-19 and 2026-12-20, and again on 2026-12-29 against Rust 1.101
 | rustup | 1.29.4 (373310ae7 2026-12-15) | `rustup --version`. The automatic toolchain download described in verification.md was observed on this version. |
 | serde | 1.0.230 | The lockfile of the scratch crate used for the derive run in names-and-paths.md. It is not in the checker project. |
 | Older toolchain | rustc 1.98.1 (48a229cea 2026-09-01), cargo 1.98.1 (797e8a9bc 2026-08-05) | `rustc +1.98.1 --version`. Used to compare: an unknown type is E0425 there too (names-and-paths.md), `!` as a type is E0658 before 1.100 (errors-and-panics.md), Cargo 1.98.1 rejects an inherited `default-features = false` override (edition-2024.md), a `rust-toolchain.toml` with `channel = "1.98.1"` switches `cargo --version` (toolchain-and-lints.md), and `--no-capture` is accepted there (testing.md). |
-| Stable toolchain with `rust-docs` | rustc 1.100.0 (0ef1bc386 2026-11-09) | `rustc +stable --version`. The pinned 1.100.1 install has no `rust-docs` component. std and Reference pages were also read from the `rust-docs` copy of this toolchain, and `rustup doc --path` was run on it. |
+| Stable toolchain with `rust-docs` | rustc 1.100.0 (0ef1bc386 2026-11-09) | `rustc +stable --version`. The 1.100.1 install has no `rust-docs` component. std and Reference pages were also read from the `rust-docs` copy of this toolchain, and `rustup doc --path` was run on it. |
 | Host | x86_64-pc-windows-msvc, Windows 11, Git Bash | `rustc +1.100.1 -vV` (the `host:` line), 2026-12-20 |
 
 ## Trust order
@@ -498,7 +499,7 @@ Not verified, or shown only by a run:
 - The wording "perhaps two different versions of crate are being used", common in older material, could not be reproduced, and the string is not in the 1.100.1 compiler. The file describes the note that 1.100.1 prints.
 - `cargo info` picking the locked version is observed, not documented. The page only says it selects by MSRV. With tokio locked at 1.53.4 it printed `version: 1.53.4 (latest 1.55.1)` (2026-12-29).
 - Not sampled in the file or the probes: E0761, the multi-version note and feature-gated items (they need more than one file or crate). All are runs.
-- `rustup doc --path` could not be run on the pinned 1.100.1 toolchain because it has no `rust-docs` component, and nothing was installed for this work. It was run on stable 1.100.0.
+- `rustup doc --path` could not be run on the 1.100.1 toolchain because it has no `rust-docs` component, and nothing was installed for this work. It was run on stable 1.100.0.
 - The `text` blocks are real output with paths shortened and gutter lines removed.
 - The serde derive message was recorded once, with serde 1.0.230. serde is not in the checker project, so no block compiles it.
 

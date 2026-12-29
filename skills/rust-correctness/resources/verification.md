@@ -143,7 +143,7 @@ Source: [cargo test](https://doc.rust-lang.org/stable/cargo/commands/cargo-test.
 Run each one only if the tool is already installed. Never install a tool without asking. If it is missing, write "skipped, not installed" in the report. `cargo fmt`, `cargo clippy` and `cargo miri` are optional components of the Rust toolchain. The rest are separate projects.
 
 ```bash
-cargo --list | grep -E '^ +(nextest|semver-checks|deny|audit)( |$)'
+cargo --color never --list | grep -E '^ +(nextest|semver-checks|deny|audit)( |$)'
 RUSTUP_AUTO_INSTALL=0 rustup toolchain list                                   # is a nightly in the list?
 RUSTUP_AUTO_INSTALL=0 rustup component list --toolchain nightly --installed   # only if it is: look for miri
 ```
@@ -161,17 +161,18 @@ Source: [cargo miri](https://doc.rust-lang.org/stable/cargo/commands/cargo-miri.
 
 ## Stub sweep
 
-This is the one sweep over your own diff. It reads every line the diff adds or removes: tracked files against `BASE`, committed or not, and files git does not track yet. Each hit prints as `file:line: text`, and a clean diff prints nothing. It uses `git`, a POSIX shell and POSIX `awk`, so it runs in Git Bash and on macOS and Linux. The options on `git diff` undo personal git settings: with an external diff tool or forced colour, a sweep without them prints nothing and looks clean. Run the block as one command, because shell functions do not survive from one tool call to the next.
+This is the one sweep over your own diff. It reads every line the diff adds or removes: tracked files against `BASE`, committed or not, and files git does not track yet. Each hit prints as `file:line: text`, with the path from the repository root, and a clean diff prints nothing. It uses `git`, a POSIX shell and POSIX `awk`, so it runs in Git Bash and on macOS and Linux. The options on `git diff` undo git settings such as an external diff tool, a `textconv` driver, forced colour or a `-diff` attribute. Without them the sweep prints nothing and looks clean. Run the block as one command, because shell functions do not survive from one tool call to the next.
 
 ```bash
 BASE=HEAD   # or the commit you started from, if you have committed since
-plain_diff() { git -c core.quotePath=false diff -U0 --no-ext-diff --no-color --src-prefix=a/ --dst-prefix=b/ "$@"; }
-changes() {
+plain_diff() { git -c core.quotePath=false diff -U0 --text --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ "$@"; }
+changes() (   # a subshell, so the cd does not outlive it
+  cd "$(git rev-parse --show-toplevel)"
   plain_diff "$BASE"
-  git -c core.quotePath=false ls-files --others --exclude-standard :/ | while IFS= read -r f; do   # :/ is the whole repository, also from a subfolder
+  git -c core.quotePath=false ls-files --others --exclude-standard | while IFS= read -r f; do
     plain_diff --no-index -- /dev/null "$f"
   done
-}
+)
 # sweep + 'regex' prints added lines that match, sweep - 'regex' removed ones.
 # Each line is lower-cased before the match, so write the regex in lower case.
 sweep() {
@@ -181,6 +182,7 @@ sweep() {
     head && /^--- /    { from = substr($0, 7); sub(/\t$/, "", from); next }
     head && /^\+\+\+ / { to = substr($0, 7); sub(/\t$/, "", to); next }
     head               { next }
+    /^( |$)/           { ol++; nl++ }   # a context line: some git settings add them in spite of -U0
     /^\+/ { if (ENVIRON["SIGN"] == "+" && tolower($0) ~ ENVIRON["RE"]) print to ":" nl ": " substr($0, 2); nl++ }
     /^-/  { if (ENVIRON["SIGN"] == "-" && tolower($0) ~ ENVIRON["RE"]) print from ":" ol ": " substr($0, 2); ol++ }'
 }

@@ -86,8 +86,9 @@ fn append_line(file: &mut File, line: &str) -> io::Result<()> {
 
 fn through_pipe(message: &[u8]) -> io::Result<Vec<u8>> {
     let (mut reader, mut writer) = io::pipe()?;
-    std::thread::scope(|scope| {
-        // A write blocks while the pipe is full, so it needs its own thread. `move` drops
+    // This `move` drops `reader` if the read fails, which frees a writer blocked on a full pipe.
+    std::thread::scope(move |scope| {
+        // A write blocks while the pipe is full, so it needs its own thread. This `move` drops
         // `writer` when the thread ends, and that is what ends `read_to_end`.
         let sent = scope.spawn(move || writer.write_all(message));
         let mut out = Vec::new();

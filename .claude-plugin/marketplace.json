@@ -469,7 +469,7 @@
         "developer-tools"
       ],
       "metadata": {
-        "verified_against": "The Rust Reference, the std docs, the release notes for 1.75 to 1.101.0, the Edition Guide, the Cargo, rustc and Clippy books, the error index, and the Tokio, thiserror and anyhow docs. Every sample compiled with Clippy 0.1.100 on Rust 1.100.1. Scoped in skills/rust-correctness/SOURCES.md (checked 2026-12-29).",
+        "verified_against": "The Rust Reference, the std docs, the release notes for 1.75 to 1.101.0, the Edition Guide, the Cargo, rustc and Clippy books, the error index, and the Tokio, thiserror and anyhow docs. Every sample compiled with Clippy 0.1.101 on Rust 1.101.0. Scoped in skills/rust-correctness/SOURCES.md (checked 2026-12-29).",
         "resource_files": 11,
         "install": "npx skills add LeahyCC/claude-skills@rust-correctness"
       }

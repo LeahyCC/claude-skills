@@ -314,7 +314,7 @@ This searches a whole tree, for a review. `git grep` prints the file and the lin
 
 ```bash
 HATCHES='unsafe|transmute|mem::forget|Box::leak|process::exit|#!?\[allow|#\[ignore|todo!|unimplemented!|unreachable!|\.unwrap\(\)|\.expect\(|let _ =|\.ok\(\);| as [iuf][0-9si]'
-git grep --untracked -nE "$HATCHES" -- '*.rs'
+git grep --untracked -nE "$HATCHES" -- ':/*.rs'   # :/ is the repository root, also from a subfolder
 ```
 
 Every hit is a question, not a verdict. Answer each one from the ranking table: is this the least bad option here, and does the code say why? No hit exits 1.
