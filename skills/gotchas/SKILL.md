@@ -73,7 +73,7 @@ read the diff
 | `[10, 2, 1].sort()` returns `[1, 10, 2]` and mutates state in place | `Array.prototype.sort()` compares UTF-16 code units when given no comparator | [web-and-runtime.md](./resources/web-and-runtime.md) |
 | `JSON.stringify(Object.fromEntries(formData))` loses multi-select values and files | Repeated keys collapse to the last one and a `File` becomes `{}`; read with `formData.getAll(key)` | [web-and-runtime.md](./resources/web-and-runtime.md) |
 | Removed toolbar button still fires when the user presses its key | The UI button was hidden, but the hotkey action or command entry stayed registered | [silent-failures.md](./resources/silent-failures.md) |
-| `npm install` fails in a release tarball or Docker build | `prepare` ran `lefthook install` where `.git` does not exist, or `husky` after `--omit=dev` left it out | [fresh-clone.md](./resources/fresh-clone.md) |
+| `npm install` fails in a release tarball or Docker build | `prepare` ran `lefthook install` where `.git` does not exist, or ran a hook tool that `--omit=dev` left out | [fresh-clone.md](./resources/fresh-clone.md) |
 | App works on the author's machine, fails on a reviewer's fresh clone | Code reads a gitignored file (`public/stress/`, local SQLite, `.env`) with no check or instruction | [fresh-clone.md](./resources/fresh-clone.md) |
 | Build passes on macOS/Windows, fails in Linux CI with `Cannot find module` | File was renamed by case only (`Button.tsx` to `button.tsx`) without `git mv` | [fresh-clone.md](./resources/fresh-clone.md) |
 | Bugfix PR is green, but the bug is still there in production | The test assertion was loosened to match the broken output, or the test mocked the broken function | [false-green-tests.md](./resources/false-green-tests.md) |

@@ -22,16 +22,17 @@ Never weaken, delete, or `.skip` an existing test to get a green run unless the 
 For a fix that is not committed yet, save it as a patch so putting it back is exact:
 
 ```bash
-git diff --binary HEAD -- src > /tmp/fix.patch        # production code only, not the test
-git apply -R /tmp/fix.patch                           # take the fix out
-npx vitest run src/paginate.test.ts                   # must FAIL, and on this bug's assertion
-git apply /tmp/fix.patch                              # put it back
-git diff --binary HEAD -- src | cmp - /tmp/fix.patch  # silent means the fix is back
-npx vitest run src/paginate.test.ts                   # must pass
+git diff --binary HEAD -- src ':(exclude)*.test.*' > /tmp/fix.patch        # production code only, not the test
+git apply -R /tmp/fix.patch                                                # take the fix out
+npx vitest run src/paginate.test.ts                                        # must FAIL, and on this bug's assertion
+git apply /tmp/fix.patch                                                   # put it back
+git diff --binary HEAD -- src ':(exclude)*.test.*' | cmp - /tmp/fix.patch  # silent means the fix is back
+npx vitest run src/paginate.test.ts                                        # must pass
 ```
 
 - **`git diff` skips untracked files.** If the fix added a file, run `git add -N <file>` first.
 - **Keep the `HEAD`.** Without it, a fix you already staged gives an empty patch, nothing is taken out, and the test stays green.
+- **Match the exclude to your test files.** If the test goes out with the fix, you get the old test passing or "no test files found", and neither proves anything. For `*.spec.*` names use `':(exclude)*.spec.*'`. For a test folder use `':(exclude)*__tests__/*'`. Repeat it for more than one pattern, and use the same excludes in both `git diff` lines.
 - **Read why it failed.** An import error or a typo also turns the test red, and proves nothing.
 - **Something else is using the tree** (a dev server, another agent)? Do it in a second checkout with its own install, not here.
 - **No old bug to put back?** Plant one: flip a comparison, drop a guard, return early.

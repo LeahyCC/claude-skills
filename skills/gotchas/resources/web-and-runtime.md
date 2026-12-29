@@ -122,7 +122,7 @@ If you `await` an async render or network call *before* calling `navigator.clipb
 Call `navigator.clipboard.write()` synchronously inside the click handler and pass the `Promise<Blob>` inside `new ClipboardItem({ 'image/png': blobPromise })`. Some older environments reject a Promise inside `ClipboardItem`, so fall back to awaiting the blob or downloading the file. When the render itself fails, WebKit reports that as `NotAllowedError` too, so await the blob first to get the real error.
 
 ```ts
-// BAD: awaiting renderPng() before clipboard.write loses user activation in Safari
+// BAD: a slow renderPng() outlives the click (any await can, up to Safari 26.4)
 export async function copyPngBad(renderPng: () => Promise<Blob>): Promise<void> {
   const blob = await renderPng()
   await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
@@ -145,9 +145,9 @@ export async function copyPng(renderPng: () => Promise<Blob>): Promise<void> {
 
 ## Workers do not have `window` or `document`
 
-Libraries that work on the main thread often read `window.location`, `document.baseURI`, or `document.createElement('canvas')` inside default option builders. Inside a Web Worker (`DedicatedWorkerGlobalScope`), `window` and `document` are `undefined`. Some libraries catch that internally and fall back to slow paths or disable features without warning. Others work until one option or one file reaches the DOM call. In `pdfjs-dist` 6.5, `getDocument()` opens a file with default options, then throws `document is not defined` once every asset URL is set and `useWorkerFetch` is not. A page with a soft mask fails mid-render, because the default canvas and filter factories use `document` even where `OffscreenCanvas` exists.
+Libraries that work on the main thread often read `window.location`, `document.baseURI`, or `document.createElement('canvas')` inside default option builders. Inside a Web Worker (`DedicatedWorkerGlobalScope`), `window` and `document` are `undefined`. Some libraries catch that internally and fall back to slow paths or disable features without warning. Others work until one option or one file reaches the DOM call. In `pdfjs-dist` 6.5, `getDocument()` throws `window is not defined` when `url` is a string. With a `URL` object, or bytes in `data`, it opens a file with default options, then throws `document is not defined` once every asset URL is set and `useWorkerFetch` is not. A page with a soft mask fails mid-render, because the default canvas and filter factories use `document` even where `OffscreenCanvas` exists.
 
-When moving a library into a worker, pass explicit URLs, asset base paths, and `OffscreenCanvas` factories (for pdf.js, `useWorkerFetch`, `CanvasFactory` and `FilterFactory`) instead of relying on main-thread defaults.
+When moving a library into a worker, pass explicit URLs, asset base paths, and `OffscreenCanvas` factories (for pdf.js, a `URL` object for `url`, `useWorkerFetch`, `CanvasFactory` and `FilterFactory`) instead of relying on main-thread defaults.
 
 ## `new Date('YYYY-MM-DD')` is UTC; other strings are local
 

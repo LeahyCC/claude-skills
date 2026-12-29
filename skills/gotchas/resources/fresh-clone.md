@@ -53,12 +53,12 @@ export function buildDatasetOptions(
 
 A `"prepare": "husky"` or `"prepare": "lefthook install"` script in `package.json` runs on every `npm install` and `pnpm install` with no package named, and on `npm ci`. When a reviewer downloads a GitHub release archive, unpacks a submission zip, or runs `npm ci` in a Docker stage that copied only source files, there is no `.git` directory. If the hook tool exits non-zero when `.git` is missing, the entire `install` fails before the app can build. `lefthook install` does. Husky 9 prints a warning and exits `0`, but `npm ci --omit=dev` still runs `prepare` with husky not installed, and that fails with `husky: not found`.
 
-Guard the script so a missing `.git` exits `0`. Do not count on the package's own `postinstall` to install the hooks: npm 12 and pnpm 10 and later block dependency install scripts until you approve them (`npm install-scripts approve lefthook`, or `allowBuilds` in `pnpm-workspace.yaml` on pnpm 11 and later). npm 12 only warns, so the install passes and no hook is there.
+Guard the script so a missing `.git` or a missing hook tool exits `0`. A Docker image with `.git` copied in but no `git` program still fails, so list `.git` in `.dockerignore`. Do not count on the package's own `postinstall` to install the hooks: npm 12 and pnpm 10 and later block dependency install scripts until you approve them (`npm install-scripts approve lefthook`, or `allowBuilds` in `pnpm-workspace.yaml` on pnpm 11 and later). npm 12 and pnpm 10 only warn, so the install passes and no hook is there. pnpm 11 and later fail the install.
 
 ```json
 {
   "scripts": {
-    "prepare": "node -e \"if (require('node:fs').existsSync('.git')) require('node:child_process').execSync('lefthook install', { stdio: 'inherit' })\""
+    "prepare": "node -e \"if (require('node:fs').existsSync('.git') && require('node:fs').existsSync('node_modules/lefthook')) require('node:child_process').execSync('lefthook install', { stdio: 'inherit' })\""
   }
 }
 ```
