@@ -40,14 +40,14 @@ Plain ASCII. It survives every editor, font, diff viewer and code review tool. S
 **C and C++: a `\` at the end of a line joins the next line on.** It happens before comments are removed, so a `//` comment ending in `\` swallows the next line of code. GCC and Clang warn with `-Wcomment`, which `-Wall` turns on.
 
 ```cpp
-// FAIL: the \ at the end of the next line comments out `int depth = 0;`
+// FAIL: the \ that ends the line above `int depth = 0;` comments it out
 //      root
 //     /    \
 int depth = 0;
 ```
 
 ```cpp
-// PASS: nothing after the last \ on the line, so close it off
+// PASS: a dot after the last \ keeps it from ending the line
 //      root
 //     /    \ .
 int depth = 0;
@@ -57,7 +57,7 @@ Or use a `/* */` block, or flip the drawing so no line ends in `\`.
 
 **Block comments end at `*/`.** Art inside `/* */` must not contain `*/` anywhere, not even inside an arrow like `--*/`.
 
-**Python: `\` in a normal docstring is an escape.** Since Python 3.12, `\_` and other unknown escapes raise `SyntaxWarning: invalid escape sequence`. Use a raw docstring:
+**Python: `\` in a normal docstring is an escape.** Since Python 3.12, `\_` and other unknown escapes raise a `SyntaxWarning`: `invalid escape sequence '\_'`, or from 3.14 `"\_" is an invalid escape sequence`. Use a raw docstring:
 
 ```python
 def shrug():
@@ -72,18 +72,18 @@ def shrug():
 | JSX | Put the art in a string inside `<pre>{...}</pre>`. Bare `{` and `}` are JSX syntax |
 | Python | `r"""..."""` |
 | JSON | Escape `\` as `\\` and line breaks as `\n`. JSON has no multi-line strings |
-| YAML | A literal block, `key: \|`, keeps every space and `\` |
+| YAML | A literal block with the indent stated, `key: \|2`, and every line indented 2 past the key. Plain `\|` takes its indent from the first line, so art that starts with spaces fails to parse or loses its left margin |
 | TOML | Literal multi-line string, `'''...'''` |
 
 ## Commit messages
 
 - Plain ASCII, 72 wide. Many tools show commit messages at that width.
-- **Lines starting with `#` vanish** when git opens an editor for the message: the default cleanup mode strips them as comments. `git commit -m` keeps them. To keep them in the editor, use `git commit --cleanup=verbatim`, or start art lines with a space.
+- **Lines starting with `#` vanish** when git opens an editor for the message: the default cleanup mode strips them as comments. `git commit -m` keeps them. To keep them in the editor, use `git commit --cleanup=scissors`, or start art lines with a space. `verbatim` and `whitespace` also keep git's own `# Please enter the commit message` help text in the commit.
 - PR descriptions and issues are markdown. Fence the art there.
 
 ## Chat apps
 
-Slack, Discord and Teams use a proportional font for normal text, so art only lines up inside a code block. Slack and Discord take three backticks. In Teams, use the code snippet button.
+Slack, Discord and Teams use a proportional font for normal text, so art only lines up inside a code block. All three take three backticks. In Teams, create the block on desktop, pick Plain Text as the language, and note that the mobile app wraps long lines. Its old code snippet button is gone.
 
 ## Email
 
@@ -117,7 +117,7 @@ pre {
 
 For a program that prints art:
 
-- Use Unicode only when output is a terminal (`process.stdout.isTTY` in Node, `sys.stdout.isatty()` in Python) and the locale is UTF-8 (`LANG` or `LC_ALL` contains `UTF-8`). Otherwise print ASCII.
+- Use Unicode only when output is a terminal (`process.stdout.isTTY` in Node, `sys.stdout.isatty()` in Python) and the locale is UTF-8 (`LANG` or `LC_ALL` contains `UTF-8`). Otherwise print ASCII. Windows sets neither, so there check for `WT_SESSION`, which Windows Terminal sets.
 - No spinners or redraws when piped to a file or CI log.
 - Old Windows consoles not set to UTF-8 print box lines as junk. Windows Terminal is fine. `chcp 65001` switches an old console to UTF-8.
 

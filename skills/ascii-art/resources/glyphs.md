@@ -11,7 +11,8 @@ A terminal is a grid. Every character takes 1 or 2 cells, and a drawing only lin
 | Set | Examples | Unicode width | Cells |
 | --- | --- | --- | --- |
 | Plain ASCII | `+ - \| / \ < > ^ v = * # . : ' _` | Narrow | 1 everywhere |
-| Box lines, all weights | `─ │ ┌ ┼ ━ ┃ ═ ║ ╭ ╯` | Ambiguous | 1, or 2 in CJK-wide terminals |
+| Box lines, all weights, but not the next row | `─ │ ┌ ┼ ━ ┃ ═ ║ ╭ ╯` | Ambiguous | 1, or 2 in CJK-wide terminals |
+| Half lines, double dashes | `╴ ╵ ╶ ╷ ╌ ╎` | Neutral | 1 |
 | Arrows | `← ↑ → ↓ ↔` | Ambiguous | 1, or 2 |
 | Triangles | `▲ ▼ ◀ ▶` | Ambiguous | 1, or 2 |
 | Pointers | `► ◄` | Neutral | 1 |
@@ -122,7 +123,7 @@ Braille is Neutral width, so it stays 1 cell even in CJK-wide terminals. The cat
 
 ## CJK-wide terminals
 
-Unicode leaves "ambiguous" characters to context: wide in East Asian settings, narrow otherwise, and narrow when the context is unknown (UAX #11). Most terminals use narrow. Some users switch to wide, for example iTerm2's "Treat ambiguous-width characters as double width" or GNOME Terminal's "Ambiguous-width characters: Wide".
+Unicode leaves "ambiguous" characters to context: wide in East Asian settings, narrow otherwise, and narrow when the context is unknown (UAX #11). Most terminals use narrow. Some users switch to wide, for example iTerm2's "Ambiguous characters are double-width" or GNOME Terminal's "Ambiguous-width characters: Wide".
 
 In that setting every `─` takes 2 cells while spaces still take 1, so box drawings fall apart. When the reader might use such a terminal, use plain ASCII, or test with:
 
