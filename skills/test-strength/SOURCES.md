@@ -24,7 +24,7 @@ Versions: StrykerJS 10.3.0 (2026-12-27) with its Vitest runner, fast-check 5.0.1
 | All properties async in version 5, no default import, no `check`, options moved to plugins, Node 22.12, the codemod, the lint rule | [Migration from 4.x to 5.x](https://fast-check.dev/docs/migration-guide/from-4.x-to-5.x/) |
 | An unawaited property passes, and a broken one shows as an unhandled rejection beside a green test | Run. The same file on fast-check 4.11.1 fails as it should |
 | The reason Stryker gives for it, `Cannot convert object to primitive value` | Seen in the 10.3.0 JSON report. [Issue 6233](https://github.com/stryker-mutator/stryker-js/issues/6233), open on 2026-12-29 |
-| `no-floating-promises` catches the unawaited sample | Ran typescript-eslint 8.79.0 on TypeScript 6, and Oxlint 1.100.0 with `--type-aware` on TypeScript 7.1.2. typescript-eslint 8.79.0 accepts TypeScript below 6.1 only |
+| `no-floating-promises` catches the unawaited sample | Ran typescript-eslint 8.79.0 on TypeScript 6, alone and as an alias next to 7.1.2, and Oxlint 1.100.0 with `--type-aware` on TypeScript 7.1.2. typescript-eslint 8.79.0 accepts TypeScript below 6.1 only |
 | `v5/preUpgrade` codemod | Ran `@fast-check/codemod` 0.0.3 on a 4.x file. It replaced the default import, added `async` and `await`, and moved `timeout` to `plugins` |
 | Replaying with `seed` and `path`, and `commands` needing `replayPath` too | Ran both on 5.0.1, and [Model-based testing](https://fast-check.dev/docs/guides/model-based-testing/) |
 | A random amount rarely lands exactly on a total of up to a million | Ran 200 properties of 100 runs: about 3 hits in 1,000 runs, against 104 with a total up to 10 |
