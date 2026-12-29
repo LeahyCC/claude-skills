@@ -133,7 +133,7 @@ On a Cargo older than 1.97 the clippy line is `cargo clippy --all-targets -- -D 
 | `cargo doc --no-deps` | Rustdoc lints such as broken intra-doc links. rustc and Clippy do not report them. | Whether the examples in the docs run (that is `cargo test`) |
 
 - `--all-targets` means `--lib --bins --tests --benches --examples`. Doc tests are not a target. `cargo clippy --all-targets` passed a crate whose doc test did not compile, and `cargo test` caught it. `cargo test --all-targets` skips doc tests too. Plain `cargo test` runs them. If the project tests with `--all-targets`, add `cargo test --doc`.
-- With no feature flag, only the `default` feature is on. `--all-features` turns on every feature, which breaks a crate whose features are mutually exclusive. Use the feature sets CI uses. If there are none, run the default set and say so in the report. In a workspace, add `--workspace` to cover every member. See [toolchain-and-lints.md](./toolchain-and-lints.md).
+- With no feature flag, only the `default` feature is on. `--all-features` turns on every feature, which breaks a crate whose features are mutually exclusive. Use the feature sets CI uses. If there are none, run the default set and say so in the report. In a workspace, add `--workspace` to cover every member, except on `cargo fmt`, which rejects it. See [toolchain-and-lints.md](./toolchain-and-lints.md).
 - Judgement: on a large workspace, the first run before editing may cover only the crates you will touch (`-p <crate>` on each line). Say so in the report. The run after your last edit covers what CI covers.
 
 Source: [cargo test](https://doc.rust-lang.org/stable/cargo/commands/cargo-test.html), [Features](https://doc.rust-lang.org/stable/cargo/reference/features.html), [Usage](https://doc.rust-lang.org/stable/clippy/usage.html), [Rustdoc-specific lints](https://doc.rust-lang.org/stable/rustdoc/lints.html)
@@ -143,7 +143,7 @@ Source: [cargo test](https://doc.rust-lang.org/stable/cargo/commands/cargo-test.
 Run each one only if the tool is already installed. Never install a tool without asking. If it is missing, write "skipped, not installed" in the report. `cargo fmt`, `cargo clippy` and `cargo miri` are optional components of the Rust toolchain. The rest are separate projects.
 
 ```bash
-cargo --list | grep -E '^ +(nextest|semver-checks|deny|audit)( |$)'
+cargo --color never --list | grep -E '^ +(nextest|semver-checks|deny|audit)( |$)'
 RUSTUP_AUTO_INSTALL=0 rustup toolchain list                                   # is a nightly in the list?
 RUSTUP_AUTO_INSTALL=0 rustup component list --toolchain nightly --installed   # only if it is: look for miri
 ```
@@ -161,16 +161,18 @@ Source: [cargo miri](https://doc.rust-lang.org/stable/cargo/commands/cargo-miri.
 
 ## Stub sweep
 
-This is the one sweep over your own diff. It reads every line the diff adds or removes: tracked files against `BASE`, committed or not, and files git does not track yet. Each hit prints as `file:line: text`, and a clean diff prints nothing. It uses `git`, a POSIX shell and POSIX `awk`, so it runs in Git Bash and on macOS and Linux. Run the block as one command, because shell functions do not survive from one tool call to the next.
+This is the one sweep over your own diff. It reads every line the diff adds or removes: tracked files against `BASE`, committed or not, and files git does not track yet. Each hit prints as `file:line: text`, with the path from the repository root, and a clean diff prints nothing. It uses `git`, a POSIX shell and POSIX `awk`, so it runs in Git Bash and on macOS and Linux. The options on `git diff` undo git settings such as an external diff tool, a `textconv` driver, forced colour or a `-diff` attribute. Without them the sweep prints nothing and looks clean. Run the block as one command, because shell functions do not survive from one tool call to the next.
 
 ```bash
 BASE=HEAD   # or the commit you started from, if you have committed since
-changes() {
-  git diff -U0 "$BASE"
-  git ls-files --others --exclude-standard | while IFS= read -r f; do
-    git diff -U0 --no-index -- /dev/null "$f"
+plain_diff() { git -c core.quotePath=false diff -U0 --text --no-ext-diff --no-textconv --no-color --src-prefix=a/ --dst-prefix=b/ "$@"; }
+changes() (   # a subshell, so the cd does not outlive it
+  cd "$(git rev-parse --show-toplevel)"
+  plain_diff "$BASE"
+  git -c core.quotePath=false ls-files --others --exclude-standard | while IFS= read -r f; do
+    plain_diff --no-index -- /dev/null "$f"
   done
-}
+)
 # sweep + 'regex' prints added lines that match, sweep - 'regex' removed ones.
 # Each line is lower-cased before the match, so write the regex in lower case.
 sweep() {
@@ -180,6 +182,7 @@ sweep() {
     head && /^--- /    { from = substr($0, 7); sub(/\t$/, "", from); next }
     head && /^\+\+\+ / { to = substr($0, 7); sub(/\t$/, "", to); next }
     head               { next }
+    /^( |$)/           { ol++; nl++ }   # a context line: some git settings add them in spite of -U0
     /^\+/ { if (ENVIRON["SIGN"] == "+" && tolower($0) ~ ENVIRON["RE"]) print to ":" nl ": " substr($0, 2); nl++ }
     /^-/  { if (ENVIRON["SIGN"] == "-" && tolower($0) ~ ENVIRON["RE"]) print from ":" ol ": " substr($0, 2); ol++ }'
 }

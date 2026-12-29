@@ -2,7 +2,7 @@
 name: rust-correctness
 description: >
   Makes agent-written Rust compile, pass Clippy and tests, and stay current
-  for stable Rust 1.100 and edition 2024: a verify loop (cargo check, fmt,
+  for stable Rust 1.101 and edition 2024: a verify loop (cargo check, fmt,
   clippy, test, diff sweep), reading the locked crate version's real API,
   unresolved imports, paths and methods (E0432, E0433, E0425, E0599), trait
   and type errors (E0277, E0308), borrow checker errors (E0382, E0499,
@@ -26,7 +26,7 @@ description: >
 - The traps that cost the most time
 - Review checklist
 
-Getting agent-written Rust to compile, pass its lints and tests, and use the language as it is on stable 1.100 with edition 2024. The compiler catches a lot. What is left is what it cannot see for you: an API that changed after your training data, a path that is not in the locked version, and a fix that compiles and is still wrong.
+Getting agent-written Rust to compile, pass its lints and tests, and use the language as it is on stable 1.101 with edition 2024. The compiler catches a lot. What is left is what it cannot see for you: an API that changed after your training data, a path that is not in the locked version, and a fix that compiles and is still wrong.
 
 **The toolchain is the oracle, not your memory.** Read the API in the version the project locks before you call it. Run `cargo check` before you say something compiles. A version number or a crate API you remember may be older than the project.
 
@@ -41,7 +41,7 @@ Source checks and dates: [SOURCES.md](SOURCES.md).
 3. Before you call a crate API, read it in the version `Cargo.lock` pins. See [names-and-paths.md](./resources/names-and-paths.md). Before you use a newer std API, check it against `rust-version`. See [std-replacements.md](./resources/std-replacements.md).
 4. For a bug, write the failing test first and watch it fail.
 5. After each edit run `cargo check -p <crate>`. On an error, read the whole diagnostic with its `help:` and `note:` lines, run `rustc --explain EXXXX` for a code you do not know, and open the resource for that error from the tables below. Fix the cause. After three failed attempts at one error, stop patching and ask what the design should be.
-6. Run the narrow test, then the gate, with the project's feature set: `cargo fmt --check`, `cargo clippy --all-targets --config "build.warnings='deny'"`, `cargo test`, and `cargo doc --no-deps --config "build.warnings='deny'"` when doc comments or public items changed. On a Cargo older than 1.97 the clippy line ends in `-- -D warnings` instead. In a workspace whose root is also a package, add `--workspace`. The project's CI command wins over all of this.
+6. Run the narrow test, then the gate, with the project's feature set: `cargo fmt --check`, `cargo clippy --all-targets --config "build.warnings='deny'"`, `cargo test`, and `cargo doc --no-deps --config "build.warnings='deny'"` when doc comments or public items changed. On a Cargo older than 1.97 the clippy line ends in `-- -D warnings` instead. In a workspace whose root is also a package, add `--workspace` to every line but `cargo fmt`, which rejects the flag and already covers every member from the root. The project's CI command wins over all of this.
 7. Run the conditional checks that apply and are already installed: Miri when `unsafe` changed, `cargo semver-checks` when a published API changed, `cargo deny` or `cargo audit` when `Cargo.lock` changed. Never install a tool or a toolchain to run one.
 8. Sweep your diff with the script in [verification.md](./resources/verification.md#stub-sweep). It sees uncommitted work. What each hit means is in [escape-hatches.md](./resources/escape-hatches.md).
 9. Report the commands you ran with their results, the `rustc` version, and what you skipped and why. Never write "tests pass" for a command you did not run.
@@ -120,7 +120,7 @@ cargo check ──> narrow test ──> gate ──> conditional checks ──> 
 | ``expected identifier, found reserved keyword `gen` `` | `gen` is reserved on 2024. Write `r#gen`. | [edition-2024.md](./resources/edition-2024.md) |
 | `let chains are only allowed in Rust 2024 or later` | A let chain in an edition 2021 crate | [edition-2024.md](./resources/edition-2024.md) |
 | A deadlock or a drop order changed after an edition bump, with no error | `if let` and tail-expression temporaries drop earlier on 2024 | [edition-2024.md](./resources/edition-2024.md) |
-| E0658 on `gen` blocks, `try` blocks, type alias `impl Trait`, `std::simd` | Still unstable on 1.100 | [std-replacements.md](./resources/std-replacements.md) |
+| E0658 on `gen` blocks, `try` blocks, type alias `impl Trait`, `std::simd` | Still unstable on 1.101 | [std-replacements.md](./resources/std-replacements.md) |
 | ``cannot find macro `assert_matches` in this scope`` | It needs `use std::assert_matches;` and Rust 1.96 | [std-replacements.md](./resources/std-replacements.md) |
 | E0015 `cannot call non-const ... in statics` | A `static` needs a constant initializer. Use `LazyLock` (1.80) or `OnceLock` (1.70), by `rust-version`. | [std-replacements.md](./resources/std-replacements.md) |
 | `cargo check --workspace` passes and `cargo check -p <crate>` fails | A sibling crate turned the feature on. Feature unification hid the missing entry. | [toolchain-and-lints.md](./resources/toolchain-and-lints.md) |

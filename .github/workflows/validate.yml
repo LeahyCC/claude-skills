@@ -148,7 +148,7 @@ jobs:
     name: Rust samples
     runs-on: ubuntu-latest
     env:
-      RUST_TOOLCHAIN: 1.100.1
+      RUST_TOOLCHAIN: 1.101.0
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

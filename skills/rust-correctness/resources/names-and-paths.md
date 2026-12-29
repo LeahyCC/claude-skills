@@ -145,7 +145,9 @@ warning: ignoring tokio@1.54.2 (which requires rustc 1.85) to maintain ledger's 
 
 The lockfile is a separate step. Resolver 3 (the default in edition 2024, needs Cargo 1.84) prefers versions that fit `rust-version`. With resolver 2 the same project locked `tokio` 1.54.2 under the `"1.53.4"` requirement. Run `cargo tree` after adding. Use `cargo add <crate>@<requirement>` only when the project or the user names the version line.
 
-Source: [cargo add](https://doc.rust-lang.org/stable/cargo/commands/cargo-add.html), [cargo info](https://doc.rust-lang.org/stable/cargo/commands/cargo-info.html), [Rust Version, The Cargo Book](https://doc.rust-lang.org/stable/cargo/reference/rust-version.html), [Dependency Resolution, The Cargo Book](https://doc.rust-lang.org/stable/cargo/reference/resolver.html), [Rust release notes](https://doc.rust-lang.org/stable/releases.html)
+A project can also set a cooldown: `registry.global-min-publish-age` in `.cargo/config.toml` (since 1.100). `cargo add` then picks an older version, and only the lock line says why (`available: v1.55.1, published 40 hours ago`). Asking for the newer one fails with `version 1.55.1 is too new`. The `help:` offers `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow`. Judgement: do not use it. The wait is there to keep a freshly published bad release out. Take the older version, or ask.
+
+Source: [cargo add](https://doc.rust-lang.org/stable/cargo/commands/cargo-add.html), [cargo info](https://doc.rust-lang.org/stable/cargo/commands/cargo-info.html), [Rust Version, The Cargo Book](https://doc.rust-lang.org/stable/cargo/reference/rust-version.html), [Dependency Resolution, The Cargo Book](https://doc.rust-lang.org/stable/cargo/reference/resolver.html), [Configuration, The Cargo Book](https://doc.rust-lang.org/stable/cargo/reference/config.html), [Rust release notes](https://doc.rust-lang.org/stable/releases.html)
 
 ## Features that hide items
 

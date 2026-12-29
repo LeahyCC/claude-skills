@@ -1,6 +1,6 @@
 # rust-correctness
 
-Getting agent-written Rust to compile, pass Clippy and tests, and be current for stable Rust 1.100 and edition 2024. A loop the agent runs to prove its work, the errors agents hit most (names and paths, traits and types, borrows), error handling, escape hatches, Tokio async, edition 2024, what std now covers, Cargo features and lints, and tests.
+Getting agent-written Rust to compile, pass Clippy and tests, and be current for stable Rust 1.101 and edition 2024. A loop the agent runs to prove its work, the errors agents hit most (names and paths, traits and types, borrows), error handling, escape hatches, Tokio async, edition 2024, what std now covers, Cargo features and lints, and tests.
 
 WGSL and browser WebGPU are in [webgpu](../webgpu/). Naming and magic numbers are in [code-readability](../code-readability/). Hooks and AGENTS.md are in [repo-agent-setup](../repo-agent-setup/). Silent failures in any language are in [gotchas](../gotchas/), and the Rust forms of them (`let _ =`, `.ok()`, `unwrap`) are here. Security review of a Rust web API has no skill here yet: [api-security](../api-security/) is for Next.js.
 
@@ -22,7 +22,7 @@ Use it when you write, fix or review Rust, when `cargo check`, `clippy` or `test
 
 Two ideas run through it. The toolchain is the oracle, not the model's memory: read the API in the version the project locks, and run `cargo check` before saying something compiles. And a green build is not a finished task: stubs, silenced lints and weakened tests all compile, so the agent sweeps its own diff before it reports.
 
-Every Rust sample is compiled in CI as its own crate, with Clippy 0.1.100 on Rust 1.100.1, under the lint baseline the skill itself recommends. A sample with no marker must compile with no error and no warning. A sample marked as failing must fail with the error code, lint or message it names. A further set of probe samples under [reviews](../../reviews/rust-correctness/) backs the table rows that a compiler can prove. Version numbers and command output are not compiled: they were read from the release notes or run by hand, and [SOURCES.md](./SOURCES.md) says which.
+Every Rust sample is compiled in CI as its own crate, with Clippy 0.1.101 on Rust 1.101.0, under the lint baseline the skill itself recommends. A sample with no marker must compile with no error and no warning. A sample marked as failing must fail with the error code, lint or message it names. A further set of probe samples under [reviews](../../reviews/rust-correctness/) backs the table rows that a compiler can prove. Version numbers and command output are not compiled: they were read from the release notes or run by hand, and [SOURCES.md](./SOURCES.md) says which.
 
 Rules that rest on judgement and not on an official page are labelled "Judgement". The model tasks that would show how much the skill changes an agent's behaviour are written and have not been run.
 

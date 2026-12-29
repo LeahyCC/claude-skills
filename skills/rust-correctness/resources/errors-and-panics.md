@@ -277,7 +277,7 @@ Source: [Diagnostic attributes](https://doc.rust-lang.org/stable/reference/attri
 | `v[i]`, `&v[a..b]` | The index is out of bounds | `v.get(i)`, `v.get(a..b)`, `first()`, iterators |
 | `&s[a..b]` on a `str` | Out of bounds, or not on a `char` boundary | `s.get(a..b)`, `chars()`, `char_indices()` |
 | `a + b`, `a - b`, `a * b` on integers | Overflow, in a debug build. A release build wraps by default. | `checked_add` (an `Option`), `saturating_add`, or `wrapping_add` when wrapping is meant |
-| `a / b`, `a % b` on integers | `b` is zero, in every build | `checked_div`, `checked_rem` |
+| `a / b`, `a % b` on integers | `b` is zero, or a signed `MIN / -1`. In every build. | `checked_div`, `checked_rem` |
 | `cell.borrow_mut()` | The `RefCell` is already borrowed | A shorter borrow, or `try_borrow_mut` |
 | `unreachable!()` | It is reached | An error, unless the branch is provably dead |
 
