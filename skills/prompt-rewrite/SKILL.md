@@ -46,10 +46,10 @@ draft prompt
 
 1. **Look first.** Read what the draft points at: the files, `package.json` scripts, the test setup, docs that govern the area. Take the package manager from the lockfile (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `package-lock.json`); with no lockfile, write `npm run`. Find one existing file that already does this kind of thing well; it becomes the exemplar. Never invent a path, script, or number. When something is out of reach, write a marked placeholder (`<path to the slow page>`).
 2. **Size it.** Pick one shape from [template.md](./resources/template.md):
-   - **Already good:** the draft names the change, the files, and a proof that can fail. Say so, change at most one line (usually the proof), and hand it back. A rewrite that only adds words makes it worse.
+   - **Already good:** the draft names the change, the files, and a proof that can fail. Say so, copy the draft back with at most one line changed (usually the proof), and stop: skip steps 3 to 6. A rewrite that only adds words makes it worse.
    - **Short:** the diff fits in one sentence. Return 3 to 6 lines: the change, the exemplar, the proof.
-   - **Full:** multi-file, unfamiliar code, or the approach is unclear. Use the full template and add "plan first and wait for approval".
-   - **Interview:** a new feature with open design questions. Return Claude Code's interview prompt seeded with what you found, ending in a SPEC.md and a fresh session to build it.
+   - **Full:** multi-file, unfamiliar code, or the approach is unclear. Use the full template and, when someone can answer, add "plan first and wait for approval".
+   - **Interview:** a new feature with open design questions. Return the interview prompt seeded with what you found, ending in a SPEC.md and a fresh session to build it.
 3. **Ask, maybe.** If an answer would change the prompt (the target number, what must not change, who the users are), ask 1 to 4 grounded questions with AskUserQuestion. Skip anything the repo already answers. If nothing would change, don't ask.
 4. **Answer the four questions**, one or two lines each, grounded in step 1. Use the row in [lenses.md](./resources/lenses.md) as a starting point:
    - **What would top professionals do here that the draft does not ask for?**
@@ -61,7 +61,7 @@ draft prompt
    - the four answers, short
    - the rewritten prompt in one code block, ready to paste
    - how to enforce the proof if the run will be long or unattended: put it in the prompt, set it as a `/goal` condition, or make it a Stop hook
-   - a suggested effort level only if it differs from the model's default (`high` is the default on Opus 5 and Fable 5.2, `medium` on Haiku 5.5; suggest `high` for multi-file or unclear work)
+   - a suggested effort level only if it differs from the model's default. In Claude Code that is `medium` on Fable 5.2, Opus 5.5 and later, Sonnet 5.5 and later, and Haiku 5.5, and `high` on Opus 5. Suggest `high` when the scope is unclear or edge cases are likely
 
 Offer to run it. Do not run the task unless asked.
 
@@ -96,8 +96,8 @@ Who reads the prompt changes what it must carry. Step 3's questions are only pos
 | Runs as | Can it ask the user? | What the prompt must carry |
 | --- | --- | --- |
 | A message in an interactive session | Yes | The four answers. Questions can wait for the run. |
-| `claude -p` in a script or CI | No, nobody is there | Every answer up front, the output format (`--output-format json` with a schema if a script reads it), and what to do when a check fails. |
-| A subagent brief | No, and it sees none of the conversation | What was already found or ruled out, the files, the scope, and what to send back. |
+| `claude -p` in a script or CI | No, nobody is there | Every answer up front, the output format (`--output-format json` with a schema if a script reads it), and what to do when a check fails. No plan gate and no interview: the run stops at the plan and exits 0 with nothing changed. |
+| A subagent brief | No, and it sees none of the conversation (only a fork does) | What was already found or ruled out, the files, the scope, and what to send back. |
 | A system prompt or `--append-system-prompt` | Not per task | Lasting rules and a role, with no "today" or "the bug we just found". |
 
 ## Review checklist
@@ -105,7 +105,7 @@ Who reads the prompt changes what it must carry. Step 3's questions are only pos
 - [ ] Same scope as the draft; anything wider is a non-goal or a follow-up
 - [ ] A draft that was already good came back nearly unchanged
 - [ ] The prompt carries what its runner cannot ask for (see Where it runs)
-- [ ] Shape matches size: short prompt for a one-sentence diff, plan gate for multi-file work
+- [ ] Shape matches size: short prompt for a one-sentence diff, plan gate for multi-file work someone can approve
 - [ ] Every path, script, and tool was seen in the repo or is a marked placeholder
 - [ ] Raw material is raw (trace, log, code, data, recording), not a summary, and an exemplar file is named
 - [ ] The proof is something a third party could run, with a number or a pass/fail

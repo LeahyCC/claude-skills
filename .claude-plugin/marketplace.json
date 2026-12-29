@@ -249,7 +249,7 @@
         "productivity"
       ],
       "metadata": {
-        "verified_against": "Anthropic prompting best practices, model pages, Claude Code best practices, and skill authoring guide (fetched 2026-10-22). Scoped in skills/prompt-rewrite/SOURCES.md.",
+        "verified_against": "Anthropic prompting best practices, model pages, Claude Code best practices, and skill authoring guide (checked 2026-12-29). Scoped in skills/prompt-rewrite/SOURCES.md.",
         "resource_files": 4,
         "install": "npx skills add LeahyCC/claude-skills@prompt-rewrite"
       }
