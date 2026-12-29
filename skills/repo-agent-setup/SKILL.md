@@ -82,15 +82,15 @@ Sources: [SOURCES.md](SOURCES.md)
 - [ ] No ALL CAPS or "IMPORTANT"; each "never" says what to do instead
 - [ ] Exact test, typecheck, and lint commands are listed, plus how to run a single test file
 - [ ] Nothing a linter, type, or test could catch is written as an instruction
-- [ ] If `AGENTS.md` exists, `CLAUDE.md` imports it with `@AGENTS.md` (not a sentence, not a symlink)
+- [ ] If `AGENTS.md` exists, `CLAUDE.md` imports it with `@AGENTS.md` (not a sentence, not a symlink), and each nested `AGENTS.md` has its own `CLAUDE.md` that does the same
 - [ ] Instructions for one area live in a rule with a `paths:` filter
 - [ ] Procedures (releases, runbooks, doc conventions) live in skills; ones with side effects set `disable-model-invocation: true`
 - [ ] Rules with zero exceptions are hooks or deny rules, and that set is small
 - [ ] Enforcement hooks set `"onFailure": "block"`, run with `node` in exec form, and match `Edit|Write|NotebookEdit` for file edits
 - [ ] Each hook was tested with a case that must block and one that must pass
-- [ ] Secrets have `Read` deny rules, plus the sandbox where it runs (macOS, Linux, WSL2)
+- [ ] Secrets have `Read` deny rules, plus the sandbox in strict mode where it runs (macOS, Linux, WSL2)
 - [ ] `.mcp.json` holds no secrets; it uses `${VAR}`
 - [ ] `CLAUDE.local.md` and `settings.local.json` are gitignored
 - [ ] Each custom subagent has a reason: parallel work, long output, independent review, or fewer tools
 - [ ] Read-only reviewers limit `tools:` instead of relying on the prompt
-- [ ] Scripted runs use `--tools` to restrict tools (not `--allowedTools`), and runs on untrusted repos use `--setting-sources user`, `--bare`, or `disableAllHooks`
+- [ ] Scripted runs use `--tools` to restrict tools (not `--allowedTools`), and runs on untrusted repos use `--setting-sources user`, `--bare`, or `disableAllHooks` with `--strict-mcp-config`

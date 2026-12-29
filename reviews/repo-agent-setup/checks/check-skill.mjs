@@ -9,7 +9,7 @@
 //   node reviews/repo-agent-setup/checks/check-skill.mjs
 
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -42,6 +42,10 @@ if (hook) {
   const script = join(dir, 'block-migrations.mjs')
   writeFileSync(script, hook.code)
   const project = join(dir, 'project')
+  // A linked worktree has a .git file at its root. CLAUDE_PROJECT_DIR keeps naming the main checkout.
+  const worktree = join(project, '.claude', 'worktrees', 'feat')
+  mkdirSync(worktree, { recursive: true })
+  writeFileSync(join(worktree, '.git'), 'gitdir: elsewhere')
   const run = (stdin, env = {}) =>
     spawnSync(process.execPath, [script], { input: stdin, env: { ...process.env, CLAUDE_PROJECT_DIR: project, ...env } }).status
   const call = (input) => JSON.stringify({ tool_input: input })
@@ -50,6 +54,9 @@ if (hook) {
     ['Write, relative path in migrations/', call({ file_path: 'migrations/001.sql' }), 2],
     ['NotebookEdit in migrations/', call({ notebook_path: join(project, 'migrations', 'a.ipynb') }), 2],
     ['path that climbs back into migrations/', call({ file_path: join(project, 'src', '..', 'migrations', 'x.sql') }), 2],
+    ['Migrations/, the same folder on a case-insensitive disk', call({ file_path: join(project, 'Migrations', '001.sql') }), 2],
+    ['migrations/ in a worktree entered mid-session', call({ file_path: join(worktree, 'migrations', '001.sql') }), 2],
+    ['src/ in a worktree', call({ file_path: join(worktree, 'src', 'app.ts') }), 0],
     ['Edit in src/', call({ file_path: join(project, 'src', 'app.ts') }), 0],
     ['nested packages/db/migrations (deny rule /migrations/** does not cover it either)', call({ file_path: join(project, 'packages', 'db', 'migrations', '1.sql') }), 0],
     ['file named migrations.md at the root', call({ file_path: join(project, 'migrations.md') }), 0],

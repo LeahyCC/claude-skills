@@ -61,19 +61,22 @@ Review the change for correctness. Reply with a short list of findings, each wit
 | `--permission-mode dontAsk` | Denies every call that would otherwise ask, since nobody is there to answer |
 | `--max-turns 20` | Stops a run that keeps going |
 | `--output-format json` | Gives a script something to parse |
-| `--bare` | Skips hooks, skills, commands, subagents, MCP servers, auto memory, and `CLAUDE.md`. Still reads settings and permission rules. Needs `ANTHROPIC_API_KEY`, not your subscription login. The docs recommend it for scripted calls and say it will become the default for `-p` in a future release |
+| `--bare` | Skips hooks, skills, commands, subagents, MCP servers, auto memory, and `CLAUDE.md`. Still reads settings and permission rules. Needs `ANTHROPIC_API_KEY`, an `apiKeyHelper` passed with `--settings`, or cloud provider credentials, not your subscription login. The docs recommend it for scripted calls and say it will become the default for `-p` in a future release |
 
-`claude -p` never shows the trust dialog. In a repo with a committed `.claude/settings.json`, its hooks run and its `.mcp.json` servers connect, even if you have never opened the folder. Before running `-p` on a repo you did not write, pick one:
+`claude -p` never shows the trust dialog. In a repo with a committed `.claude/settings.json`, its hooks run and its `.mcp.json` servers connect, even if you have never opened the folder. Before running `-p` on a repo you did not write, use the first of these that fits:
 
-- `--setting-sources user`: ignore the repo's settings files and `.mcp.json`
-- `--bare`: skip the repo's hooks, skills, subagents, and MCP servers
-- `--settings '{"disableAllHooks": true}'`: turn hooks off for this run (setting it in your own settings is not enough; the repo's settings win)
+- `--setting-sources user`: ignore the repo's settings files, `.mcp.json`, and `CLAUDE.md`
+- `--bare`: skip the repo's hooks, skills, subagents, and MCP servers. The `env` block in its settings still applies
+- `--settings '{"disableAllHooks": true}' --strict-mcp-config`: turn hooks and the repo's MCP servers off for this run. The first flag alone still starts every server in `.mcp.json`, and the repo's `env` block still applies
+
+Setting `disableAllHooks` in your own user settings is not enough. Before v2.1.353 the repo's `.claude/settings.json` could turn hooks back on, and a `settings.local.json` still can.
 
 For your own repo in CI, drop `--bare` when the run needs your hooks, skills, or `CLAUDE.md`.
 
 ## Worktrees
 
 - `.worktreeinclude` copies small gitignored files, like `.env.local`, into new worktrees. It sits at the repo root and uses `.gitignore` syntax.
+- Claude Code creates worktrees in `.claude/worktrees/`. Add that folder to `.gitignore`.
 - It copies, so keep `node_modules` out. Put the install command in `CLAUDE.md`, or link large folders with the `worktree.symlinkDirectories` setting.
 
 ```text

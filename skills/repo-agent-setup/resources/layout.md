@@ -36,7 +36,7 @@ If `CLAUDE_CONFIG_DIR` is set, instruction files in `~/.claude` can stop loading
 ## Personal files
 
 - `CLAUDE.local.md` holds your private preferences for one repo. You create it by hand and add it to `.gitignore`.
-- It exists only in the checkout where you made it, so new worktrees do not have it. To share it across worktrees, keep the file in your home folder and import it: `@~/.claude/my-project.md`.
+- It exists only in the checkout where you made it, so new worktrees do not have it. To share it across worktrees, keep the file in your home folder and import it: `@~/.claude/my-project.md`. Claude Code asks you to approve that import the first time you start an interactive session there. Until you do, and in `claude -p` runs before that, the file does not load.
 - If the repo relies on Claude reading `AGENTS.md` directly, a `CLAUDE.local.md` turns that off for you. The `@AGENTS.md` import in `CLAUDE.md` avoids this; see [multi-tool.md](./multi-tool.md).
 - `.claude/settings.local.json` is the same idea for settings. Claude Code adds it to your global git excludes when it creates the file, but listing it in `.gitignore` protects everyone else too.
 

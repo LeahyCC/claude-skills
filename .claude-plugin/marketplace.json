@@ -447,7 +447,7 @@
         "configuration"
       ],
       "metadata": {
-        "verified_against": "Claude Code docs (best practices, memory, permissions, hooks, sandboxing, settings, skills, subagents, headless, CLI, MCP) checked line by line on 2026-12-13, plus the Codex, Copilot, Gemini CLI, Grok Build, and agents.md docs. Scoped in skills/repo-agent-setup/SOURCES.md.",
+        "verified_against": "Claude Code docs (best practices, memory, permissions, hooks, sandboxing, settings, skills, subagents, headless, CLI, MCP) checked on 2026-12-29 and run against Claude Code v2.1.358, plus the Codex, Copilot, Gemini CLI, Grok Build, and agents.md docs. Scoped in skills/repo-agent-setup/SOURCES.md.",
         "resource_files": 5,
         "install": "npx skills add LeahyCC/claude-skills@repo-agent-setup"
       }
