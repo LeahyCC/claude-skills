@@ -4,7 +4,8 @@
 // Wide (W, F): 2 cells everywhere. CJK text and most emoji.
 // Ambiguous (A): 1 cell in most terminals, 2 when a terminal is set to treat
 // ambiguous width as wide (common for CJK users). Box lines, arrows, blocks.
-// Zero width: combining marks, format characters, variation selectors.
+// Zero width: combining marks, format characters, variation selectors, and the
+// Hangul vowels and finals that join the consonant before them.
 
 const WIDE = [
   0x1100, 0x115f, 0x231a, 0x231b, 0x2329, 0x232a, 0x23e9, 0x23ec, 0x23f0, 0x23f0, 0x23f3, 0x23f3,
@@ -63,7 +64,7 @@ const AMBIGUOUS = [
   0x1f18f, 0x1f190, 0x1f19b, 0x1f1ac, 0xe0100, 0xe01ef, 0xf0000, 0xffffd, 0x100000, 0x10fffd,
 ]
 
-const ZERO = /[\p{Mn}\p{Me}\p{Cf}\u{FE00}-\u{FE0F}]/u
+const ZERO = /[\p{Mn}\p{Me}\p{Cf}\u{FE00}-\u{FE0F}\u{1160}-\u{11FF}\u{D7B0}-\u{D7FB}]/u
 
 function inTable(t, cp) {
   let lo = 0

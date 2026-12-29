@@ -35,8 +35,8 @@ function usage(msg) {
 
 const input = positional.length ? positional : process.stdin.isTTY ? [] : [readFileSync(0, 'utf8')]
 
-// 12 stays 12, 2.345 becomes 2.35. Labels stay short.
-const fmt = (n) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100))
+// 12 stays 12, 2.345 becomes 2.35, 0.00123 becomes 0.0012 and not 0. Labels stay short.
+const fmt = (n) => String(Math.abs(n) < 1 ? Number(n.toPrecision(2)) : Math.round(n * 100) / 100)
 
 function numbers() {
   const nums = input
@@ -49,11 +49,12 @@ function numbers() {
 }
 
 // Accepts label=value, label,value, or a line whose last word is the value.
+// After = a comma can only be a thousands separator, so Build=1,200 is 1200.
 function pairs() {
   const items = positional.length ? positional : input.join('\n').split('\n')
   const out = []
   for (const raw of items) {
-    const line = raw.trim()
+    const line = raw.trim().replace(/=\s*-?\d{1,3}(,\d{3})+(\.\d+)?$/, (n) => n.replaceAll(',', ''))
     if (!line) continue
     const m = line.match(/^(.*?)(?:\s*[=,\t]\s*|\s+)(-?[\d.]+)$/)
     if (!m || Number.isNaN(Number(m[2]))) usage(`cannot read "${line}", use label=value`)

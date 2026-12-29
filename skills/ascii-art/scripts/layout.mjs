@@ -82,6 +82,8 @@ function table() {
   rows.forEach((r) => {
     while (r.length < cols) r.push('')
   })
+  // A bare | would end the cell early in markdown.
+  if (style === 'markdown') rows.forEach((r) => r.forEach((c, i) => (r[i] = c.replace(/(?<!\\)\|/g, '\\|'))))
   const header = !flag('--no-header')
   const body = header ? rows.slice(1) : rows
   const given = option('--align', '')

@@ -115,6 +115,7 @@ function checkDrawing(lines, firstLine) {
       else if (ch === '‍') add('warn', r, col, 'zero-width joiner: emoji sequence, width varies by terminal')
       else if (isWide(cp) && /\p{Extended_Pictographic}/u.test(ch))
         add('warn', r, col + 1, `emoji ${ch}: 2 cells, and some fonts draw it wider`)
+      else if (/\p{Regional_Indicator}/u.test(ch)) add('warn', r, col + 1, 'flag emoji: a pair of letters, width varies by terminal')
       if (isAmbiguous(cp)) ambiguous++
       col += charWidth(ch, cjk)
     }
@@ -152,13 +153,14 @@ function checkDrawing(lines, firstLine) {
 }
 
 // Fenced blocks per CommonMark: 3+ backticks or tildes, closed by the same run or longer.
+// Backticks later on the line make it inline code. A fence never closed runs to the end.
 function fencedBlocks(text) {
   const lines = text.split('\n')
   const blocks = []
   const outside = []
   let open = null
   lines.forEach((line, i) => {
-    const m = line.match(/^ {0,3}(`{3,}|~{3,})\s*(.*)$/)
+    const m = line.match(/^ {0,3}(`{3,}(?=[^`]*$)|~{3,})\s*(.*)$/)
     if (!open && m) open = { fence: m[1], info: m[2].trim(), start: i + 2, body: [] }
     else if (open && m && m[1][0] === open.fence[0] && m[1].length >= open.fence.length && !m[2]) {
       blocks.push(open)
@@ -166,6 +168,7 @@ function fencedBlocks(text) {
     } else if (open) open.body.push(line)
     else outside.push({ line: i + 1, text: line })
   })
+  if (open) blocks.push(open)
   return { blocks, outside }
 }
 

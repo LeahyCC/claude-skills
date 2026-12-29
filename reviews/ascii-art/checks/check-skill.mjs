@@ -22,6 +22,8 @@ const fail = (msg) => {
 }
 const pass = (msg) => console.log(`ok    ${msg}`)
 
+// Checkouts made before .gitattributes still have CRLF on Windows. Script output is always LF.
+const read = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
 const run = (name, args, input) => execFileSync('node', [script(name), ...args], { input, encoding: 'utf8' }).replace(/\n$/, '')
 const check = (input, args = ['-']) => spawnSync('node', [script('check.mjs'), ...args], { input, encoding: 'utf8' })
 
@@ -52,6 +54,13 @@ else fail('no emoji warning')
 const outside = check('', [join(root, 'reviews/ascii-art/checks/fixtures/unfenced.md'), '--all'])
 if (/outside a code fence/.test(outside.stdout)) pass('warns on art outside a fence')
 else fail(`no warning for art outside a fence\n${outside.stdout}`)
+if (/flag emoji/.test(check('│ 🇺🇸 │').stdout)) pass('warns on flag emoji')
+else fail('no flag emoji warning')
+const drift = BAD['label row one cell too wide']
+if (check(`\`\`\`text\n${drift}\n`, ['-', '--all']).status === 1) pass('checks a fence that is never closed')
+else fail('a fence that is never closed was skipped')
+if (check(`\`\`\`x\`\`\` is inline code\n\n\`\`\`text\n${drift}\n\`\`\``, ['-', '--all']).status === 1) pass('inline ```code``` does not open a fence')
+else fail('inline ```code``` opened a fence and hid the drawing below it')
 
 // 3. Samples in the docs must match the scripts exactly.
 const sprite = '..#.....#..\n...#...#...\n..#######..\n.##.###.##.\n###########\n#.#######.#\n#.#.....#.#\n...##.##...'
@@ -73,7 +82,7 @@ const SAMPLES = [
 ]
 for (const [doc, name, args, input] of SAMPLES) {
   const out = run(name, args, input)
-  const text = readFileSync(join(skill, doc), 'utf8')
+  const text = read(join(skill, doc))
   const label = `${doc}: ${name} ${args.slice(0, 3).join(' ')}`
   if (text.includes(out)) pass(`${label} matches the script`)
   else fail(`${label} does not match the script. Expected:\n${out}`)
@@ -81,6 +90,22 @@ for (const [doc, name, args, input] of SAMPLES) {
 const mirrored = run('art.mjs', ['mirror'], '  /\n (  o')
 if (mirrored === '  /    \\\n (  oo  )') pass('mirror swaps / \\ and ( )')
 else fail(`mirror gave:\n${mirrored}`)
+
+const doubled = run('art.mjs', ['mirror'], '╔═\n║\n╚═')
+if (doubled === '╔══╗\n║  ║\n╚══╝') pass('mirror swaps double corners')
+else fail(`mirror gave:\n${doubled}`)
+const pipe = run('layout.mjs', ['table', '--style', 'markdown'], 'a,b\nx|y,1').split('\n')[2]
+if (pipe === '| x\\|y |   1 |') pass('markdown table escapes | inside a cell')
+else fail(`markdown table row: ${pipe}`)
+const thousands = run('chart.mjs', ['bar', 'Build=1,200', 'Test=900', '--width', '4'])
+if (thousands === 'Build  ████  1200\nTest   ███    900') pass('bar reads 1,200 as 1200')
+else fail(`bar with 1,200 gave:\n${thousands}`)
+const small = run('chart.mjs', ['spark', '0.001', '0.004', '--range'])
+if (small.endsWith('0.001..0.004')) pass('values under 0.01 keep their digits')
+else fail(`small values gave: ${small}`)
+const jamo = run('layout.mjs', ['box'], '한글'.normalize('NFD')).normalize('NFC')
+if (jamo === run('layout.mjs', ['box'], '한글')) pass('Hangul split into parts counts the same as whole syllables')
+else fail(`split Hangul gave:\n${jamo}`)
 
 // 4. Whatever the scripts draw must pass the checker.
 const OUTPUTS = [
@@ -101,7 +126,7 @@ for (const [name, args, input] of OUTPUTS) {
 
 // 5. Links and counts.
 for (const doc of docs) {
-  const text = readFileSync(join(skill, doc), 'utf8')
+  const text = read(join(skill, doc))
   for (const [, target] of text.matchAll(/\]\((\.{0,2}\/?[^)#\s]+)(?:#[^)]*)?\)/g)) {
     if (/^https?:/.test(target)) continue
     if (!existsSync(join(dirname(join(skill, doc)), target))) fail(`${doc}: broken link ${target}`)

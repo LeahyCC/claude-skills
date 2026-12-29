@@ -83,6 +83,8 @@ node scripts/check.mjs README.md --all      # every text block in a file
 
 Paths are relative to this skill's folder. Node 22 or newer, no packages. Options are listed at the top of each file.
 
+PowerShell has no `<`. Pipe instead: `Get-Content data.csv | node scripts/layout.mjs table`. Windows PowerShell 5.1 turns piped CJK text and box lines into `?`, so use PowerShell 7 or Git Bash for those.
+
 | Script | Does | Example |
 | --- | --- | --- |
 | `check.mjs` | Finds drifted lines, tabs, emoji, wide lines, art outside a fence | `node scripts/check.mjs art.txt` |

@@ -50,7 +50,8 @@ console.log(`// Display width of text in a monospace grid, from Unicode ${versio
 // Wide (W, F): 2 cells everywhere. CJK text and most emoji.
 // Ambiguous (A): 1 cell in most terminals, 2 when a terminal is set to treat
 // ambiguous width as wide (common for CJK users). Box lines, arrows, blocks.
-// Zero width: combining marks, format characters, variation selectors.
+// Zero width: combining marks, format characters, variation selectors, and the
+// Hangul vowels and finals that join the consonant before them.
 
 const WIDE = [
 ${table(wide)}
@@ -60,7 +61,7 @@ const AMBIGUOUS = [
 ${table(ambiguous)}
 ]
 
-const ZERO = /[\\p{Mn}\\p{Me}\\p{Cf}\\u{FE00}-\\u{FE0F}]/u
+const ZERO = /[\\p{Mn}\\p{Me}\\p{Cf}\\u{FE00}-\\u{FE0F}\\u{1160}-\\u{11FF}\\u{D7B0}-\\u{D7FB}]/u
 
 function inTable(t, cp) {
   let lo = 0
