@@ -98,7 +98,7 @@ The stricter rule (every diagnostic in a marked block must be listed) found thre
 - every relative link in the skill and review files resolves, and so does its heading anchor
 - a file over 100 lines has a `## Contents` list, and the list matches the file's H2 headings exactly
 - every resource file is in the SKILL.md "Where to read" table and in the README "Coverage" table
-- the counts and versions that are written in several places agree: the resource count in README.md and `.claude-plugin/marketplace.json`, the skill count in the root README, and the toolchain version in the checker, in `.github/workflows/validate.yml` and in the Versions table of SOURCES.md (the `rustc` row must name 1.100.1)
+- the counts and versions that are written in several places agree: the resource count in README.md and `.claude-plugin/marketplace.json`, the skill count in the root README, and the toolchain version in the checker, in `.github/workflows/validate.yml` and in the Versions table of SOURCES.md (the `rustc` row must name the pinned version)
 - no file holds an em dash or an en dash
 
 Not checked, by its own header comment: links with a title, reference-style links, and web links.
@@ -419,7 +419,7 @@ Platforms not tried:
 - `CommandExt::before_exec` is Unix only, so no block compiles it.
 - Runtimes other than Tokio.
 
-Rust 1.101.0 was not run. It is not installed, and nothing was installed for this work. Nightly 1.102 was used in its place, see the deep check below.
+Rust 1.101.0 is not installed on the test machine. CI compiles the samples on it, see the review section below. The runs above were not repeated on it.
 
 ## Deep check, 2026-12-29
 
@@ -490,3 +490,37 @@ One scratch repository with 9 expected hits. Every line of output was compared b
 ### Links and quotes
 
 303 addresses in the skill: all 200, no redirect, every anchor found. Each sentence in quotation marks in `resources/` was searched for in the pages its file cites. All that quote a page were found.
+
+### After review, 2026-12-29
+
+A reviewer broke two of the fixes above. Each case was reproduced on the old text, then run on the text now in the files.
+
+| Case | Before | Now |
+| --- | --- | --- |
+| `through_pipe`, 1 MiB message, the second read fails | Hung (5 second limit) | Returns the read error |
+| The same, but the read panics | Hung | The panic comes through |
+| The first read fails, 5,000,000 bytes and 10 bytes | Not run | Returns the read error |
+| `through_pipe`, 0, 1, 4096, 4097, 65537 and 5,000,000 bytes | Intact | Intact |
+| Sweep with a `textconv` driver on `*.rs` | 0 hits of 7 | 7 |
+| Sweep with `diff.relative=true`, from `tests/` | 3 | 7 |
+| Sweep with `diff.interHunkContext=5` | 7, wrong line numbers | 7, right ones |
+| All three together, from `tests/` | 0 | 7 |
+| Sweep with `GIT_DIFF_OPTS=-u5` | 7, wrong line numbers | 7, right ones |
+| Sweep with `*.rs -diff` in the attributes | 0 | 7 |
+| Sweep from `tests/`: the paths | Two styles, from the root and from the folder | All from the root |
+| Sweep with a 5 MB random untracked file and a changed binary | Not run | 7, about 2 seconds |
+| The `git grep` line in escape-hatches.md, from `tests/` | 1 hit of 6 | 6 |
+| `cargo --list` with `CARGO_TERM_COLOR=always`, counting four known commands | 0 | 4 |
+
+The scratch repository for these has 7 expected hits. "Now" output was identical by checksum in every sweep case, in Git Bash with GNU awk, on Ubuntu with mawk and the BSD awk, and on bash 3.2 with BusyBox awk. The binary, `git grep` and `cargo --list` rows ran in Git Bash only.
+
+The pin moved to 1.101.0. [CI on `ubuntu-latest`](https://github.com/LeahyCC/claude-skills/actions/runs/52519746054) printed:
+
+```text
+clippy 0.1.101 (4fe83d837d 2026-12-22)
+366 blocks checked: 171 must compile clean, 195 must fail as marked
+2 manifest samples loaded by cargo
+All Rust samples behave as marked.
+```
+
+The reviewer reports the same output from their own 1.101.0 install on Windows.

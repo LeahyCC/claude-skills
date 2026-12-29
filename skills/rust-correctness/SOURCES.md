@@ -22,7 +22,7 @@ Checked on 2026-12-19 and 2026-12-20, and again on 2026-12-29 against Rust 1.101
 | `rustc` | 1.101.0 (4fe83d837 2026-12-22) | The pinned toolchain for every sample since 2026-12-29. The samples are compiled on it in CI. It is not installed on the machine the runs were done on. |
 | `rustc` for the runs | 1.100.1 (20ddd0171 2026-11-25) | `rustc +1.100.1 --version`, 2026-12-20. The toolchain for every run unless its row names another, and the pin for the samples until 2026-12-29. |
 | Rust 1.100.1 release date | 2026-11-27 | The heading "Version 1.100.1 (2026-11-27)" in the [Rust release notes](https://doc.rust-lang.org/stable/releases.html#version-11001-2026-11-27), opened 2026-12-20 |
-| Newest stable Rust | 1.101.0, released 2026-12-24 | The [release notes](https://doc.rust-lang.org/stable/releases.html), opened 2026-12-29. Not installed and not run. Its notes, the Cargo 1.101 changelog and parts of its Clippy source were read. The samples were run on 1.100.1 and on the nightly below, one on each side of it. |
+| Newest stable Rust | 1.101.0, released 2026-12-24 | The [release notes](https://doc.rust-lang.org/stable/releases.html), opened 2026-12-29. Its notes, the Cargo 1.101 changelog and parts of its Clippy source were read. Every sample behaves as marked on it, in [CI on 2026-12-29](https://github.com/LeahyCC/claude-skills/actions/runs/52519746054). The other runs were not repeated on it. |
 | Nightly | rustc 1.102.0-nightly (995a63205 2026-12-14), Clippy 0.1.102 | `rustc +nightly --version`, 2026-12-29. Already installed. |
 | `cargo` | 1.100.1 (3acc79c0c 2026-11-05) | `cargo +1.100.1 --version` |
 | Clippy | 0.1.100 (20ddd01716 2026-11-25) | `cargo +1.100.1 clippy --version` |
@@ -620,7 +620,7 @@ Not verified:
 - `cargo publish --workspace` was run with `--dry-run` only.
 - `build.warnings = "deny"` fails the run on Cargo's own unused dependency warning. Two runs on 1.100.1 on a crate with an unused `anyhow` and no other warning exited 101 (`cargo check --config 'build.warnings="deny"'` and `CARGO_BUILD_WARNINGS=deny cargo clippy --all-targets`). An earlier draft of this record said the Cargo lint warning "stayed a warning"; that was wrong. The resource file never said so. It says "only warnings that are lints", which is right, because `unused_dependencies` is a Cargo lint.
 - No official page lists "what std does not cover". The bullets rest on the Book's runtime sentence, the std module index and the E0658 runs.
-- "Unstable on 1.101" was not run on 1.101.0. Every such row is E0658 on 1.100.1 and on nightly 1.102, and the 1.101.0 notes stabilise none of them.
+- "Unstable on 1.101": the block under "Still unstable" and its probes give E0658 on 1.101.0 in CI. The three bullets after the table were run on 1.100.1 only, apart from `allocator_ext`, which has a probe.
 
 ### toolchain-and-lints.md
 
@@ -750,18 +750,20 @@ A deep check: every claim that a run or a primary source can settle, not a rerea
 
 | File | What changed | Why, and the source |
 | --- | --- | --- |
-| std-replacements.md | `through_pipe` writes from its own thread | The old PASS sample hung on any message longer than the pipe holds (4096 bytes on Windows). [std::io::pipe](https://doc.rust-lang.org/stable/std/io/fn.pipe.html), and a run |
+| std-replacements.md | `through_pipe` writes from its own thread, and the reader moves into the scope | The old PASS sample hung on any message longer than the pipe holds (4096 bytes on Windows). The first fix still hung when the read failed, because the open reader kept the writer waiting (found in review). [std::io::pipe](https://doc.rust-lang.org/stable/std/io/fn.pipe.html), and a run |
 | std-replacements.md | `append_line` says how to open the file, and the `File::lock` row names the Windows limit | Without append mode a second writer overwrote the first one's line, with the lock held. [File::lock](https://doc.rust-lang.org/stable/std/fs/struct.File.html#method.lock), and a run |
 | std-replacements.md | The `manual_is_multiple_of` sample divides by a variable, and the row says why | Clippy 0.1.101 no longer reports a literal divisor, so `n % 2 == 0` stopped firing. The lint's source at tags 1.100.1 and 1.101.0, and a nightly run |
 | std-replacements.md | A catch on the `DropGuard` row | `let _ = DropGuard::new(..)` runs the cleanup at once. 1.100.1 is silent, 1.101.0 denies it. Release notes, and a run |
-| verification.md | The stub sweep passes `--no-ext-diff`, `--no-color` and fixed prefixes, lists untracked files from the repository root, and does not quote paths | With `diff.external` or `color.ui=always` it printed nothing, which reads as a clean diff. From a subfolder it missed untracked files elsewhere. It skipped an untracked file with a non-ASCII name. Runs |
+| verification.md | The stub sweep passes `--no-ext-diff`, `--no-textconv`, `--text`, `--no-color` and fixed prefixes, runs from the repository root, counts context lines, and does not quote paths | With `diff.external`, `color.ui=always`, a `textconv` driver or a `-diff` attribute it printed nothing, which reads as a clean diff. From a subfolder it missed untracked files elsewhere, and tracked ones too with `diff.relative`. `diff.interHunkContext` and `GIT_DIFF_OPTS` shifted its line numbers. It skipped an untracked file with a non-ASCII name. Runs |
+| escape-hatches.md | The `git grep` line searches from the repository root | From a subfolder it searched only that folder: 1 hit of 6. A run |
+| verification.md | `cargo --color never --list` | With `CARGO_TERM_COLOR=always` the anchored `grep` matched nothing, so an installed tool looked missing. A run |
 | SKILL.md, verification.md | `--workspace` does not go on `cargo fmt` | `cargo fmt --workspace` is `error: unexpected argument`. A run |
 | toolchain-and-lints.md | The priority sample uses `missing_errors_doc` | `module_name_repetitions` is in `restriction`, not `pedantic`, so allowing it did nothing. `clippy-driver -W help`, and a run |
 | toolchain-and-lints.md, testing.md | What `allow-unwrap-in-tests` covers under `tests/` | Only from Clippy 0.1.100, and only in a package at the workspace root. The file said it covered them, from one run on a single package. [Pull request 16786](https://github.com/rust-lang/rust-clippy/pull/16786), and runs on 1.98.1, 1.100.1 and nightly |
 | names-and-paths.md | The dependency cooldown, `registry.global-min-publish-age` | New in Cargo 1.100. The `help:` offers to switch it off, and this file tells an agent to follow `help:` lines. The Cargo Book, and a run |
 | errors-and-panics.md | The division row names `MIN / -1` | It panics in a release build too. The Reference, and a run |
-| SKILL.md, README.md, std-replacements.md, marketplace.json | Current stable is 1.101 | 1.101.0 is out. Its notes were read, and nothing else in them changes what this skill says. The samples are still compiled on 1.100.1 |
+| SKILL.md, README.md, std-replacements.md, marketplace.json | Current stable is 1.101 | 1.101.0 is out. Its notes were read, and nothing else in them changes what this skill says. The samples are compiled on 1.101.0 in CI |
 
 Checked and right, so not changed: 270 source links plus the other links in the skill (303 addresses, every one answers 200 and every anchor exists), every sentence quoted from a page, the 52 std versions, the language and Cargo versions, the group and level of every lint named apart from the one above, the Clippy counts, the figures from the three papers, and the cancel safety table.
 
-Could not check: 1.101.0 itself, `build.warnings` on a Cargo older than 1.97, the 1.82 floor of the edition sample, Miri, cargo-semver-checks, cargo-deny, cargo-audit, cargo-nextest, cargo-machete, cargo-udeps, and anything on a Mac. None of these is installed, and nothing was installed for this check.
+Could not check: the command runs quoted "on 1.100.1" again on 1.101.0, `build.warnings` on a Cargo older than 1.97, the 1.82 floor of the edition sample, Miri, cargo-semver-checks, cargo-deny, cargo-audit, cargo-nextest, cargo-machete, cargo-udeps, and anything on a Mac. None of these is installed, and nothing was installed for this check.
