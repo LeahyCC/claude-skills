@@ -76,7 +76,7 @@ export async function readCappedForm(request: Request, limit: number): Promise<F
 }
 ```
 
-With a `proxy.ts` in the app, Next.js 16 keeps only the first 10 MB of any request body and passes the cut body on with no error to the client. For a larger limit, raise `experimental.proxyClientMaxBodySize` as well.
+When `proxy.ts` runs for a path, Next.js 16 keeps only the first 10 MB of the request body and passes the cut body on with no error to the client. With no `matcher`, that is every path. For a larger limit, leave the upload route out of the `matcher`, or raise `experimental.proxyClientMaxBodySize`.
 
 Then check `file.size` per file, and cap the number of files per request. Rate limit uploads per user with `uploadLimiter` from [Rate Limiting](rate-limiting.md). A presigned direct-to-storage upload needs its own size condition in the signature, set by your storage provider's API.
 

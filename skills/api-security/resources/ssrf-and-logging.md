@@ -414,7 +414,7 @@ Integration with observability platforms:
 
 ```tsx
 // Vercel captures console.log from Functions.
-// Read them with: vercel logs --deployment <deployment-url>
+// Read them with: vercel logs --deployment <deployment-url> (Vercel CLI 64 or later)
 //
 // Drains are not a vercel.json property. Add them in Team Settings → Drains.
 // Pro and Enterprise: https://vercel.com/docs/drains

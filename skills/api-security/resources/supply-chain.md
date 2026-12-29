@@ -173,7 +173,8 @@ Prevent secrets from leaking into git history:
 trufflehog git file://. --results=verified
 
 # Gitleaks — fast secret scanner
-gitleaks git .
+# -m also reads merge commits, which git log skips by default
+gitleaks git . --log-opts="--full-history --all -m"
 
 # Pre-commit hook to prevent secret commits
 # .husky/pre-commit
@@ -187,7 +188,7 @@ gitleaks git --pre-commit --staged --redact
 vercel link
 vercel env pull .env.local
 
-# Add sensitive env vars via CLI
+# Add sensitive env vars via CLI (--environment needs Vercel CLI 64.6.0 or later)
 vercel env add STRIPE_SECRET_KEY --environment production
 vercel env add DATABASE_URL --environment production,preview
 
@@ -211,6 +212,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@<40-character SHA>  # release tag
+        with:
+          fetch-depth: 0  # the secret scan reads history. The default fetches one commit
 
       - name: Install dependencies (frozen lockfile)
         run: npm ci
@@ -219,7 +222,11 @@ jobs:
         run: npm audit --audit-level=high
 
       - name: Scan for secrets
-        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact
+        # v8.30.1, pinned by digest. -m also reads merge commits, which git log skips by default
+        run: >-
+          docker run --rm -v "$PWD:/repo"
+          ghcr.io/gitleaks/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --log-opts="--full-history --all -m"
 
       - name: Type check
         run: npx tsc --noEmit
@@ -234,6 +241,7 @@ jobs:
 |-------|-----|
 | Frozen lockfile in CI (`npm ci`) | Installs the exact versions in the lockfile you reviewed. It does not catch a bad lockfile, so review lockfile changes |
 | Block dependency install scripts | A `postinstall` runs with the CI job's secrets. npm 12 blocks them until you approve each one (`npm install-scripts approve <pkg>`). On npm 11, use `npm ci --ignore-scripts` |
+| Set `min-release-age=7` in `.npmrc` (days) | npm will not pick a version published in the last 7 days, so a bad release has time to be found. `npm ci`, and any install from an existing lockfile, do not check it, so set it where lockfiles are made. A security fix can be held back too: list that package in `min-release-age-exclude` |
 | Pin GitHub Actions to commit SHA | Prevents compromised action versions |
 | Audit dependencies in CI | Catches newly disclosed vulnerabilities |
 | Scan for secrets before deploy | Prevents secret leaks to production |
@@ -357,7 +365,7 @@ Sources: [Next multi-server key/build guidance](https://nextjs.org/docs/app/guid
 
 ```bash
 # Find hardcoded secrets
-grep -rn "sk_live\|sk_test\|password\s*=\s*['\"]" --include="*.ts" --include="*.tsx" --include="*.env" | grep -v node_modules
+grep -rn "[sr]k_live\|[sr]k_test\|password\s*=\s*['\"]" --include="*.ts" --include="*.tsx" --include=".env*" | grep -v node_modules
 
 # Find NEXT_PUBLIC_ vars that look like secrets
 grep -rn "NEXT_PUBLIC_.*SECRET\|NEXT_PUBLIC_.*KEY\|NEXT_PUBLIC_.*PASSWORD\|NEXT_PUBLIC_.*TOKEN" --include="*.ts" --include=".env*"

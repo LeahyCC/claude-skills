@@ -24,7 +24,7 @@ The numbers below are starting points. OWASP does not publish them.
 | Endpoint Type | Why | Strictness |
 |---------------|-----|------------|
 | Login / auth | Brute force, credential stuffing | Strict (5-10/min) per IP, plus failures per account |
-| Password reset | Account takeover, SMS/email cost | Very strict (3-5/hour) |
+| Password reset | Account takeover, SMS/email cost | Very strict (3-5/hour) per IP, plus a per-email window shorter than the life of the link |
 | Signup | Spam accounts | Moderate (10-20/hour) |
 | OTP / verification | Cost attack (SMS at $0.05 each) | Very strict (3/hour) |
 | File upload | Storage abuse, compute cost | Moderate (20-50/hour) |
@@ -62,6 +62,16 @@ export const resetLimiter = new Ratelimit({
   limiter: Ratelimit.slidingWindow(5, '1 h'),  // 5 password resets per hour
   analytics: true,
   prefix: 'ratelimit:reset',
+})
+
+// Per email address. Keep the window shorter than the life of a reset link (30 minutes in
+// authentication.md). If it is longer, a flood on someone's address leaves them with a dead
+// link and no new one.
+export const resetEmailLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(3, '15 m'),
+  analytics: true,
+  prefix: 'ratelimit:reset-email',
 })
 
 export const apiLimiter = new Ratelimit({
@@ -137,20 +147,21 @@ export async function requestPasswordReset(email: string) {
 'use server'
 import { headers } from 'next/headers'
 import { after } from 'next/server'
-import { resetLimiter, clientIp } from '@/lib/rate-limit'
+import { resetEmailLimiter, resetLimiter, clientIp } from '@/lib/rate-limit'
 
 export async function requestPasswordReset(email: string) {
   const headerList = await headers()
   const ip = clientIp(headerList)
 
-  const byIp = await resetLimiter.limit(`ip:${ip}`)
+  const byIp = await resetLimiter.limit(ip)
   if (!byIp.success) {
     return { error: 'Too many requests. Try again later.' }
   }
 
-  // Many IPs can flood one inbox. Over this limit, send nothing and say nothing: the last link still works.
+  // Many IPs can flood one inbox. Over this limit, send nothing and say nothing. The last link
+  // is still live, because it outlasts the window.
   const address = email.toLowerCase()
-  const byAccount = await resetLimiter.limit(`email:${address}`)
+  const byAccount = await resetEmailLimiter.limit(address)
   if (byAccount.success) {
     // after() runs once the response is sent, so a real account does not answer slower.
     after(async () => {
