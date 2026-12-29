@@ -51,6 +51,7 @@ export async function proposeRefund(raw: unknown) {
       chargeId: order.chargeId,
       amountCents: args.amountCents,
       status: 'pending',
+      expiresAt: new Date(Date.now() + 15 * 60_000),
     })
     .returning({ id: agentApprovals.id })
 
@@ -67,21 +68,39 @@ The UI renders `amountCents` and `orderId` from this return value, which came fr
 
 ```tsx
 'use server'
+import { and, eq, gt, gte, sql } from 'drizzle-orm'
+
 export async function confirmRefund(approvalId: string) {
   const user = await getCurrentUser()
   if (!user) throw new Error('Unauthorized')
 
-  const [claimed] = await db
-    .update(agentApprovals)
-    .set({ status: 'processing' })
-    .where(and(
-      eq(agentApprovals.id, approvalId),
-      eq(agentApprovals.userId, user.id),
-      eq(agentApprovals.status, 'pending'),
-    ))
-    .returning()
+  // Claim the row and the balance together. A throw in here undoes both.
+  const claimed = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(agentApprovals)
+      .set({ status: 'processing' })
+      .where(and(
+        eq(agentApprovals.id, approvalId),
+        eq(agentApprovals.userId, user.id),
+        eq(agentApprovals.status, 'pending'),
+        gt(agentApprovals.expiresAt, new Date()),
+      ))
+      .returning()
+    if (!row?.chargeId) throw new Error('Not found')
 
-  if (!claimed?.chargeId) throw new Error('Not found')
+    const [order] = await tx
+      .update(orders)
+      .set({ refundableCents: sql`${orders.refundableCents} - ${row.amountCents}` })
+      .where(and(
+        eq(orders.id, row.orderId),
+        eq(orders.userId, user.id),
+        gte(orders.refundableCents, row.amountCents),
+      ))
+      .returning({ id: orders.id })
+    if (!order) throw new Error('Amount not allowed')
+
+    return row
+  })
 
   await createRefund({
     chargeId: claimed.chargeId,
@@ -96,7 +115,7 @@ export async function confirmRefund(approvalId: string) {
 }
 ```
 
-The conditional update claims the row before the payment call. A second click matches zero rows. The payment provider also receives the approval id as an idempotency key, so a retry after a crash does not create a second refund. `chargeId` was copied from the order inside `proposeRefund`. The model never supplies it.
+The conditional update claims the row before the payment call. A second click matches zero rows, and so does an expired row. The order is checked again here because the proposal is old by now: two approvals can each pass `proposeRefund` against the same balance. The payment provider also receives the approval id as an idempotency key, so a retry after a crash does not create a second refund. `chargeId` was copied from the order inside `proposeRefund`. The model never supplies it.
 
 `confirmRefund` is a server action a person submits. It is not a model tool. If the tool list includes it, the model can confirm its own proposal and the approval row is theater.
 
@@ -123,7 +142,7 @@ The form's copy is built from the broker's return value. There is no prop for a 
 
 On the AI SDK, a chat client can attach an approval the person never saw. Sign that approval and still store this row. The Next.js pattern is [AI Tools](../../api-security/resources/ai-tools.md). This page is the row, the idempotency key, and the rule that `confirmRefund` is not a model tool.
 
-If `createRefund` throws, the row stays `processing`. Retry that id with the same idempotency key. Do not insert a second approval to "try again," and do not return the row to `pending` in a way the model can trigger.
+If `createRefund` throws, the row stays `processing` and the balance stays claimed. `confirmRefund` only takes `pending` rows, so a server job retries that id with the same idempotency key. Do not insert a second approval to "try again," and do not return the row to `pending` in a way the model can trigger.
 
 Give the row an expiry and reject a stale one at confirm time. The OWASP AI Agent Security cheat sheet (High-Impact Action Integrity Controls) binds an approval to the actor, tool, target, normalized parameters, timestamp, and expiry, and asks for step-up authentication on critical actions such as payments and privilege changes.
 

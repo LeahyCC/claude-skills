@@ -158,7 +158,7 @@ export async function sendDailyDigest(userId: string) {
 
 ## Self-Copying Instructions
 
-OpenAI research, reported on 28 September 2026 (work from June 2026), describes injections whose goal is to make the model reproduce the injection into a later email, file, or code comment, including multi-hop cases that pick up a second message before acting. The report says no impact was observed outside simulated tool calls in training and evaluation. The OpenAI original could not be located, so these details are secondhand.
+OpenAI research, published 25 September 2026 (found in June 2026), describes injections whose goal is to make the model reproduce the injection into a later email, file, or code comment, including multi-hop cases that pick up a second message before acting. The report says no impact was observed outside simulated tool calls in training and evaluation.
 
 The containment control is the tool list. The model cannot copy an instruction into other people's mail if it cannot send free-form mail. It cannot commit an instruction into a repository if it cannot write commits. Outbound products are built from structured fields in [Human Approval](human-approval.md).
 
@@ -192,4 +192,4 @@ Dataset files that execute code on load are supply chain, not memory. See the Hu
 - USP and UDESC, [From Prompt Injection to Persistent Compromise](https://arxiv.org/abs/2610.28810), arXiv 2610.28810
 - [CarryoverBench](https://arxiv.org/abs/2610.28425), arXiv 2610.28425
 - OWASP LLM Prompt Injection Prevention Cheat Sheet, Server-Side Enforcement and Conversation Integrity
-- OpenAI self-replicating prompt injection research, reported by [The New Stack](https://thenewstack.io/openai-self-replicating-injections/). No OpenAI original found
+- OpenAI, [Self-replicating prompt injections exist](https://openai.com/safety-alignment/misalignment-reports/self-replicating-prompt-injections-exist/), 25 September 2026

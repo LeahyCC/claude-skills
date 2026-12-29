@@ -65,7 +65,7 @@ Offer the model an allowlist. Unknown tool names fail closed. Fully qualify name
 
 ## No Open-Ended Tools
 
-OWASP LLM03:2026 mitigation 3: a shell, a URL fetch, or a file-write primitive will be asked to do something else. Replace each one with the operation the product needs.
+OWASP LLM03:2026 mitigation 3: a shell or a URL fetch will be asked to do something else. Replace each one with the operation the product needs.
 
 ```tsx
 // FAIL — any command the model can express, on the application host
@@ -127,6 +127,8 @@ export async function refundOwnedOrder(raw: unknown) {
 }
 ```
 
+This key treats a second refund of the same amount as a retry. If an order can have two equal partial refunds, key on the approval id, as [Human Approval](human-approval.md) does.
+
 `createRefund` uses a server-side secret the model never sees. The secret's identity at the payment provider should be unable to create charges or change account settings if the product only refunds.
 
 Do not pass the tool a credential in its arguments. Do not leave SSH keys, OAuth refresh tokens, or cloud sessions in the agent's memory between tasks (ASI03). Wipe task state at the end of the task. A second user on the same agent process is a new tenant, not a continuation.
@@ -140,15 +142,17 @@ Treat planner output as untrusted. ASI02 mitigation 4 calls this a policy enforc
 ```tsx
 const tools = {
   listOrders,
-  refundOwnedOrder,
+  proposeRefund,
 } as const
 
 export async function dispatchTool(name: string, raw: unknown) {
-  const tool = tools[name as keyof typeof tools]
-  if (!tool) throw new Error('Unknown tool')
-  return tool(raw)
+  // Not `if (!tools[name])`: every object inherits `constructor` and `toString`
+  if (!Object.hasOwn(tools, name)) throw new Error('Unknown tool')
+  return tools[name as keyof typeof tools](raw)
 }
 ```
+
+`refundOwnedOrder` is not in the map. It pays as soon as it is called, so only your own code calls it. The model gets `proposeRefund` from [Human Approval](human-approval.md), which writes a row and stops.
 
 A gateway in front of the model is not this broker. If the gateway can insert a tool call the model did not produce, your process still has to allowlist the name and re-validate the arguments. That is the HiddenLayer "man-in-the-model" case in the [incident appendix](incident-appendix.md).
 
@@ -173,7 +177,7 @@ export async function assertBudget(userId: string, jobId: string, addCents: numb
 }
 ```
 
-Call `assertBudget` in the broker before the model call and before the side effect. A budget is also a containment control: a loop that calls a tool cannot run until the account is empty.
+Call `assertBudget` in the broker before the model call and before the side effect. It reads and does not reserve, so parallel calls can all pass it together. If a job can run calls in parallel, add the amount in the same `UPDATE` that checks the limit. A budget is also a containment control: a loop that calls a tool cannot run until the account is empty.
 
 Model APIs are a billing target. Wiz described stolen cloud billing used to run another party's model calls (20 Oct 2026, [incident appendix](incident-appendix.md)). Alert on spend. Keep agent workloads on a budget that cannot draw the company's main cloud bill without a separate approval.
 
