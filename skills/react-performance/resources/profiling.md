@@ -78,9 +78,9 @@ function onRender(
 ```
 Main thread timeline:
 ├── Long yellow blocks = JavaScript execution (potential janks)
-├── Purple blocks = Layout/rendering (potential CLS causes)
+├── Purple blocks = Style and layout work
 ├── Green blocks = Paint (usually fine)
-└── Gray blocks = Idle (good)
+└── Gray blocks = System work, not free time
 
 Long Task = anything > 50ms blocking the main thread
 ```
@@ -91,10 +91,10 @@ A CPU profile of a dev server counts React's development instrumentation. On one
 
 ### CPU Throttling
 
-**Critical**: Always profile with CPU throttling enabled. Developer machines are 4-10x faster than user devices.
+**Critical**: Always profile with CPU throttling enabled. Your machine is probably faster than your users' devices.
 
-1. Performance → Settings gear → CPU: **4x slowdown** (or 6x for mobile simulation)
-2. Now profile — this reflects real user experience
+1. Performance → Settings gear → CPU: **4x slowdown**, or **Calibrate** to get presets for low- and mid-tier phones
+2. Now profile. This is closer to what users get. The slowdown is relative to your machine
 
 ## console.time for Specific Calculations
 
@@ -121,23 +121,26 @@ The hook needs a Client Component, so put it in its own file and render it from 
 
 import { useReportWebVitals } from 'next/web-vitals'
 
-export function WebVitalsReporter() {
-  useReportWebVitals((metric) => {
-    // Send to your analytics endpoint
-    const body = JSON.stringify({
-      name: metric.name,    // LCP, INP, CLS, FCP, TTFB
-      value: metric.value,
-      rating: metric.rating, // 'good', 'needs-improvement', 'poor'
-      delta: metric.delta,
-      id: metric.id,
-    })
-
-    // Use sendBeacon for reliability (survives page unload)
-    if (navigator.sendBeacon) {
-      navigator.sendBeacon('/api/vitals', body)
-    }
+// Declared at module level. The hook replays every metric so far to each new
+// function, so an inline callback sends duplicates when the component re-renders.
+const sendMetric: Parameters<typeof useReportWebVitals>[0] = (metric) => {
+  // Send to your analytics endpoint
+  const body = JSON.stringify({
+    name: metric.name,    // LCP, INP, CLS, FCP, TTFB
+    value: metric.value,
+    rating: metric.rating, // 'good', 'needs-improvement', 'poor'
+    delta: metric.delta,
+    id: metric.id,
   })
 
+  // Use sendBeacon for reliability (survives page unload)
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon('/api/vitals', body)
+  }
+}
+
+export function WebVitalsReporter() {
+  useReportWebVitals(sendMetric)
   return null
 }
 ```
@@ -154,15 +157,15 @@ export function WebVitalsReporter() {
 
 ## Bundle Analysis
 
-### Next.js (Turbopack, v16.1+)
+### Next.js (Turbopack, v16.4+)
 
 ```bash
 npx next analyze                 # Interactive UI
 npx next analyze --output        # Writes .next/diagnostics/analyze, no server
-npx next build --analyze         # v16.5+: report from the real production build
+npx next build --analyze         # v16.4+: report from the real production build
 ```
 
-Next.js 16.1 shipped the command as `next experimental-analyze`. It is now `next analyze`, and the old name still works as an alias.
+Next.js 16.1 shipped the command as `next experimental-analyze`. It became `next analyze` in 16.4, where the old name still works as an alias. On 16.1 to 16.3 only the old name works.
 
 ### Next.js (Webpack)
 
@@ -179,8 +182,10 @@ module.exports = withBundleAnalyzer({})
 ```
 
 ```bash
-ANALYZE=true npm run build  # Opens treemap visualization
+ANALYZE=true npx next build --webpack  # Opens treemap visualization
 ```
+
+Next.js 16 builds with Turbopack by default. Without `--webpack` the plugin writes no report.
 
 Next.js has announced that Next.js 17 will remove webpack and keep only Turbopack. Prefer `next analyze` in new setups.
 
@@ -203,10 +208,10 @@ Red flags in bundle analysis:
 // playwright performance test
 import { test, expect } from '@playwright/test'
 
-test('search results render under 100ms', async ({ page }) => {
+test('search page LCP is under 2.5s', async ({ page }) => {
   await page.goto('/search?q=test')
 
-  const renderTime = await page.evaluate(() => {
+  const lcpTime = await page.evaluate(() => {
     return new Promise<number>((resolve) => {
       const observer = new PerformanceObserver((list) => {
         const entries = list.getEntries()
@@ -217,7 +222,7 @@ test('search results render under 100ms', async ({ page }) => {
     })
   })
 
-  expect(renderTime).toBeLessThan(2500) // LCP under 2.5s
+  expect(lcpTime).toBeLessThan(2500)
 })
 ```
 
@@ -229,7 +234,7 @@ test('search results render under 100ms', async ({ page }) => {
 3. Reproduce the symptom
 4. Stop recording → look for:
    - Long tasks (> 50ms yellow blocks)
-   - Layout shifts (purple blocks)
+   - Layout shifts (purple diamonds on the Layout shifts track)
    - React component renders (Profiler tab)
 5. Identify the slowest component or longest task
 6. Apply the targeted fix (see decision matrix in SKILL.md)

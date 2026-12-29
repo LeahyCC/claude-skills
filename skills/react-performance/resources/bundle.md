@@ -14,22 +14,24 @@
 Before optimizing, understand what's in your bundle:
 
 ```bash
-# Next.js Turbopack (v16.1+; 16.1 named it `next experimental-analyze`, still an alias)
+# Next.js Turbopack (v16.4+; on 16.1 to 16.3 the command is `next experimental-analyze`)
 npx next analyze
 npx next analyze --output   # writes .next/diagnostics/analyze
 
-# v16.5+: write the report during the production build, no second compile
+# v16.4+: write the report during the production build, no second compile
 npx next build --analyze
 
 # v16.4+: export a saved snapshot
 npx next analyze --output --snapshot before
 npx next analyze export --snapshot before
 
-# Next.js Webpack (Next.js 17 is set to remove webpack)
-ANALYZE=true npm run build
+# Next.js Webpack, with @next/bundle-analyzer set up (Next.js 17 is set to remove webpack).
+# Next.js 16 builds with Turbopack by default, and the plugin writes no report there.
+ANALYZE=true npx next build --webpack
 
-# Any React app
-npx source-map-explorer 'build/static/js/*.js'
+# Any React app built with source maps. Point it at your output folder.
+# Without --no-border-checks it rejects the maps Vite 8 writes.
+npx source-map-explorer 'dist/assets/*.js' --no-border-checks
 ```
 
 ### Red Flags
@@ -38,7 +40,7 @@ npx source-map-explorer 'build/static/js/*.js'
 |---------|--------|-----|
 | Large library in the client bundle | Slow initial load | Measure with `next analyze`, then dynamic import or a Server Component |
 | Barrel import that Next does not already optimize | Extra modules downloaded | `experimental.optimizePackageImports` |
-| moment.js / lodash (full) | 70-230KB | date-fns / lodash-es with tree shaking |
+| moment.js / lodash (full) | About 20-25KB gzipped each, moment about 80KB with all locales | date-fns / lodash-es with tree shaking |
 | Same module in multiple chunks | Duplicate download | Check import paths, use shared chunk |
 | Server-only code in client bundle | Security + size | Move to Server Component |
 
@@ -174,7 +176,7 @@ export default {
 
 ```tsx
 // Ensure package.json marks side-effect-free modules
-// package.json
+// package.json (JSON has no comments, so drop these when you copy)
 {
   "sideEffects": false  // Allows bundler to tree-shake unused exports
 }
@@ -194,31 +196,41 @@ import { marked } from 'marked'
 import DOMPurify from 'dompurify'
 
 function Description({ markdown }: { markdown: string }) {
-  const html = DOMPurify.sanitize(marked(markdown))
+  const html = DOMPurify.sanitize(marked.parse(markdown, { async: false }))
   return <div dangerouslySetInnerHTML={{ __html: html }} />
 }
 
-// AFTER: Library stays on server, client gets only HTML
+// AFTER: Libraries stay on server, client gets only HTML
 // No 'use client' — this is a Server Component
+// Keep the sanitize step: marked does not sanitize its output.
+// sanitize-html runs in Node without a DOM. DOMPurify needs one.
 import { marked } from 'marked'
+import sanitizeHtml from 'sanitize-html'
 
 function Description({ markdown }: { markdown: string }) {
-  const html = marked(markdown)
+  // The defaults drop images, ~~strikethrough~~ and class names without an error.
+  // Allow what your content uses. This list still drops task-list checkboxes and
+  // table alignment.
+  const html = sanitizeHtml(marked.parse(markdown, { async: false }), {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img', 'del']),
+    allowedClasses: { code: ['language-*'] },
+  })
   return <div dangerouslySetInnerHTML={{ __html: html }} />
 }
-// marked never appears in the client bundle
+// Neither library appears in the client bundle
 ```
 
 ### Common Libraries to Move to Server Components
 
 | Library | Size (gzipped) | Server Component? |
 |---------|---------------|-------------------|
-| marked / remark | ~15KB | Yes — rendering only |
-| prism / shiki | ~30KB+ | Yes — syntax highlighting |
+| marked | ~23KB | Yes, rendering only |
+| remark + remark-html | ~45KB | Yes, rendering only |
+| prism / shiki | ~7KB core / ~48KB before languages, themes and the regex engine | Yes, syntax highlighting |
 | date-fns (full) | ~20KB | Depends — format on server, use client for relative time |
-| lodash | ~70KB | Yes if used for data transforms |
-| zod | ~13KB | Server-side validation; client needs it for forms |
-| sanitize-html | ~25KB | Yes — sanitization before render |
+| lodash | ~25KB | Yes if used for data transforms |
+| zod | ~22KB (`zod/mini` ~4KB) | Server-side validation; client needs it for forms |
+| sanitize-html | ~71KB | Yes, sanitization before render |
 
 ## Measuring Bundle Impact
 
@@ -237,10 +249,10 @@ import { BundleAnalyzerPlugin } from 'webpack-bundle-analyzer'
 ```tsx
 import Script from 'next/script'
 
-// Load analytics after page is interactive (doesn't block INP)
+// Load analytics after some hydration. It still runs on the main thread, so it can still hurt INP
 <Script
   src="https://www.googletagmanager.com/gtag/js"
-  strategy="afterInteractive"  // Default — loads after hydration
+  strategy="afterInteractive"  // Default: loads after some hydration
 />
 
 // Load non-critical scripts when browser is idle

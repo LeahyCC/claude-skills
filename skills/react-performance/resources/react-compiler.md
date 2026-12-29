@@ -20,7 +20,7 @@ React Compiler (formerly "React Forget") is a build-time tool that automatically
 - **Stable build-time optimizer**; verify compatibility, diagnostics and rollout behavior in the target app
 - **Available for React 17-18**: set the compiler's `target` option to `'17'` or `'18'` and install `react-compiler-runtime`
 - **Native support in React 19**
-- **Next.js 16** runs `babel-plugin-react-compiler`. An SWC pass limits that plugin to files with JSX or Hooks. Set top-level `reactCompiler` (moved out of `experimental` in 16.0.0). Next.js 16.4 added an experimental Rust compiler for Turbopack (`experimental.turbopackRustReactCompiler`); the Babel plugin is still the stable path.
+- **Next.js 16** runs `babel-plugin-react-compiler`. An SWC pass limits that plugin to files with JSX or Hooks. Set top-level `reactCompiler` (moved out of `experimental` in 16.0.0). Next.js 16.3 added an experimental Rust compiler for Turbopack (`experimental.turbopackRustReactCompiler`); the Babel plugin is still the stable path.
 - **Babel plugin** for non-Next.js projects
 
 ## What It Replaces
@@ -92,9 +92,9 @@ export default defineConfig({
 })
 ```
 
-`reactCompilerPreset({ target: '18' })` targets React 17 or 18. `@vitejs/plugin-react` 6.3 also has a `compiler: true` option that runs a Rust port (`oxc-transform-react`). Its README marks it experimental.
+`reactCompilerPreset({ target: '18' })` targets React 17 or 18. `@vitejs/plugin-react` 6.1 and later also has a `compiler: true` option that runs a Rust port. Install `oxc-transform-react` yourself or the build fails. Its README marks it experimental.
 
-Older `@vitejs/plugin-react` (before 6) can still pass the plugin inline:
+Older `@vitejs/plugin-react` (before 6) can still pass the plugin inline. Version 6 ignores this option without an error, so nothing gets compiled:
 
 ```ts
 react({
@@ -122,7 +122,14 @@ export default defineConfig([
 ])
 ```
 
-The preset includes `react-hooks/purity`, `immutability`, `refs`, `use-memo`, `preserve-manual-memoization`, and the other compiler rules. `unsupported-syntax` and `incompatible-library` are warnings. A reported component is skipped. The rest of the file still compiles.
+The preset includes `react-hooks/purity`, `immutability`, `refs`, `use-memo`, `preserve-manual-memoization`, and the other compiler rules. `unsupported-syntax` and `incompatible-library` are warnings.
+
+A lint report does not always mean the compiler skips the component. The lint preset turns on checks that `babel-plugin-react-compiler` 1.0.0 leaves off by default. When a component breaks one of these rules:
+
+| Rule | Compiler, default options |
+| --- | --- |
+| `immutability`, `refs`, `globals`, `set-state-in-render`, `use-memo`, `preserve-manual-memoization`, `unsupported-syntax`, `incompatible-library` | Skips the component. The rest of the file still compiles |
+| `set-state-in-effect`, `static-components`, `purity`, `error-boundaries` | Compiles it anyway |
 
 ## Rules of React (Required for Compiler)
 
@@ -135,7 +142,9 @@ The compiler requires code to follow these rules:
 5. **Follow the Rules of Hooks** — only call hooks at the top level, never conditionally
 
 ```tsx
-// BAD — compiler can't optimize (mutation during render)
+// BAD: mutation during render. A write like item.x = 1 is reported and skipped,
+// but this method call is not: lint is silent and the component still compiles.
+// Catch it in review.
 function Component({ items }) {
   items.sort()  // Mutates props!
   return <List items={items} />
@@ -159,7 +168,7 @@ function LegacyComponent() {
 
 ## Migration Strategy
 
-1. **Turn on the `recommended` lint preset.** It flags components the compiler will skip. Fix them as you go.
+1. **Turn on the `recommended` lint preset.** It flags most Rules of React violations, including some the compiler compiles anyway. Fix them as you go.
 2. **Enable compiler on a single route/page** to verify behavior
 3. **Roll out incrementally** — the compiler is designed for gradual adoption
 4. **Existing memo/useMemo/useCallback can stay** — removing them may subtly change behavior, so do it gradually
