@@ -93,4 +93,4 @@ Node 26.12.1 on Windows, plus the Node binaries named below from the `node` npm 
 | Decorators and `accessor` fields pass `erasableSyntaxOnly` and fail in Node | `tsc` 7.1.2, 7.0.2, 6.0.3, and Node 24.24.0 and 26.15.1 |
 | `stableTypeOrdering` changes union order on 6.0.3 | `"b" \| "a"` becomes `"a" \| "b"` in the `.d.ts` |
 
-The CI job sets `TS_VERSIONS` twice on purpose. The job-level list is for the gotchas step, and the step-level list is for this skill.
+The CI job runs this check and the gotchas one. Each step sets its own `TS_VERSIONS`.
