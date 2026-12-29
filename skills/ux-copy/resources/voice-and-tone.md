@@ -76,6 +76,7 @@ Answer these four dimensions. Place your product on each spectrum:
 - Authority: 9/10 — authoritative, trustworthy
 - Warmth: 3/10 — respectful, not cold
 - Voice in 3 words: **Clear, authoritative, measured**
+- Contractions: GOV.UK avoids the negative ones ("cannot", not "can't"), because many people misread them
 
 ```tsx
 // This voice in an empty state:
@@ -178,10 +179,10 @@ Run these to quickly understand a project's existing voice:
 grep -rn "don't\|can't\|won't\|isn't\|we're\|you'll" src/ --include="*.tsx" | head -20
 
 # Check for "please" — frequent use indicates formal voice
-grep -rn '"[Pp]lease ' src/ --include="*.tsx" | wc -l
+grep -rn '[">][Pp]lease ' src/ --include="*.tsx" | wc -l
 
 # Check for exclamation marks in UI text — indicates enthusiasm
-grep -rn '!['"'"'"`]' src/ --include="*.tsx" | head -20
+grep -rn '[^ (=&|]!['"'"'"`<]' src/ --include="*.tsx" | head -20
 
 # Check error message patterns
 grep -rn 'error\|Error\|invalid\|Invalid\|failed\|Failed' src/ --include="*.tsx" | head -20
@@ -190,7 +191,7 @@ grep -rn 'error\|Error\|invalid\|Invalid\|failed\|Failed' src/ --include="*.tsx"
 grep -rn -i 'no .* yet\|nothing\|empty\|get started\|create your first' src/ --include="*.tsx" | head -20
 
 # Check for mixed terminology — look for synonyms
-grep -rn '"[Pp]roject\|[Ww]orkspace\|[Ss]pace"' src/ --include="*.tsx" | head -20
+grep -rn '[">][^"<>]*[Pp]roject\|[Ww]orkspace\|[Ss]pace[s "<.]' src/ --include="*.tsx" | head -20
 ```
 
 ### After Inference
@@ -230,7 +231,7 @@ export const terms = {
 
 // Contractions — use these forms
 // don't, won't, can't, isn't, aren't, we'll, you're, it's
-// Exception: never contract in legal text or destructive action consequences
+// Exception: never contract in legal text
 ```
 
 ## Common Mistakes

@@ -150,7 +150,7 @@ When a section holds an interactive demo next to its controls, stack them (demo 
 
 ### Sign-Up Forms
 
-Keep sign-up forms minimal. Every extra field reduces conversion.
+Keep sign-up forms minimal. Every extra field is more work, and many forms are abandoned because filling them in is [too hard or too tedious](https://www.nngroup.com/articles/required-fields/).
 
 ```tsx
 // FAIL — asks too much upfront
@@ -180,7 +180,7 @@ Keep sign-up forms minimal. Every extra field reduces conversion.
 
 ### Social Login Labels
 
-Google's own button text is "Sign in with Google", "Sign up with Google", or "Continue with Google". "Continue with Google" is fine on both pages. Don't write "Log in with Google".
+[Google's own button text](https://developers.google.com/identity/branding-guidelines) is "Sign in with Google", "Sign up with Google", or "Continue with Google". "Continue with Google" is fine on both pages. Don't write "Log in with Google".
 
 | Context | Label |
 |---------|-------|
@@ -314,7 +314,7 @@ For features in existing UI:
 // First time user sees this area
 <TooltipContent>
   <p className="font-medium">Quick filters</p>
-  <p className="text-muted-foreground">
+  <p>
     Filter by status, assignee, or priority — all without leaving this view.
   </p>
 </TooltipContent>
@@ -361,16 +361,16 @@ When nudging users toward a paid plan:
 
 ```bash
 # Find generic CTAs
-grep -rn '"Submit"\|"Click here"\|"Continue"\|"Go"\|"Learn more"' src/ --include="*.tsx"
+grep -rn '[">]\(Submit\|Click here\|Continue\|Go\|Learn more\)["<]' src/ --include="*.tsx"
 
 # Find aggressive upsell copy
-grep -rn '"[Uu]pgrade required"\|"[Ff]eature locked"\|"[Pp]ay to"\|"[Uu]nlock"' src/ --include="*.tsx"
+grep -rn '[">]\([Uu]pgrade required\|[Ff]eature locked\|[Pp]ay to\|[Uu]nlock\)' src/ --include="*.tsx"
 
 # Check sign-up/login consistency
-grep -rn '"[Ss]ign in\|"[Ll]og in\|"[Ss]ign up\|"[Ll]ogin\|"[Ss]ignup"' src/ --include="*.tsx"
+grep -rn '[">]\([Ss]ign in\|[Ll]og in\|[Ss]ign up\|[Ll]ogin\|[Ss]ignup\)' src/ --include="*.tsx"
 
-# Find onboarding without step context
-grep -rn '"Step\|"step' src/ --include="*.tsx"
+# List step labels, then check each shows how many steps there are
+grep -rn '[">][Ss]tep' src/ --include="*.tsx"
 ```
 
 ## Sources

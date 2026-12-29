@@ -35,8 +35,9 @@ Verified against: Nielsen Norman Group, Apple HIG, Shopify Polaris, Atlassian De
   </AlertDialogContent>
 </AlertDialog>
 
-// PASS — specific consequences, specific actions
-<AlertDialog>
+// PASS: specific consequences, specific actions. setOpen(false) is for Base UI,
+// where AlertDialogAction is a plain button and leaves the dialog open.
+<AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogContent>
     <AlertDialogHeader>
       <AlertDialogTitle>Delete 3 projects?</AlertDialogTitle>
@@ -47,7 +48,10 @@ Verified against: Nielsen Norman Group, Apple HIG, Shopify Polaris, Atlassian De
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel>Keep projects</AlertDialogCancel>
-      <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+      <AlertDialogAction
+        variant="destructive"
+        onClick={() => { deleteProjects(); setOpen(false) }}
+      >
         Delete 3 projects
       </AlertDialogAction>
     </AlertDialogFooter>
@@ -84,20 +88,23 @@ Tell the user what they might not know. If the consequences are obvious, keep it
   They'll be removed from all synced devices. Shared albums will lose these items.
 </AlertDialogDescription>
 
-// Multiple consequences — use a list
-<AlertDialogDescription>
-  Deleting this workspace will:
-  <ul className="list-disc pl-4 mt-2 space-y-1">
-    <li>Remove all 12 projects and their data</li>
-    <li>Revoke access for 5 team members</li>
-    <li>Cancel the active Pro subscription</li>
-  </ul>
+// Multiple consequences: use a list. The description renders a <p>, which
+// can't hold a <ul>, so swap it for a <div>.
+<AlertDialogDescription asChild>
+  <div>
+    Deleting this workspace will:
+    <ul className="list-disc pl-4 mt-2 space-y-1">
+      <li>Remove all 12 projects and their data</li>
+      <li>Revoke access for 5 team members</li>
+      <li>Cancel the active Pro subscription</li>
+    </ul>
+  </div>
 </AlertDialogDescription>
 ```
 
 ### Buttons: Name the Action, Never Yes/No
 
-The confirmation button must name the specific destructive action. The cancel button should describe what happens if they back out.
+The confirmation button must name the specific destructive action. The cancel button should describe what happens if they back out. Apple differs: its alerts always title that button "Cancel".
 
 | Bad pair | Good pair |
 |----------|-----------|
@@ -119,10 +126,10 @@ Examples: archiving, moving to trash, removing from a list (not deleting), dismi
 
 ```tsx
 // Undo pattern — toast with recovery action
-<Toast>
-  <ToastTitle>Conversation archived</ToastTitle>
-  <ToastAction altText="Undo">Undo</ToastAction>
-</Toast>
+toast("Conversation archived", {
+  duration: 10000,
+  action: { label: "Undo", onClick: undoArchive },
+})
 ```
 
 **Why undo beats confirmation**: Undo stays out of the way when the action was intentional. A confirmation dialog adds friction every time.
@@ -134,7 +141,7 @@ Examples: archiving, moving to trash, removing from a list (not deleting), dismi
 Examples: removing a team member, canceling a subscription, publishing to production, sending a mass email.
 
 ```tsx
-<AlertDialog>
+<AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogContent>
     <AlertDialogHeader>
       <AlertDialogTitle>Remove Alex from the team?</AlertDialogTitle>
@@ -145,7 +152,9 @@ Examples: removing a team member, canceling a subscription, publishing to produc
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogCancel>Cancel</AlertDialogCancel>
-      <AlertDialogAction>Remove from team</AlertDialogAction>
+      <AlertDialogAction onClick={() => { removeMember(); setOpen(false) }}>
+        Remove from team
+      </AlertDialogAction>
     </AlertDialogFooter>
   </AlertDialogContent>
 </AlertDialog>
@@ -158,7 +167,7 @@ Examples: removing a team member, canceling a subscription, publishing to produc
 Examples: deleting a repository, deleting an account, purging all data, revoking all API keys.
 
 ```tsx
-<AlertDialog>
+<AlertDialog open={open} onOpenChange={setOpen}>
   <AlertDialogContent>
     <AlertDialogHeader>
       <AlertDialogTitle>Permanently delete this repository?</AlertDialogTitle>
@@ -182,7 +191,8 @@ Examples: deleting a repository, deleting an account, purging all data, revoking
       <AlertDialogCancel>Cancel</AlertDialogCancel>
       <AlertDialogAction
         disabled={confirmText !== 'acme/web-app'}
-        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+        variant="destructive"
+        onClick={() => { deleteRepository(); setOpen(false) }}
       >
         Delete this repository
       </AlertDialogAction>
@@ -214,9 +224,7 @@ The initial trigger button should NOT be red. Save red for the confirmation step
 // PASS — trigger is neutral, confirmation is red
 <Button variant="outline">Delete project</Button>
 {/* ...which opens a dialog where the confirm button IS destructive: */}
-<AlertDialogAction className="bg-destructive text-destructive-foreground">
-  Delete project
-</AlertDialogAction>
+<AlertDialogAction variant="destructive">Delete project</AlertDialogAction>
 ```
 
 **Exception**: When the destructive action IS the primary purpose of the page (e.g., account deletion settings), the trigger can be red to signal the page's purpose.
@@ -231,7 +239,6 @@ A special case: the user tries to navigate away with unsaved changes.
 <AlertDialogDescription>You have unsaved changes.</AlertDialogDescription>
 
 // PASS — specific, offers both paths
-// Note: AlertDialog supports two buttons (cancel + action). For three buttons, use Dialog.
 <DialogHeader>
   <DialogTitle>Leave without saving?</DialogTitle>
   <DialogDescription>
@@ -247,7 +254,7 @@ A special case: the user tries to navigate away with unsaved changes.
 </DialogFooter>
 ```
 
-**Three-button pattern**: When you need Save + Leave, Leave without saving, and Keep editing, use `Dialog` (not `AlertDialog`) since `AlertDialog` only supports a cancel/action pair. This handles all user intents.
+**Three-button pattern**: When you need Save + Leave, Leave without saving, and Keep editing, `Dialog` fits, because a click outside it means "keep editing", the safe choice. `AlertDialog` takes three buttons too, but ignores clicks outside. This handles all user intents.
 
 ## Common Patterns
 
@@ -273,13 +280,13 @@ A special case: the user tries to navigate away with unsaved changes.
 
 ```bash
 # Find "Are you sure" dialogs
-grep -rn '"Are you sure"\|"Are You Sure"' src/ --include="*.tsx"
+grep -rn '[">]Are [Yy]ou [Ss]ure' src/ --include="*.tsx"
 
 # Find Yes/No/OK button labels
 grep -rn '>[Yy]es<\|>[Nn]o<\|>[Oo][Kk]<\|>OK<' src/ --include="*.tsx"
 
 # Find "This action cannot be undone" (generic, should be specific)
-grep -rn '"This action cannot be undone"\|"This cannot be undone"' src/ --include="*.tsx"
+grep -rn 'This action cannot be undone\|This cannot be undone' src/ --include="*.tsx"
 
 # Find Confirm/Cancel without specific action names
 grep -rn '>Confirm<' src/ --include="*.tsx"
@@ -289,5 +296,5 @@ grep -rn '>Confirm<' src/ --include="*.tsx"
 
 - Nielsen Norman Group — [Confirmation Dialogs](https://www.nngroup.com/articles/confirmation-dialog/)
 - Apple HIG — [Alerts](https://developer.apple.com/design/human-interface-guidelines/alerts)
-- Shopify Polaris — [Error messages](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
+- Shopify Polaris: [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
 - Atlassian Design System — [Designing Messages](https://atlassian.design/foundations/content/designing-messages)

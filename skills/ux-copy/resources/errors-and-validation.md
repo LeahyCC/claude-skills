@@ -144,7 +144,7 @@ When to show the error matters as much as what it says.
 
 ### Recommended: Validate on Blur, Then on Change
 
-1. User fills in field and moves to next field (blur) → validate, show error if wrong
+1. User fills in field and moves to next field (blur) → validate, show error if wrong. If they left it empty, wait for submit
 2. User returns to fix the field → validate on every keystroke so they see it resolve
 3. Never validate while the user is still typing in a field for the first time
 
@@ -154,7 +154,7 @@ User tabs to next field → (blur triggers validation → "This email needs an @
 User goes back to fix → (each keystroke revalidates → error disappears when fixed)
 ```
 
-Source: NN/g, Errors in Forms ("avoid showing an error until the user has finished with the field and moved to the next field")
+Source: NN/g, Errors in Forms ("avoid showing an error until the user has finished with the field and moved to the next field"). GOV.UK goes further: [validate on submit only](https://design-system.service.gov.uk/patterns/validation/), unless your research shows people need it sooner.
 
 ### Timing by Field Type
 
@@ -162,14 +162,14 @@ Source: NN/g, Errors in Forms ("avoid showing an error until the user has finish
 |-----------|-----------------|-----|
 | Email, URL | On blur, then on change | Partial input always looks "wrong" mid-typing |
 | Password (strength) | On each keystroke | Strength meter is helpful feedback, not an error |
-| Required fields | On blur (only after first interaction) | Don't show errors on fields the user hasn't reached yet |
+| Required fields left empty | On submit | Tabbing past an empty field isn't a mistake. People explore, or come back to it |
 | Character count | On each keystroke | "12/100 characters" is info, not an error until over limit |
 | Cross-field (e.g., date ranges) | On submit | Can't validate "end after start" until both fields exist |
 | Server-validated (e.g., username availability) | On blur with debounce | Avoid spamming the server on every keystroke |
 
 ### Multiple Errors
 
-When a form has multiple errors, tell the user how many and list them:
+When a form has multiple errors, tell the user how many and list them. Link each one to its field, and keep the same message next to the field, so people can read it while they fix it:
 
 ```tsx
 // FAIL — vague count, no specifics
@@ -182,14 +182,14 @@ When a form has multiple errors, tell the user how many and list them:
   <AlertTitle>Fix 2 issues to continue</AlertTitle>
   <AlertDescription>
     <ul className="list-disc pl-4">
-      <li>Email address needs an @ symbol</li>
-      <li>Choose a password with at least 8 characters</li>
+      <li><a href="#email">Email address needs an @ symbol</a></li>
+      <li><a href="#password">Choose a password with at least 8 characters</a></li>
     </ul>
   </AlertDescription>
 </Alert>
 ```
 
-Source: Shopify Polaris ("To save this product, make 2 changes: [list]")
+Source: Shopify Polaris ("To save this product, make 2 changes: [list]"), NN/g, Errors in Forms (a summary can't be the only sign of an error), GOV.UK, [Error summary](https://design-system.service.gov.uk/components/error-summary/)
 
 ## Words to Ban from Error Messages
 
@@ -206,7 +206,7 @@ Source: Shopify Polaris ("To save this product, make 2 changes: [list]")
 
 "Error" or "Failed" on its own is vague. "Save failed" is fine when it names what happened.
 
-Source: NN/g ("avoid 'invalid', 'illegal', 'incorrect'"), Apple HIG ("interjections like 'oops!' are typically unnecessary and can sound insincere"), Shopify Polaris
+Source: NN/g ("Don't use phrasing that blames users or implies they are doing something wrong, such as invalid, illegal, or incorrect"), Apple HIG ("interjections like 'oops!' are typically unnecessary and can sound insincere"), Shopify Polaris
 
 ## Tone in Error States
 
@@ -272,23 +272,23 @@ Key accessibility requirements:
 
 ```bash
 # Find banned words in error messages
-grep -rn '"[Ii]nvalid\|"[Ii]llegal\|"[Ii]ncorrect\|"[Oo]ops\|"[Uu]h.oh' src/ --include="*.tsx"
+grep -rn '[">]\([Ii]nvalid\|[Ii]llegal\|[Ii]ncorrect\|[Oo]ops\|[Uu]h.oh\)' src/ --include="*.tsx"
 
 # Find vague error messages
-grep -rn '"Something went wrong"\|"An error occurred"\|"Error!"\|"Please try again"' src/ --include="*.tsx"
+grep -rn '[">]\(Something went wrong\|An error occurred\|Error[!."<]\|Please try again\)' src/ --include="*.tsx"
 
-# Find errors without recovery paths (errors with periods but no action verb after)
+# List every error, then read each one for a recovery path
 grep -rn 'text-destructive\|variant="destructive"' src/ --include="*.tsx"
 
 # Check for aria-invalid on error fields
-grep -rn 'text-destructive' src/ --include="*.tsx" -l | xargs grep -L 'aria-invalid'
+grep -rn 'text-destructive' src/ --include="*.tsx" -l | xargs -r grep -L 'aria-invalid'
 ```
 
 ## Sources
 
 - Nielsen Norman Group — [Error-Message Guidelines](https://www.nngroup.com/articles/error-message-guidelines/)
 - Nielsen Norman Group — [Errors in Forms](https://www.nngroup.com/articles/errors-forms-design-guidelines/)
-- Shopify Polaris — [Error messages](https://github.com/Shopify/polaris/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
+- Shopify Polaris: [Error messages](https://github.com/Shopify/polaris-react-archive/blob/main/polaris.shopify.com/content/content/error-messages.mdx)
 - Apple HIG — [Writing](https://developer.apple.com/design/human-interface-guidelines/writing)
 - Microsoft — [Top 10 tips](https://learn.microsoft.com/en-us/style-guide/top-10-tips-style-voice)
 - Smashing Magazine — [Inline Validation in Forms](https://www.smashingmagazine.com/2022/09/inline-validation-web-forms-ux/)

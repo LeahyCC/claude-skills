@@ -11,7 +11,7 @@
 
 How to systematically find and fix copy problems in an existing codebase.
 
-Verified against: Nielsen Norman Group (content inventory methodology), GOV.UK (post-publication checking), Microsoft Writing Style Guide
+Verified against: Nielsen Norman Group (content inventory methodology), GOV.UK (plain language), Microsoft Writing Style Guide
 
 ## When to Audit
 
@@ -27,9 +27,11 @@ Verified against: Nielsen Norman Group (content inventory methodology), GOV.UK (
 
 Scan the codebase to find all user-facing copy. Build a picture of what exists.
 
+In these patterns `[">]` matches the start of a double-quoted string or of JSX text, so both `"Submit"` and `<Button>Submit</Button>` are found. Text in single quotes, or on its own line under a tag, is not, so read those files by eye.
+
 ```bash
-# Find all TSX files with string literals (potential UI text)
-grep -rn '"[A-Z][a-z].*"' src/ --include="*.tsx" | head -100
+# Find string literals and JSX text (potential UI text)
+grep -rn '[">][A-Z][a-z]' src/ --include="*.tsx" | head -100
 
 # Find content/constants files
 find src/ \( -name "*.ts" -path "*/content/*" \) -o \( -name "*.ts" -path "*/constants/*" \) -o \( -name "*.ts" -path "*/messages/*" \)
@@ -38,8 +40,8 @@ find src/ \( -name "*.ts" -path "*/content/*" \) -o \( -name "*.ts" -path "*/con
 find src/ \( -name "*.json" -path "*/locales/*" \) -o \( -name "*.json" -path "*/messages/*" \)
 
 # Count hardcoded strings vs. content constants
-grep -rn '"[A-Z][a-z]' src/components/ --include="*.tsx" | wc -l
-grep -rn 'content\.\|messages\.\|t(' src/components/ --include="*.tsx" | wc -l
+grep -rn '[">][A-Z][a-z]' src/components/ --include="*.tsx" | wc -l
+grep -rn 'content\.\|messages\.\|\bt(' src/components/ --include="*.tsx" | wc -l
 ```
 
 ### Phase 2: Classify Problems
@@ -50,9 +52,9 @@ Run these targeted searches to categorize issues by type:
 ```bash
 # Find terms that might be used inconsistently
 # Replace with your project's key concepts
-grep -rn '"[Pp]roject\|"[Ww]orkspace\|"[Ss]pace' src/ --include="*.tsx" | sort
-grep -rn '"[Dd]elete\|"[Rr]emove\|"[Tt]rash' src/ --include="*.tsx" | sort
-grep -rn '"[Uu]ser\|"[Mm]ember\|"[Aa]ccount' src/ --include="*.tsx" | sort
+grep -rn '[">][^"<>]*[Pp]roject\|[Ww]orkspace\|[Ss]pace[s "<.]' src/ --include="*.tsx" | sort
+grep -rn '[">]\([Dd]elete\|[Rr]emove\|[Tt]rash\)' src/ --include="*.tsx" | sort
+grep -rn '[">]\([Uu]ser\|[Mm]ember\|[Aa]ccount\)' src/ --include="*.tsx" | sort
 ```
 
 **Generic / low-quality copy:**
@@ -61,43 +63,43 @@ grep -rn '"[Uu]ser\|"[Mm]ember\|"[Aa]ccount' src/ --include="*.tsx" | sort
 grep -rn '>[Ss]ubmit<\|>[Oo][Kk]<\|>[Yy]es<\|>[Nn]o<\|>[Cc]lick [Hh]ere' src/ --include="*.tsx"
 
 # Vague errors. "Save failed" is fine if it names what happened. "Error" alone is not.
-grep -rn '"[Ii]nvalid\|"[Ii]llegal\|"[Ii]ncorrect\|"Something went wrong"\|"An error occurred"\|"Error!"' src/ --include="*.tsx"
+grep -rn '[">]\([Ii]nvalid\|[Ii]llegal\|[Ii]ncorrect\|Something went wrong\|An error occurred\|Error[!."<]\)' src/ --include="*.tsx"
 
 # Generic empty states
-grep -rn '"No data"\|"No results"\|"Nothing here"\|"Empty"' src/ --include="*.tsx"
+grep -rn '[">]\(No data\|No results[.!"<]\|No results found\|Nothing here\|Empty["<.]\)' src/ --include="*.tsx"
 
 # Generic confirmations
-grep -rn '"Are you sure"\|>[Cc]onfirm<' src/ --include="*.tsx"
+grep -rn '[">]Are you sure\|>[Cc]onfirm<' src/ --include="*.tsx"
 
 # Unnecessary "please"
-grep -rn '"[Pp]lease ' src/ --include="*.tsx"
+grep -rn '[">][Pp]lease ' src/ --include="*.tsx"
 ```
 
 **Tone problems:**
 ```bash
 # Humor/interjections in error states (should be serious)
-grep -rn '"[Oo]ops\|"[Uu]h.oh\|"[Ww]hoops\|"[Yy]ikes' src/ --include="*.tsx"
+grep -rn '[">]\([Oo]ops\|[Uu]h.oh\|[Ww]hoops\|[Yy]ikes\)' src/ --include="*.tsx"
 
 # Exclamation marks (often excessive)
-grep -rn '".*!.*"' src/ --include="*.tsx" | head -30
+grep -rn '[^ (=&|]!["< ]' src/ --include="*.tsx" | head -30
 
 # ALL CAPS (harder to read, signals shouting)
-grep -rn '"[A-Z][A-Z][A-Z]' src/ --include="*.tsx" | head -20
+grep -rn '[">][A-Z][A-Z][A-Z]' src/ --include="*.tsx" | head -20
 
 # Passive voice markers
-grep -rn '".*has been\|".*was \|".*were \|".*been ' src/ --include="*.tsx" | head -20
+grep -rn '\b\(been\|was\|were\) ' src/ --include="*.tsx" | head -20
 ```
 
 **Accessibility problems:**
 ```bash
 # Error fields without aria-invalid
-grep -rn 'text-destructive' src/ --include="*.tsx" -l | xargs grep -L 'aria-invalid'
+grep -rn 'text-destructive' src/ --include="*.tsx" -l | xargs -r grep -L 'aria-invalid'
 
 # Images without alt text
 grep -rn '<img\|<Image' src/ --include="*.tsx" | grep -v 'alt='
 
 # Links without descriptive text
-grep -rn '"[Cc]lick here"\|"[Hh]ere"\|"[Ll]earn more"' src/ --include="*.tsx"
+grep -rn '[">]\([Cc]lick here\|[Hh]ere\|[Ll]earn more\)["<]' src/ --include="*.tsx"
 ```
 
 ### Phase 3: Prioritize
@@ -198,7 +200,7 @@ Track these metrics before and after a copy audit:
 | Time to first action | Analytics on onboarding flow | Decrease after CTA improvements |
 | Copy consistency score | Grep for term variants / total occurrences | 95%+ use canonical term |
 
-Source: NN/g ("track measurable indicators: product/content team satisfaction, late-stage content requests, usage of standards, user satisfaction, error and conversion rates")
+Source: NN/g, [Content Standards in Design Systems](https://www.nngroup.com/articles/content-design-systems/) (its metrics include late-stage content requests, user satisfaction, error rates and conversion rates)
 
 ## Copy Architecture for Scale
 
@@ -237,15 +239,19 @@ export const messages = {
 
 ### Level 3: i18n-Ready (Localization)
 
-```typescript
+```jsonc
 // messages/en.json
 {
-  "errors.network.offline": "You're offline. Your changes are saved locally.",
-  "errors.auth.expired": "Your session ended. Log in again to continue.",
-  "actions.delete": "Delete {count, plural, one {# item} other {# items}}",
-  "search.noResults": "No results for \"{query}\""
+  "errors": {
+    "network": { "offline": "You're offline. Your changes are saved locally." },
+    "auth": { "expired": "Your session ended. Log in again to continue." }
+  },
+  "actions": { "delete": "Delete {count, plural, one {# item} other {# items}}" },
+  "search": { "noResults": "No results for \"{query}\"" }
 }
 ```
+
+Nest the keys. next-intl reads the dots in `t("errors.auth.expired")` as nesting, so it can't find a flat `"errors.auth.expired"` key.
 
 ### When to Extract
 

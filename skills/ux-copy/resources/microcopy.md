@@ -7,7 +7,7 @@
 - [Placeholders](#placeholders)
 - [Tooltips](#tooltips)
 - [Toggles and Switches](#toggles-and-switches)
-- [Select / Dropdown](#select-dropdown)
+- [Select / Dropdown](#select--dropdown)
 - [Breadcrumbs and Navigation](#breadcrumbs-and-navigation)
 - [Greenfield Checklist](#greenfield-checklist)
 - [Mature Codebase Checklist](#mature-codebase-checklist)
@@ -71,7 +71,7 @@ When two buttons sit together, the primary action should be visually prominent a
 
 The button label should match what the user sees next. If the button says "Review payment", the next screen should show payment details — not a shipping form.
 
-Source: Nielsen Norman Group, Shopify Polaris — CTA labels should describe the destination, not just the mechanism
+Source: NN/g, [The 3 I's of Microcopy](https://www.nngroup.com/articles/3-is-of-microcopy/) (button and link labels tell people what will happen), Apple HIG, Writing (use the label to hint at the next step)
 
 ```tsx
 // FAIL — "Next" when the user can't see what the next step is
@@ -130,34 +130,42 @@ Use sentence case for labels (capitalize first word only). Title Case Looks Like
 <Label>Date of birth</Label>
 ```
 
-Source: Microsoft (sentence-style capitalization most of the time), Atlassian ("sentence case for ALL titles, headings, menu items, labels, and buttons")
+Source: Microsoft (sentence-style capitalization most of the time), Atlassian ("Use sentence case in all titles, headings, menu items, labels, and buttons")
 
 ### Optional vs. Required Fields
 
-If most fields are required, mark the optional ones — not the other way around:
+Never leave people to guess. The guides split on how: GOV.UK marks only the optional fields and never uses asterisks. NN/g marks every required field, because people don't notice what isn't marked. Pick one for the whole product:
 
 ```tsx
-// FAIL — marks every required field (visual noise)
+// FAIL: nothing says which fields can be skipped
+<Label>Email address</Label>
+<Label>Password</Label>
+<Label>Company name</Label>
+<Label>Phone number</Label>
+
+// PASS: marks every required field (NN/g). Set `required` on the input too
 <Label>Email address *</Label>
 <Label>Password *</Label>
 <Label>Company name *</Label>
 <Label>Phone number</Label>
 
-// PASS — marks only the exception
+// PASS: marks only the optional ones (GOV.UK)
 <Label>Email address</Label>
 <Label>Password</Label>
 <Label>Company name</Label>
 <Label>Phone number <span className="text-muted-foreground">(optional)</span></Label>
 ```
 
+Source: NN/g, [Marking Required Fields in Forms](https://www.nngroup.com/articles/required-fields/), GOV.UK, [Question pages](https://design-system.service.gov.uk/patterns/question-pages/)
+
 ## Placeholders
 
 ### Placeholder vs. Label: Different Jobs
 
 - **Label** = what the field is (always visible)
-- **Placeholder** = format hint or example (disappears on focus)
+- **Placeholder** = format hint or example (disappears on the first keystroke)
 
-Never use a placeholder as a label replacement — it vanishes when the user starts typing.
+Never use a placeholder as a label replacement: it vanishes when the user starts typing. For the same reason, put a format people must follow in help text under the field. GOV.UK skips placeholders altogether.
 
 ```tsx
 // FAIL — placeholder is the only label
@@ -168,12 +176,12 @@ Never use a placeholder as a label replacement — it vanishes when the user sta
 <Input placeholder="Email address" />
 
 // PASS — placeholder shows format
-<Label>Email address</Label>
-<Input placeholder="name@company.com" />
+<Label htmlFor="email">Email address</Label>
+<Input id="email" placeholder="name@company.com" />
 
 // PASS — placeholder shows example
-<Label>Company name</Label>
-<Input placeholder="Acme Inc." />
+<Label htmlFor="company">Company name</Label>
+<Input id="company" placeholder="Acme Inc." />
 ```
 
 ### When to Use Placeholders
@@ -191,10 +199,10 @@ Never use a placeholder as a label replacement — it vanishes when the user sta
 // FAIL — too generic
 <Input placeholder="Search..." />
 
-// PASS — tells what you can search
-<Input placeholder="Search projects by name..." />
-<Input placeholder="Search members..." />
-<Input placeholder="Filter by status or assignee..." />
+// PASS: tells what you can search. With no visible label, add an aria-label
+<Input aria-label="Search projects" placeholder="Search projects by name..." />
+<Input aria-label="Search members" placeholder="Search members..." />
+<Input aria-label="Filter tasks" placeholder="Filter by status or assignee..." />
 ```
 
 ## Tooltips
@@ -284,7 +292,7 @@ The label describes what happens when the toggle is on. Users infer the off stat
 </div>
 ```
 
-Source: Apple HIG, Toggles (a toggle switches between two opposing states, and a label names what it controls)
+Source: Apple HIG, [Writing](https://developer.apple.com/design/human-interface-guidelines/writing) ("Describe what it does when turned on, and people can infer the opposite")
 
 ## Select / Dropdown
 
@@ -298,9 +306,10 @@ Source: Apple HIG, Toggles (a toggle switches between two opposing states, and a
   </SelectTrigger>
 </Select>
 
-// PASS — specific
+// PASS: specific, with a label that stays once a role is chosen
+<Label htmlFor="role">Role</Label>
 <Select>
-  <SelectTrigger>
+  <SelectTrigger id="role">
     <SelectValue placeholder="Choose a role" />
   </SelectTrigger>
 </Select>
@@ -360,11 +369,11 @@ When auditing existing copy:
 
 ```bash
 # Find generic button text
-grep -rn '"Submit"\|"OK"\|"Ok"\|"Click here"\|"Click Here"' src/ --include="*.tsx"
+grep -rn '[">]\(Submit\|OK\|Ok\|Click [Hh]ere\)["<]' src/ --include="*.tsx"
 
 # Find "please" in UI text (usually unnecessary)
-grep -rn '"[Pp]lease ' src/ --include="*.tsx"
+grep -rn '[">][Pp]lease ' src/ --include="*.tsx"
 
-# Find potential label/placeholder confusion
-grep -rn 'placeholder.*label\|label.*placeholder' src/ --include="*.tsx"
+# Find placeholders standing in for a label (no id for a label to point at, no aria-label)
+grep -rn '<Input.*placeholder=' src/ --include="*.tsx" | grep -v ' id=\|aria-label'
 ```
