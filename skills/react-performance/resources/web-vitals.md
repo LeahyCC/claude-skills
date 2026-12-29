@@ -36,14 +36,14 @@ import heroImg from './hero.png'  // Static import: dimensions and blurDataURL a
 />
 ```
 
-Next.js 16 deprecates `priority` in favour of `preload`. The [Image docs](https://nextjs.org/docs/app/api-reference/components/image) say `loading="eager"` or `fetchPriority="high"` is enough in most cases. Use `preload` only when the fetch must start from the `<head>`. Do not set `loading` with it, and do not use it when different images are LCP at different viewports. `preload` does not raise fetch priority by itself; add `fetchPriority="high"`, which Next.js passes to both the `<img>` and the preload hint. On Next.js 15 and earlier, use that version's `priority` prop. See [assets.md](./assets.md).
+Next.js 16 deprecates `priority` in favour of `preload`. The [Image docs](https://nextjs.org/docs/app/api-reference/components/image) say to use `loading="eager"` in most cases, and to add `fetchPriority="high"` when the image should beat other requests. `fetchPriority` alone does not turn off lazy loading. Use `preload` only when the fetch must start from the `<head>`. Do not set `loading` with it, and do not use it when different images are LCP at different viewports. `preload` does not raise fetch priority by itself; add `fetchPriority="high"`, which Next.js passes to both the `<img>` and the preload hint. On Next.js 15 and earlier, use that version's `priority` prop. See [assets.md](./assets.md).
 
 **Cause: Client-side data fetching delays content**
 ```tsx
 // BAD — blank page until useEffect fetch completes
 'use client'
 function Page() {
-  const [data, setData] = useState(null)
+  const [data, setData] = useState<{ title: string } | null>(null)
   useEffect(() => {
     fetch('/api/content').then(r => r.json()).then(setData)
   }, [])
@@ -77,14 +77,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ```tsx
 // BAD — huge client bundle blocks rendering
 'use client'
-import { marked } from 'marked'           // 15KB
-import { highlight } from 'prismjs'        // 30KB
-import { sanitize } from 'sanitize-html'   // 25KB
-// 70KB+ of JS must download + parse before anything renders
+import { marked } from 'marked'            // ~23KB gzipped
+import { highlight } from 'prismjs'        // ~7KB
+import sanitizeHtml from 'sanitize-html'   // ~71KB
+// 100KB of JS must download + parse before the page can hydrate
 
 // GOOD — move to Server Component (zero client JS)
 import { marked } from 'marked'
 import { highlight } from 'prismjs'
+import sanitizeHtml from 'sanitize-html'
 // These libraries never appear in client bundle
 ```
 
@@ -252,6 +253,7 @@ function Page() {
 ```css
 /* BAD — animating top/left causes layout shifts */
 .slide-in {
+  position: relative;
   animation: slide 0.3s ease;
 }
 @keyframes slide {

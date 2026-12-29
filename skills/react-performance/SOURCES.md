@@ -89,3 +89,36 @@ Checked on 2026-12-17 against React 19.3.1, babel-plugin-react-compiler 1.0.0, e
 | reviews/react-performance/tasks.md, F2 | REVISE | Criterion no longer forbids `preload` with `fetchPriority` | [Image](https://nextjs.org/docs/app/api-reference/components/image) |
 
 Not added, outside this skill's scope: `<ViewTransition>` and Fragment refs (stable in 19.3), Cache Components, Next.js 16.5.2 image optimizer security fixes.
+
+## Samples run, 2026-12-29
+
+Checked on 2026-12-29 against React 19.3.1, `@types/react` 19.3.4, Next.js 16.5.3, babel-plugin-react-compiler 1.0.0, eslint-plugin-react-hooks 7.1.1, `@vitejs/plugin-react` 6.4.0, Vite 8.4.6, web-vitals 6.2.3, react-window 2.5.7 and react-virtuoso 4.18.28. This replaces the 2026-10-21 type check on Next 16.4.2 and React 19.2.0. Earlier passes read the samples. This one ran them.
+
+| File, section | Was | Now | Source or run |
+| --- | --- | --- | --- |
+| react-compiler.md, ESLint and migration step 1 | "A reported component is skipped" | True for `immutability`, `refs`, `globals`, `set-state-in-render` and `use-memo`. Components that break `set-state-in-effect`, `static-components`, `purity` or `error-boundaries` still compile | Ran both packages on one case per rule. Those four checks default to `false` in the plugin source and are on in the lint plugin's options. [react.dev](https://react.dev/reference/eslint-plugin-react-hooks) says reported components are always skipped, so the page and the 1.0.0 package disagree |
+| react-compiler.md, BAD sort sample | "compiler can't optimize" `items.sort()` | It compiles, and lint reports nothing | Same run. [Debugging](https://react.dev/learn/react-compiler/debugging) says some violations go undetected |
+| react-compiler.md, Status | Rust compiler flag added in Next.js 16.4 | 16.3 | [turbopackRustReactCompiler](https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopackRustReactCompiler), built on 16.3.8 |
+| react-compiler.md, Setup: Vite | `compiler: true` dated to 6.3, no install named | 6.1, needs `oxc-transform-react`. Version 6 ignores the inline `babel` option silently | [Changelog](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/CHANGELOG.md), built each setup |
+| bundle.md, Server Component sample | The move to the server dropped the sanitize step | `sanitize-html` on the server | [marked README](https://github.com/markedjs/marked#readme) says it does not sanitize. Rendered a payload in a build: the script and `onerror` were gone |
+| bundle.md and profiling.md, analyzers | `next analyze` from 16.1, and `ANALYZE=true npm run build` | `next analyze` from 16.4. The webpack report needs `next build --webpack` | `next analyze --output` fails on 16.3.8. `ANALYZE=true next build` wrote no report on 16.5.3, and did with `--webpack` |
+| bundle.md, source-map-explorer | Command failed on a Vite 8 build | `--no-border-checks` | Ran 2.5.3 both ways |
+| bundle.md and web-vitals.md, library sizes | lodash 70KB, zod 13KB, sanitize-html 25KB, marked 15KB, prism and shiki 30KB | Measured gzip sizes | Bundled with Rolldown and gzip level 9: marked 18.4.5, remark, prismjs 1.30.0, shiki 4.8.3, lodash 4.18.1, moment 2.31.0, date-fns 4.4.0, zod 4.6.7, sanitize-html 2.19.0. esbuild gave close numbers except zod, 91KB, so the bundler matters there |
+| bundle.md, Script | `afterInteractive` "doesn't block INP" | It still runs on the main thread | [Script](https://nextjs.org/docs/app/api-reference/components/script) |
+| profiling.md, web-vitals reporter | Inline callback | Module-level function | [useReportWebVitals](https://nextjs.org/docs/app/api-reference/functions/use-report-web-vitals). After 4 re-renders an inline callback got TTFB 5 times, the new sample once |
+| profiling.md, Chrome panel | Gray is idle, shifts are purple blocks, machines are 4-10x faster (no source) | Gray is system work, shifts have their own track, calibrated CPU presets | [Performance reference](https://developer.chrome.com/docs/devtools/performance/reference), DevTools source `models/trace/Styles.ts` |
+| profiling.md, CI test | Named "under 100ms", asserted LCP under 2.5s | Name matches the assertion | Passed in Playwright 1.66.1, and failed with the limit set to 1 ms |
+| web-vitals.md, hero image | Docs say eager or high fetch priority is enough | Eager in most cases. `fetchPriority` alone stays lazy | [Image](https://nextjs.org/docs/app/api-reference/components/image) |
+| web-vitals.md, samples | `sanitize` import does not exist, `useState(null)` did not type-check, the `top` animation did not move | Default import, typed state, `position: relative` | Type check. Layout shift in Chromium: 0 before, 0.10 after, 0 for `transform` |
+| rendering.md, memo and derived state samples | Props the component does not take, `useState([])` typed as `never[]` | Typed | Type check |
+| rendering.md, per-asset sample | An image that was ready before mount never showed | Reads the store once, then subscribes | Ran both in Chromium |
+| server-components.md | "No fetch waterfall", and no word that lint reports the two-pass sample | Client-to-server only. Names `set-state-in-effect` | The file's own waterfall sample, and the lint run |
+| data-and-lists.md, pagination | `findMany` returning `{ items, nextCursor }` | Your own query, with the rules it must follow | [Prisma pagination](https://www.prisma.io/docs/orm/prisma-client/queries/pagination) returns rows and skips the cursor row |
+
+What was run:
+
+- 132 sample parts type-checked in strict mode on TypeScript 7.1.2 and 6.0.3, with app names stubbed. Two planted errors failed. What is left are untyped parameters, and BAD and GOOD halves that clash or lose an import when split. Five parts are JSON, elided bodies or CSS, so they were not type-checked.
+- The `recommended` preset on the same parts. The BAD samples for nested components, `lazy()` and `dynamic()` in render, and the reset Effect fail for the reason given.
+- A production build in Chromium: hydration (mismatch, two-pass, `use(browser())`, and no Suspense boundary, which fails the build), Activity, nested components, `useDeferredValue` with and without `memo`, lazy state, updaters, an object snapshot, infinite scroll, image preload hints, `next/font`.
+
+Not checked: the PDF canvas numbers (private project), the row counts for when to virtualize (no source found), the DevTools Profiler colours, and Next.js `next build --profile`. `onRender` did not fire in that build, but the test page was never shown to work in dev, so the result proves nothing.

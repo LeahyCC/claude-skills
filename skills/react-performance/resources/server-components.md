@@ -13,7 +13,7 @@
 ## Performance Benefits
 
 1. **Zero client JavaScript** — libraries used only for rendering stay on the server
-2. **No fetch waterfall** — data fetching happens on the server, close to the database
+2. **No client-to-server fetch waterfall** — data fetching happens on the server, close to the database. Sequential awaits there still add up (see Parallel Data Fetching)
 3. **Streaming** — content arrives progressively, not all-or-nothing
 4. **Smaller bundle** — heavy libraries (markdown, syntax highlighting, sanitization) never ship to client
 
@@ -243,7 +243,7 @@ export function LocalTime({ iso }: { iso: string }) {
 }
 ```
 
-The two-pass fix has its own cost: the component renders twice, and the content changes right after hydration. Reserve the space so the swap does not shift layout. Use it only for the parts that must differ. `suppressHydrationWarning` silences one element, one level deep, for unavoidable text such as a timestamp. React still does not patch that text.
+The two-pass fix has its own cost: the component renders twice, and the content changes right after hydration. Reserve the space so the swap does not shift layout. Use it only for the parts that must differ. The `recommended` lint preset reports that `setLabel` call as `react-hooks/set-state-in-effect`. Disable the rule on that line with a reason, or use `browser()` below. `suppressHydrationWarning` silences one element, one level deep, for unavoidable text such as a timestamp. React still does not patch that text.
 
 On React 19.3 and later, a Client Component that cannot render on the server can call `use(browser())` (import `browser` from `react-dom`). The server leaves the nearest `<Suspense>` fallback in the HTML, and the browser renders the component after hydration, so there is no mismatch. It must sit inside a `<Suspense>` boundary, or the server render fails. React does not report it through `onError` or `onRecoverableError`.
 

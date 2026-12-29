@@ -52,7 +52,7 @@ Most React performance skills say "use React.memo everywhere."
 - [Web Vitals specification](https://web.dev/articles/vitals)
 - [Next.js components](https://nextjs.org/docs/app/api-reference/components) and [package bundling](https://nextjs.org/docs/app/guides/package-bundling) docs
 
-Every review, with what was checked and when, is in [SOURCES.md](SOURCES.md). The latest pass checked the whole skill against React 19.3.1, React Compiler 1.0, Next.js 16.5.3 and web-vitals 6.2.3.
+Every review, with what was checked and when, is in [SOURCES.md](SOURCES.md). The latest pass checked the whole skill against React 19.3.1, React Compiler 1.0, Next.js 16.5.3 and web-vitals 6.2.3, and ran the samples.
 
 ## License
 

@@ -108,15 +108,15 @@ function Page() {
 
 ```tsx
 // BAD — Effect chain: items change → effect runs → setFiltered → extra render
-const [items, setItems] = useState([])
-const [filtered, setFiltered] = useState([])
+const [items, setItems] = useState<Item[]>([])
+const [filtered, setFiltered] = useState<Item[]>([])
 
 useEffect(() => {
   setFiltered(items.filter(i => i.active))
 }, [items])
 
 // GOOD — derived value, no extra render
-const [items, setItems] = useState([])
+const [items, setItems] = useState<Item[]>([])
 const filtered = items.filter(i => i.active)
 
 // GOOD — if filtering is noticeably slow (thousands of items, measured)
@@ -330,9 +330,11 @@ Source: [Activity](https://react.dev/reference/react/Activity).
 // 1. Component re-renders frequently with same props AND
 // 2. Rendering is noticeably slow (Profiler, production build)
 
-const ExpensiveList = memo(function ExpensiveList({ items }: { items: Item[] }) {
+type ListProps = { items: Item[]; style?: React.CSSProperties; onClick?: () => void }
+
+const ExpensiveList = memo(function ExpensiveList({ items, style, onClick }: ListProps) {
   return (
-    <ul>
+    <ul style={style} onClick={onClick}>
       {items.map(item => (
         <li key={item.id}>{complexRender(item)}</li>
       ))}
@@ -450,18 +452,21 @@ Keep the image and its placeholder mounted, and toggle `hidden`. The decode-befo
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 
 // BAD: every bitmap renders this component, and the tree above it walks
-const bitmap = useSyncExternalStore(subscribe, () => store.get(id))
+const bitmap = useSyncExternalStore(store.subscribe, () => store.get(id))
 return <img src={bitmap?.url} alt="" />
 
 // GOOD: the effect writes the node. The siblings do not render.
 function Page({ id }: { id: string }) {
   const imgRef = useRef<HTMLImageElement>(null)
   useEffect(() => {
-    return subscribe(id, (bitmap) => {
+    const show = () => {
       const img = imgRef.current
+      const bitmap = store.get(id)
       if (!img || !bitmap) return
       img.src = bitmap.url
-    })
+    }
+    show()  // The bitmap may be ready before the first change event
+    return store.subscribe(show)
   }, [id])
   return <img ref={imgRef} alt="" />
 }
