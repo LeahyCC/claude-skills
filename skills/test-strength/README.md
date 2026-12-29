@@ -44,7 +44,7 @@ Version 0.1.0. 3 resource files.
 | "Aim for 90% coverage" | 100% line coverage still missed 28 of 71 bugs. Check what must be refused. |
 | "Write property tests for invariants" | On their own they caught 29 of 71. Check each step's result and each refusal too. |
 | "Get the mutation score to 80%" | Read every survivor and give a reason for the ones you leave. |
-| "Use `@fast-check/vitest`" | Under Stryker it catches nothing until the seed is fixed. The setup file is included. |
+| "Use `@fast-check/vitest`" | Under Stryker it catches almost nothing until the seed is fixed. The setup file is included. |
 
 It is one small module, not a benchmark. CI builds the project from these pages and runs it again, so the numbers and the code cannot drift apart.
 

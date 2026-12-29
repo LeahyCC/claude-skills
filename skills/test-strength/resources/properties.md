@@ -100,7 +100,7 @@ This passes, and it catches 0 of 71 planted bugs. Add `async` and `await` and th
 When the rule breaks, Vitest still marks the test as passed. It then prints an unhandled rejection and fails the run, which is easy to misread. Stryker files those under errors, with the reason `Cannot convert object to primitive value`, so they never reach the score.
 
 - Write `await fc.assert(...)` in an `async` test.
-- Turn on [`@typescript-eslint/no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/), which the fast-check migration guide recommends. On TypeScript 7, typescript-eslint still needs a TypeScript 6 alias (see the typescript-safety skill). Or use Oxlint with `oxlint-tsgolint` and run `oxlint --type-aware`. Without that flag the rule reports nothing.
+- Turn on [`@typescript-eslint/no-floating-promises`](https://typescript-eslint.io/rules/no-floating-promises/), which the fast-check migration guide recommends. On TypeScript 7, typescript-eslint still needs a TypeScript 6 alias (see the typescript-safety skill). Or use Oxlint with `oxlint-tsgolint` and run `oxlint --type-aware`, or set `options.typeAware` to `true` in the root config. With neither, the rule reports nothing.
 - Or use `test.prop` from `@fast-check/vitest`, which waits for you. Read [the Stryker note](#fast-check-under-stryker) first.
 
 Also new in version 5: no default import (`import * as fc from 'fast-check'`), no `fc.check`, Node 22.12 or later, and options such as `timeout` moved into `plugins`. `npx @fast-check/codemod@latest v5/preUpgrade <path>` does part of the move while you are still on version 4. The [migration guide](https://fast-check.dev/docs/migration-guide/from-4.x-to-5.x/) has the order.
@@ -146,7 +146,7 @@ Pass both to run that case again: `await fc.assert(property, { seed: -1228776071
 
 Two things go wrong, and one setup file fixes both.
 
-- **`test.prop` catches nothing.** `@fast-check/vitest` adds the seed to the test name, as in `a payment fits (with seed=-197881150)`. The seed is random, so the name differs on every run, Stryker never matches the test again, and every mutant it covers survives. The file below caught 0 of 71 without the setup file.
+- **`test.prop` catches almost nothing.** `@fast-check/vitest` adds the seed to the test name, as in `a payment fits (with seed=-197881150)`. The seed is random, so the name differs on every run, Stryker never matches the test again, and every mutant it covers survives, except in code that runs while the file loads. The file below caught 0 of 71 without the setup file.
 - **The score wobbles.** Plain `fc.assert` works, but it draws new values for each mutant, so a borderline one is caught in one run and missed in the next.
 
 ```ts file=src/order.prop.test.ts
@@ -170,10 +170,14 @@ if (process.env.STRYKER_MUTATOR_WORKER !== undefined) {
 ```
 
 ```ts file=vitest.config.ts
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  test: { setupFiles: ['./test/setup.ts'] },
+  test: {
+    setupFiles: ['./test/setup.ts'],
+    // Copies that Stryker left behind hold old tests.
+    exclude: [...configDefaults.exclude, '**/.stryker-tmp/**'],
+  },
 })
 ```
 
