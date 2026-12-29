@@ -65,7 +65,7 @@ Offer the model an allowlist. Unknown tool names fail closed. Fully qualify name
 
 ## No Open-Ended Tools
 
-OWASP LLM03:2026 mitigation 3: a shell, a URL fetch, or a file-write primitive will be asked to do something else. Replace each one with the operation the product needs.
+OWASP LLM03:2026 mitigation 3: a shell or a URL fetch will be asked to do something else. Replace each one with the operation the product needs.
 
 ```tsx
 // FAIL — any command the model can express, on the application host
@@ -99,6 +99,9 @@ If the product truly needs to run model-written code, that is ASI05. Run it in a
 ASI03: an agent that borrows a human's admin token, or keeps a key in memory for the next task, is an identity bug.
 
 ```tsx
+import { and, eq, gte, sql } from 'drizzle-orm'
+import { orders, refunds } from '@/data/schema'
+
 // FAIL — one long-lived admin token, cached on the agent object
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!)
 
@@ -117,15 +120,34 @@ export async function refundOwnedOrder(raw: unknown) {
 
   const order = await getOwnedOrder(user.id, args.orderId)
   if (!order?.chargeId) throw new Error('Not found')
-  if (args.amountCents > order.refundableCents) throw new Error('Amount not allowed')
+
+  // refunds.key is unique. Store it and claim the balance together, or do neither.
+  const key = `${user.id}:${order.id}:${args.amountCents}`
+  await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(refunds)
+      .values({ key, orderId: order.id, amountCents: args.amountCents })
+      .onConflictDoNothing()
+      .returning()
+    if (!row) throw new Error('Already requested')
+
+    const [claimed] = await tx
+      .update(orders)
+      .set({ refundableCents: sql`${orders.refundableCents} - ${args.amountCents}` })
+      .where(and(eq(orders.id, order.id), gte(orders.refundableCents, args.amountCents)))
+      .returning({ id: orders.id })
+    if (!claimed) throw new Error('Amount not allowed')
+  })
 
   return createRefund({
     chargeId: order.chargeId,
     amountCents: args.amountCents,
-    idempotencyKey: `${user.id}:${order.id}:${args.amountCents}`,
+    idempotencyKey: key,
   })
 }
 ```
+
+The balance is claimed in the same `UPDATE` that checks it, so two calls cannot refund more than the order holds. This key allows each amount once per order. If an order can have two equal partial refunds, key on the approval id, as [Human Approval](human-approval.md) does. If `createRefund` throws, the balance stays claimed: a server job retries with the stored key.
 
 `createRefund` uses a server-side secret the model never sees. The secret's identity at the payment provider should be unable to create charges or change account settings if the product only refunds.
 
@@ -140,15 +162,17 @@ Treat planner output as untrusted. ASI02 mitigation 4 calls this a policy enforc
 ```tsx
 const tools = {
   listOrders,
-  refundOwnedOrder,
+  proposeRefund,
 } as const
 
 export async function dispatchTool(name: string, raw: unknown) {
-  const tool = tools[name as keyof typeof tools]
-  if (!tool) throw new Error('Unknown tool')
-  return tool(raw)
+  // Not `if (!tools[name])`: every object inherits `constructor` and `toString`
+  if (!Object.hasOwn(tools, name)) throw new Error('Unknown tool')
+  return tools[name as keyof typeof tools](raw)
 }
 ```
+
+`refundOwnedOrder` is not in the map. It pays as soon as it is called, so only your own code calls it. The model gets `proposeRefund` from [Human Approval](human-approval.md), which writes a row and stops.
 
 A gateway in front of the model is not this broker. If the gateway can insert a tool call the model did not produce, your process still has to allowlist the name and re-validate the arguments. That is the HiddenLayer "man-in-the-model" case in the [incident appendix](incident-appendix.md).
 
@@ -173,7 +197,7 @@ export async function assertBudget(userId: string, jobId: string, addCents: numb
 }
 ```
 
-Call `assertBudget` in the broker before the model call and before the side effect. A budget is also a containment control: a loop that calls a tool cannot run until the account is empty.
+Call `assertBudget` in the broker before the model call and before the side effect. It reads and does not reserve, so parallel calls can all pass it together. If a job can run calls in parallel, add the amount in the same `UPDATE` that checks the limit. A budget is also a containment control: a loop that calls a tool cannot run until the account is empty.
 
 Model APIs are a billing target. Wiz described stolen cloud billing used to run another party's model calls (20 Oct 2026, [incident appendix](incident-appendix.md)). Alert on spend. Keep agent workloads on a budget that cannot draw the company's main cloud bill without a separate approval.
 

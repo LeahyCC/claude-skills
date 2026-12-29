@@ -1,6 +1,40 @@
 # Sources
 
-Checked 2026-12-17. Incident dates in the resources are the dates in the reports. Pins and "no fix yet" notes go stale. Re-read the vendor page before freezing a lockfile. When a file changes, update its row here.
+Checked 2026-12-29. Incident dates in the resources are the dates in the reports. Pins and "no fix yet" notes go stale. Re-read the vendor page before freezing a lockfile. When a file changes, update its row here.
+
+## Review record, 2026-12-29
+
+This pass ran the samples and read the CVE records and advisory lists that earlier passes skipped. Rows here win over the 2026-12-17 record below.
+
+| Section | Verdict | What and why | Source |
+| --- | --- | --- | --- |
+| All CVE ids | KEEP | All 19 read as JSON from cvelistV5 and the NVD API: the 12 already in the skill and the 7 this pass added. They match the text. Two records are wider or narrower than the advisory, and the skill follows the advisory: CVE-2026-118628 (MLflow) names only 3.8.0 and no fix, and CVE-2026-111770 also lists the 1.x TypeScript SDK, which the advisory clears from 1.26.0. CVE-2026-115845 (AWS) and CVE-2026-115419 (Strands) match the AWS bulletin and the Strands advisory: same product, same fix versions, CVSS 3.1 6.4 and 8.1. | [cvelistV5](https://github.com/CVEProject/cvelistV5), [NVD API](https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2026-115845) |
+| incident-appendix.md, supply-chain.md: LiteLLM | REVISE | 1.106.2 was given as the safe pin. More than 30 later advisories cover it, three of them critical. The compromised images also went out as `latest`, `main-latest` and `main-stable`, and they carry a valid signature. Signing is keyless since 15 November. The ranges in the pin table come from a script that compared all 858 stable PyPI releases with all 67 published advisories. | [LiteLLM advisories](https://github.com/BerriAI/litellm/security/advisories), [incident post](https://docs.litellm.ai/blog/security-incident-oct-21-2026) |
+| incident-appendix.md: pin table | REVISE | Several fix versions have later advisories of their own. Each recommended version was compared by script with every range in the project's advisory list. FastMCP 4.1.2 is where the `Mcp-Session-Id` bug starts. | Advisory lists of the projects in the table |
+| mcp-and-inter-agent.md: issuer and audience | ADD | The issuer bug is in the official Python and TypeScript SDKs, and needs an option set after the upgrade. A client record you store yourself needs `issuer` on the record. Stdio clients are not affected. The SDKs do not check token audience by default. One server object shared by HTTP clients mixes replies. | [Python SDK](https://github.com/modelcontextprotocol/python-sdk/security/advisories), [TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories), [FastMCP GHSA-cj55-7cfm-qvf5](https://github.com/PrefectHQ/fastmcp/security/advisories/GHSA-cj55-7cfm-qvf5) |
+| mcp-and-inter-agent.md: spec table | REVISE | `http://` is for loopback only. A missing `iss` is rejected only when the metadata advertises support. | [Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization), [Security Best Practices](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices) |
+| CVE-2026-119025 | REVISE | The record now lists opencode and MCP Inspector as well as `open`. The GitHub entry names no package, and `npm audit` on `open` 10.2.0 reports nothing. | [cvelistV5](https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/119xxx/CVE-2026-119025.json), [GHSA-q978-78c7-phqw](https://github.com/modelcontextprotocol/inspector/security/advisories/GHSA-q978-78c7-phqw) |
+| Agent Mesh, AgenticSeek, goose | REVISE | Agent Mesh enrollment needed a token from the configured identity provider, not nothing. The AgenticSeek debugger has a PIN, and the fix commit still binds 0.0.0.0. goose made history opt-in in 1.56.0 and Red Hat patched its packages. | [GHSA-cgmg-9xf6-rrgw](https://github.com/google/agentmesh/security/advisories/GHSA-cgmg-9xf6-rrgw), [commit 409840c](https://github.com/Fosowl/agenticSeek/commit/409840c033851d861c5c83a91c05fd4a2a75a096), [goose PR 13051](https://github.com/aaif-goose/goose/pull/13051), [RHSA-2026:95724](https://access.redhat.com/errata/RHSA-2026:95724) |
+| human-approval.md: `confirmRefund` | REVISE | Two approvals against one balance both paid, and an expired row was accepted. The order and the expiry are now checked in the same transaction. `confirmRefund` never retried a `processing` row, so the text says who does. | Run, see below |
+| tool-and-agency.md: `refundOwnedOrder` | REVISE | It checked the balance and never claimed it, so 3000 then 4000 both paid on a balance of 5000. It now claims the balance and stores its key in one transaction. | Run, see below |
+| tool-and-agency.md: broker | REVISE | The model's tool map held `refundOwnedOrder`, which pays with no approval. Now `proposeRefund`. `constructor` and `toString` passed as tool names, and `constructor` as an MCP server id. LLM03 mitigation 3 does not name file writes: it recommends a specific file-writing tool. The budget check does not reserve. | Run, see below. [LLM03:2026](https://genai.owasp.org/llm2026/llm032026-excessive-agency/) |
+| trust-boundaries.md | REVISE | OWASP asks for a risk note on untrusted input plus one other leg, not on any two. Its trifecta names external communication only. `listOrders(user.id)` threw against this skill's own `listOrders`. | [LLM01:2026](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) |
+| supply-chain.md: npm | REVISE, ADD | With `ignore-scripts=true` in `.npmrc`, `npm rebuild` skipped the script and exited 0. npm 12 blocks scripts not in `allowScripts`. The workflow had no `on:` and an unpinned action. Added a minimum release age, and that a signature is not a review. The age is checked when versions are chosen, not when a lockfile is installed. | [npm config](https://docs.npmjs.com/cli/v12/using-npm/config), [npm 12.0.0 changelog](https://github.com/npm/cli/blob/latest/CHANGELOG.md), [uv exclude-newer](https://docs.astral.sh/uv/reference/settings/#exclude-newer), [GHSA-8g63-53c9-65j2](https://github.com/tensorlakeai/tensorlake/security/advisories/GHSA-8g63-53c9-65j2) |
+| supply-chain.md: skills, `-p`, Git | REVISE, ADD | Skills need a full read and a pin, since marketplace rank and scans were gamed in December 2026. A `-p` run also runs the project's hooks: `--setting-sources user` stops that and `--bare` does not stop everything. Git config can sit outside `.git/` in a nested bare repository. | [AIR Security](https://www.air.security/blog-posts/the-naughty-list), [Claude Code permissions](https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder), [cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) |
+| JSON samples | REVISE | The `// FAIL` and `// PASS` lines made all four files invalid JSON. The MCP entries had no `type`, so Claude Code skipped them. | Run, see below. [Claude Code MCP](https://code.claude.com/docs/en/mcp) |
+| OpenAI, General Analysis, Koi Security | REVISE | All three originals are reachable now and are linked. OpenAI published on 25 September 2026, not 28. | [OpenAI](https://openai.com/safety-alignment/misalignment-reports/self-replicating-prompt-injections-exist/), [General Analysis](https://generalanalysis.com/blog/supabase-mcp-blog), [Koi Security](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/) |
+| Everything else | KEEP | All 20 OWASP item pages were opened, and every mitigation and scenario number cited here matches. LiteLLM, Tensorlake, Storm-0940, HiddenLayer, AIR, Redact, Wiz, AWS and the four papers match their pages. | Links in the files |
+
+What was run, on Windows 11 with Node 26.12.1:
+
+- All 52 TypeScript samples type-check under `strict` with TypeScript 7.1.2, zod 4.6.7, drizzle-orm 0.45.4, React 19.3.1, react-markdown 10.1.0 and openai 7.82.1. Names a sample uses but does not define were declared by hand. A planted type error failed.
+- 20 of them were executed in 21 tests against PGlite 0.6.4. On the old text 6 tests failed. On the new text all pass.
+- `refundOwnedOrder` in 7 more tests: two amounts over the balance, ten amounts in parallel, the same amount after the provider forgot the key, and an approval on the same balance. 6 failed before the fix and all pass after it. PGlite has one connection, so `refundOwnedOrder` and `confirmRefund` also ran on a PostgreSQL 19.0 server with 20 connections: different amounts, equal amounts, and doubled confirms in parallel. Neither paid more than the balance.
+- The npm samples on npm 11.20.0 and 12.2.3, with a package that has an install script. `min-release-age=7` on both, and uv 0.13.6 with `exclude-newer = "7 days"`: each resolved an older release. With a lockfile that already named a young version, `npm ci`, `npm install` and `uv sync --frozen` installed it. `uv sync --locked` did too when the lockfile carried the matching setting.
+- The `.mcp.json` samples in Claude Code 2.1.353, and an untrusted repository with a hook and an MCP server under `claude -p`: both ran. With `--setting-sources user` neither did. No model was called.
+- `ClientCredentialsProvider` from `@modelcontextprotocol/client` 2.6.0 against a local server that names its own authorization server. It sent the secret without `expectedIssuer` and refused with it. A hand-written provider did the same without and with `issuer` on its client record. The Python options were confirmed by signature only, on `mcp` 2.4.1 and `fastmcp` 4.2.12.
+- `git status` in a nested bare repository on Git 2.56.1 ran the program its config named.
+- The workflow sample against the SchemaStore workflow schema. It was not run on GitHub.
 
 ## Review record, 2026-12-17
 
@@ -31,26 +65,30 @@ KEEP, REVISE, ADD, or REMOVE per section, with the source checked.
 
 ## Not verified
 
-- The OpenAI self-replicating injection research (28 September 2026). No OpenAI original was found, and The New Stack returned 403. The entries that mention it are marked secondhand.
-- The Agentic Top 10 PDF is image-based and was not read. The HTML item pages were.
-- NVD and cve.org records could not be read, since both render by script. CVE ids were checked on GitHub Advisory Database pages instead. CVE-2026-115845 (AWS) and CVE-2026-115419 (Strands) were matched through the AWS bulletin and the Strands advisory only.
+- The Agentic Top 10 PDF is image-based and was not read. All ten HTML item pages were.
+- The MCP specification pages do not state a release date for 2026-07-28.
+- The FastMCP, Strands, LangGraph, MLflow and Agent Mesh bugs were not reproduced. Their rows rest on the advisories.
+- The audience options (`validate_token_resource`, `expectedResource`) were confirmed in the packages but not tested against a live token.
+- The prompts in `reviews/llm-agent-security/tasks.md` have not been run against a model.
 
 ## Sources used
 
 | Source | What this skill uses it for |
 | --- | --- |
 | [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/) | LLM01 to LLM10 titles, the intrinsic-injection position, lethal trifecta, Rule of Two, mitigation and scenario numbers cited in the resources |
-| [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) | ASI01 to ASI10 titles and the mitigation numbers the resources cite (ASI02, ASI04, ASI07 read in full) |
+| [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) | ASI01 to ASI10 titles and the mitigation numbers the resources cite |
 | [LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) | Screening is not a boundary, client-sent history is untrusted. Where it differs from LLM01:2026, the skill follows the Top 10 |
-| [AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) | Git in repo-controlled workspaces, approval binding and expiry. Its delimiter and filter advice is not followed |
+| [AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html) | Git in repo-controlled workspaces, approval binding and expiry, third-party skills. Its delimiter and filter advice is not followed |
 | [MCP specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices) | Requirements in the MCP Spec table |
-| [Claude Code security](https://code.claude.com/docs/en/security), [permissions](https://code.claude.com/docs/en/permissions) | Trust dialog, `.mcp.json` approval, `-p` sessions, project allow rules held until trust |
-| [LiteLLM incident post](https://docs.litellm.ai/blog/security-incident-oct-21-2026), [root cause](https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain) | Timeline, scope, the 1.106.2 pin |
+| [Claude Code security](https://code.claude.com/docs/en/security), [permissions](https://code.claude.com/docs/en/permissions) | Trust dialog, `.mcp.json` approval, `-p` sessions and `--setting-sources`, project allow rules held until trust |
+| [LiteLLM incident post](https://docs.litellm.ai/blog/security-incident-oct-21-2026), [root cause](https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain) | Timeline, scope, image tags, signing. Its 1.106.2 pin is out of date |
 | [Microsoft, LiteLLM 1.107.0](https://www.microsoft.com/en-us/security/blog/2026/10/23/inside-the-litellm-1-107-0-supply-chain-compromise-credential-theft-through-python-startup-hooks/) | Startup-hook impact, "do not start the interpreter", rotate from a clean machine. Published 2026-10-23 |
 | [Socket](https://socket.dev/blog/tensorlake-compromise), [SafeDep](https://safedep.io/tensorlake-npm-compromise-mini-shai-hulud/) | Tensorlake 0.5.144, `preinstall` script, revocation monitor. Published 2026-10-08 |
-| [The New Stack, OpenAI self-replicating injection research](https://thenewstack.io/openai-self-replicating-injections/) | Secondhand report, 2026-09-28. No impact claimed outside evaluation |
+| [OpenAI, Self-replicating prompt injections exist](https://openai.com/safety-alignment/misalignment-reports/self-replicating-prompt-injections-exist/) | Published 2026-09-25. No impact claimed outside evaluation |
+| [cvelistV5](https://github.com/CVEProject/cvelistV5) and the NVD JSON API | Every CVE id, affected range and score |
+| Project advisory lists on GitHub | Whether a pinned version is covered by a later advisory |
 | [The Injection, week 43 of 2026](https://theinjection.dev/week/2026-w43/) | Index for 19 to 25 October 2026. Vendor and advisory pages win |
 
-The 2025 cases (EchoLeak, Invariant Labs, General Analysis, postmark-mcp, Amazon Q VS Code) are cited the way the 2026 OWASP documents cite them, plus the primary pages named in the review record.
+The 2025 cases (EchoLeak, Invariant Labs, General Analysis, postmark-mcp, Amazon Q VS Code) are cited the way the 2026 OWASP documents cite them, plus the primary pages named in the review records.
 
 Next.js tool-handler details, including signed AI SDK approvals, are owned by [api-security AI Tools](../api-security/resources/ai-tools.md) and its own source note.

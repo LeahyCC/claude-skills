@@ -53,11 +53,11 @@ Simon Willison's lethal trifecta, adopted by OWASP LLM01:2026, is the pre-deploy
 
 1. The agent can access private data.
 2. The agent ingests untrusted content.
-3. The agent can communicate externally or change state.
+3. The agent can communicate externally. Count changing state here too, as the Rule of Two below does.
 
 High-impact exploitation needs all three. Remove one. The usual removal is (3): the call that reads the untrusted page has no send, pay, delete, or webhook tool. A later call can send, and that call does not see the page.
 
-OWASP mitigation 8 also sets Meta's Rule of Two (2025) as a floor, and says NIST AI 100-2 E2025 and the CISA, FBI, NSA, and ACSC OT guidance endorse it: untrusted input, sensitive data, and state change. A feature with all three needs a per-action human approval whose record lives outside the transcript. A feature with two of the three needs an explicit residual-risk note in the design.
+OWASP mitigation 8 also sets Meta's Rule of Two (2025) as a floor, and says NIST AI 100-2 E2025 and the CISA, FBI, NSA, and ACSC OT guidance endorse it: untrusted input, sensitive data, and state change. A feature with all three needs a per-action human approval whose record lives outside the transcript. A feature with untrusted input plus one of the other two needs an explicit residual-risk note in the design.
 
 ## Separate the Call That Reads from the Call That Acts
 
@@ -138,7 +138,7 @@ const system = `
 
 // PASS — the prompt has no secret and no authority
 const system = 'Summarize this user\'s orders. Refunds are not available in this call.'
-const orders = await listOrders(user.id)
+const orders = await listOrders({})
 ```
 
 Losing the prompt then reveals the product's tone, not a key. The refund path does not consult the prompt to decide whether the caller is allowed.
@@ -159,7 +159,7 @@ These are the patterns to design against. Details and links are in the [incident
 | Zero-click mail and documents | A message the user did not have to open still reached a workspace model (EchoLeak, Microsoft 365 Copilot, CVE-2025-32711; OWASP LLM01 scenario 7) | Inbound mail is data. The reader has no exfiltration tool |
 | Fetched pages on abandoned domains | 36 sites returned to agents sat on domains nobody owned (AIR Security, 23 Oct 2026) | A search hit is untrusted data, including the HTML the user never sees |
 | Hidden page text | Reader-invisible instruction blocks on public help pages (Redact, 19 Oct 2026) | Index the text you fetched, not the text the browser painted |
-| Self-copying instructions | Research finding: injections that ask the model to repeat themselves into mail, files, or comments (OpenAI, as reported 28 Sep 2026) | The model has no free-form send or commit tool |
+| Self-copying instructions | Research finding: injections that ask the model to repeat themselves into mail, files, or comments (OpenAI, 25 Sep 2026) | The model has no free-form send or commit tool |
 
 Do not add a corpus of sample injections to the repo to "test the prompt." OWASP LLM01:2026 mitigation 11: static payloads understate adaptive attackers. Test the architecture: given a hostile document, which tools exist, and which credentials do they carry?
 

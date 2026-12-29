@@ -94,7 +94,7 @@ const chunks = await vectorSearch(embedding, { tenantId: user.tenantId, ownerId:
 
 Send the model the fields the task needs. A "customer 360" dump into the prompt is oversharing (OWASP LLM02:2026, Tier 1: minimize context). Observability tools often store full prompts and completions by default. Treat that store as a copy of the data, with the same access control. Do not log tool arguments that contain secrets.
 
-goose's opt-in terminal integration sent shell command history, unsanitized, to the configured model provider (CVE-2026-111079, [GHSA-4537-c6fq-qchm](https://github.com/advisories/GHSA-4537-c6fq-qchm), 22 October 2026). The advisory lists no patched version, and goose release notes through 1.64.0 do not mention a fix. A shell history contains tokens people typed. It is not model context. Leave the integration off unless the provider path is a conscious, reviewed choice and secrets cannot appear in that stream.
+goose's opt-in terminal integration sent shell command history, unsanitized, to the configured model provider (CVE-2026-111079, [GHSA-4537-c6fq-qchm](https://github.com/advisories/GHSA-4537-c6fq-qchm), 22 October 2026). The advisory lists no patched version. Since goose 1.56.0 history is sent only with `--dangerous-include-history`, still unsanitized. Red Hat fixed its own RHEL 9 and 10 packages in 1.45.0-2. A shell history contains tokens people typed. It is not model context. Leave the integration off unless the provider path is a conscious, reviewed choice and secrets cannot appear in that stream.
 
 ## Embeddings Are the Documents
 
