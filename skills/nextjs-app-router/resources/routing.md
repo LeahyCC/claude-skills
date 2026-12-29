@@ -53,7 +53,7 @@ export default function Layout({ children, modal }: {
 }
 ```
 
-The modal component, photo lookup and focus management are application-specific. Supply a close control (often `router.back()` for intercepted navigation), accessible focus handling and a sensible direct-load page. `default.tsx` is a hard-navigation fallback; it does not clear a previously active slot during soft navigation. The catch-all and root null pages handle clearing. Provide needed fallbacks for every unmatched slot, including implicit children where applicable.
+The modal component, photo lookup and focus management are application-specific. Supply a close control (often `router.back()` for intercepted navigation), accessible focus handling and a sensible direct-load page. `default.tsx` is a hard-navigation fallback; it does not clear a previously active slot during soft navigation. The catch-all and root null pages handle clearing. Provide needed fallbacks for every unmatched slot, including implicit children; from 16.4 the build fails when one is missing.
 
 The old `app/feed/@modal/(.)photo` location targets `/feed/photo`, not sibling `/photo`. Either use the root sibling tree above or deliberately use a parent-level `(..)photo` interception and an appropriate shared layout. Don't mix trees from different examples.
 

@@ -13,7 +13,9 @@ import { NextResponse } from 'next/server'
 
 export function proxy(request: NextRequest) {
   const destination = request.nextUrl.clone()
-  destination.pathname = destination.pathname.replace('/legacy/', '/docs/')
+  // Replace the whole first segment: the matcher also hits bare /legacy and encoded
+  // forms such as /%6cegacy, and an unchanged path redirects to itself.
+  destination.pathname = destination.pathname.replace(/^\/[^/]+/, '/docs')
   return NextResponse.redirect(destination)
 }
 
@@ -32,6 +34,6 @@ Do not share mutable process state between Proxy and rendering, self-fetch the a
 
 ## Verify
 
-Exercise matched/unmatched paths, direct unauthorized page/action/API calls, forged and expired cookies, assets, client navigation and callback redirects. Measure added request latency. Keep Next.js on a patched release: GHSA-v3w4-h9c5-whmh (fixed in 16.5.2 and 15.5.31) let duplicate query parameters bypass a matcher-based Proxy auth check. Proxy auth is an optimization/UX boundary, not the authorization system.
+Exercise matched/unmatched paths, direct unauthorized page/action/API calls, forged and expired cookies, assets, client navigation and callback redirects. Measure added request latency. Keep Next.js on a patched release: GHSA-v3w4-h9c5-whmh (fixed in 16.5.2 and 15.5.31) let duplicate query parameters bypass a Proxy auth check whose matcher has query conditions. Proxy auth is an optimization/UX boundary, not the authorization system.
 
 Sources: [Proxy API and migration](https://nextjs.org/docs/app/api-reference/file-conventions/proxy), [GHSA-v3w4-h9c5-whmh](https://github.com/vercel/next.js/security/advisories/GHSA-v3w4-h9c5-whmh), [Authentication and DAL](https://nextjs.org/docs/app/guides/authentication), [404 convention](https://nextjs.org/docs/app/api-reference/file-conventions/not-found). Scope/dates: [ledger](../SOURCES.md).

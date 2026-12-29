@@ -9,16 +9,16 @@ Cache Components is a config flag in Next.js 16. Since 16.4 the docs recommend i
 | Cache Components off: cached HTTP data | `fetch(url, { next: { revalidate: 3600, tags: ['products'] } })` or `cache: 'force-cache'` |
 | Cache Components off: uncached HTTP read | `cache: 'no-store'`; don't combine with positive revalidate |
 | Existing persistent ORM cache | Preserve supported `unstable_cache` or project cache; migration is separate |
-| Cache Components on: reusable public result | `'use cache'`, optional `cacheLife`, `cacheTag` for invalidation |
+| Cache Components on: reusable public result | `'use cache'` with a `cacheLife`, plus `cacheTag` for invalidation |
 | Personal/session data, either mode | Start with authenticated request-time reads; Suspense where required |
 | Private cache deliberately needed | Confirm installed support and Cache Components; see private semantics below |
-| Durable shared cache needed | Check platform/`cacheHandlers` support for `'use cache: remote'`; measure cost/latency. From 16.5 it can reuse entries from a previous deployment when the code and dependencies are unchanged |
+| Durable shared cache needed | Check platform/`cacheHandlers` support for `'use cache: remote'`; measure cost/latency. From 16.5, Turbopack builds can reuse entries from a previous deployment when the code, dependencies and environment values read are unchanged; webpack builds and dynamic `process.env[key]` reads cannot |
 
 The invalidation APIs below also work with supported tagged fetch caches when Cache Components is off; do not gate all of `next/cache` on that flag.
 
 A missing fetch cache option does not guarantee a request-time page: static route prerender can still produce cached HTML. Check the route's rendering mode and build output. Fetch cache tags alone don't opt the request into caching.
 
-Two cache-key bugs were fixed in 16.4.5. Before it, binary arguments (`Uint8Array`, `Blob`) to a `'use cache'` function could produce the same key for different values and share results across users ([GHSA-rhh4-g77r-r9qj](https://github.com/vercel/next.js/security/advisories/GHSA-rhh4-g77r-r9qj)). And on 16.4 with `next start`, Cache Components on and Partial Prefetching off, one request could poison the fallback shell a family of routes shares, for example with a persistent 404 ([GHSA-vvgp-ww4w-46vf](https://github.com/vercel/next.js/security/advisories/GHSA-vvgp-ww4w-46vf)). On older patches, pass stable primitive keys and set `partialPrefetching` deliberately.
+16.4.1 fixed a critical remote code execution bug in `'use cache'` functions that return typed arrays ([GHSA-673q-mjm6-r5xr](https://github.com/vercel/next.js/security/advisories/GHSA-673q-mjm6-r5xr)); there is no workaround, so upgrade. 16.4.5 fixed more cache bugs. Before it, binary arguments (`Uint8Array`, `Blob`) to a `'use cache'` function could produce the same key for different values and share results across users ([GHSA-rhh4-g77r-r9qj](https://github.com/vercel/next.js/security/advisories/GHSA-rhh4-g77r-r9qj)). And on 16.4 with `next start`, Cache Components on and Partial Prefetching off, one request could poison the fallback shell a family of routes shares, for example with a persistent 404 ([GHSA-vvgp-ww4w-46vf](https://github.com/vercel/next.js/security/advisories/GHSA-vvgp-ww4w-46vf)). Until you can upgrade, pass stable primitive keys and set `partialPrefetching: true`; unset or `false` is the affected setting.
 
 ## Shared Cache Components example
 
@@ -41,7 +41,7 @@ export async function getProducts(category: string) {
 }
 ```
 
-The default cache lifetime is valid. Choose an explicit profile when freshness needs differ or clarity helps; don't override defaults as a ritual. Account for nested lifetimes and short-lived entries' effects on prerendering using the installed `cacheLife` docs. Regular cache is in-memory by default; don't promise durability across deployments/instances.
+The docs recommend an explicit `cacheLife` in every `'use cache'` scope. Leaving it out is valid and applies the default profile (stale 5 minutes, revalidate 15 minutes, no expiry), but the build fails when that scope contains a short-lived cache such as `cacheLife('seconds')`. Account for nested lifetimes and short-lived entries' effects on prerendering using the installed `cacheLife` docs. Regular cache is in-memory by default; don't promise durability across deployments/instances.
 
 ## Private cache is a feature choice
 

@@ -49,10 +49,12 @@ import { updateTag } from 'next/cache'
 import { requireUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 
-export async function renameProduct(id: string, formData: FormData) {
+// In a Client Component: useActionState(renameProduct.bind(null, id), null)
+export async function renameProduct(id: string, _previous: unknown, formData: FormData) {
   const user = await requireUser()
   const value = formData.get('name')
-  if (!id || typeof value !== 'string' || !value.trim() || value.length > 120) {
+  // Types are not checked at runtime: an object id would reach the query as a filter.
+  if (typeof id !== 'string' || !id || typeof value !== 'string' || !value.trim() || value.length > 120) {
     return { error: 'Enter a product name of 1 to 120 characters.' }
   }
   // updateMany returns a count and enforces ownership in the same query.
