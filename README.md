@@ -18,18 +18,34 @@ Skills for Claude Code, Codex, Cursor and 30+ other agents. Each one is checked 
 npx skills add LeahyCC/claude-skills@wcag-accessibility
 ```
 
-Swap in any skill name from the list below. The [`skills`](https://github.com/vercel-labs/skills) installer puts it where your agent looks.
+Swap in any skill name from the list below. The [`skills`](https://github.com/vercel-labs/skills) installer puts it where your agent looks, and it covers Cursor, Codex, Gemini CLI, Grok and the rest.
+
+Every skill at once:
+
+```bash
+npx skills add LeahyCC/claude-skills --skill "*"
+```
 
 <details>
-<summary><b>Claude Code plugin, all skills at once, and slash commands</b></summary>
+<summary><b>Claude Code</b></summary>
 
-Inside Claude Code, one skill:
+From a terminal, one skill:
+
+```bash
+claude plugin install webgpu --marketplace LeahyCC/claude-skills
+```
+
+Every skill:
+
+```bash
+claude plugin install leahycc-skills --marketplace LeahyCC/claude-skills
+```
+
+Inside Claude Code, the same two:
 
 ```text
 /plugin install webgpu --marketplace LeahyCC/claude-skills
 ```
-
-Every skill:
 
 ```text
 /plugin install leahycc-skills --marketplace LeahyCC/claude-skills
@@ -47,6 +63,66 @@ curl -sL https://raw.githubusercontent.com/LeahyCC/claude-skills/main/.claude/co
 
 </details>
 
+<details>
+<summary><b>GitHub CLI</b></summary>
+
+One skill, into the current project:
+
+```bash
+gh skill install LeahyCC/claude-skills wcag-accessibility --agent claude-code
+```
+
+Every skill:
+
+```bash
+gh skill install LeahyCC/claude-skills --all --agent claude-code
+```
+
+Change `claude-code` to `cursor`, `codex`, `gemini-cli`, `grok` or [another agent](https://cli.github.com/manual/gh_skill_install). Add `--scope user` to install for every project. `gh skill` is in preview and needs GitHub CLI 2.90 or later.
+
+</details>
+
+<details>
+<summary><b>Codex</b></summary>
+
+Every skill, as a plugin:
+
+```bash
+codex plugin marketplace add LeahyCC/claude-skills
+```
+
+```bash
+codex plugin add leahycc-skills@leahycc-skills
+```
+
+For one skill, use `npx skills` or `gh skill`. Codex will install a single skill from the marketplace, but it doesn't load it.
+
+</details>
+
+<details>
+<summary><b>Gemini CLI</b></summary>
+
+One skill:
+
+```bash
+gemini skills install https://github.com/LeahyCC/claude-skills.git --path skills/webgpu
+```
+
+</details>
+
+<details>
+<summary><b>Grok</b></summary>
+
+Every skill, as a plugin:
+
+```bash
+grok plugin install LeahyCC/claude-skills
+```
+
+For one skill, use `npx skills` or `gh skill`.
+
+</details>
+
 ## Skills
 
 ### Build
@@ -60,7 +136,7 @@ curl -sL https://raw.githubusercontent.com/LeahyCC/claude-skills/main/.claude/co
 | [tailwind-design-system](./skills/tailwind-design-system/) | A design system on Tailwind v4: tokens, themes, contrast, component APIs |
 | [wcag-accessibility](./skills/wcag-accessibility/) | WCAG 2.2 AA with React, Next.js and Tailwind examples |
 | [webgpu](./skills/webgpu/) | WebGPU and WGSL: setup, buffers, shaders, pipelines, compute, device loss |
-| [rust-correctness](./skills/rust-correctness/) | Rust that compiles, passes Clippy and tests, and is current for 1.100 and edition 2024 |
+| [rust-correctness](./skills/rust-correctness/) | Rust that compiles, passes Clippy and tests, and is current for 1.101 and edition 2024 |
 
 ### Test and secure
 
@@ -94,7 +170,7 @@ curl -sL https://raw.githubusercontent.com/LeahyCC/claude-skills/main/.claude/co
 ## How they are checked
 
 - **Sources.** Each skill has a `SOURCES.md` that says which page backs each claim and when it was read.
-- **Examples.** Where a skill has code that can run, CI compiles or runs it on every pull request.
+- **Examples.** For some skills, CI compiles or runs the code on every pull request. For the rest, `SOURCES.md` says what was run by hand and what was not.
 - **No dependencies.** Skills are plain markdown. The few helper scripts use only Node built-ins.
 
 ## Contributing
