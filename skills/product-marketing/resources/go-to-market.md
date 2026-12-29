@@ -1,6 +1,6 @@
 # Go-to-Market
 
-> Sources: Wes Bush ("Product-Led Growth"), Kyle Poyar / OpenView (PLG benchmarks), Gabriel Weinberg and Justin Mares ("Traction"), Geoffrey Moore ("Crossing the Chasm"), Patrick Campbell / ProfitWell (SaaS pricing), Emily Kramer / MKT1 (startup GTM), Lenny Rachitsky (conversion and retention benchmarks)
+> Sources: Kyle Poyar / OpenView (PLG benchmarks), Gabriel Weinberg and Justin Mares ("Traction"), Patrick Campbell / ProfitWell (SaaS pricing), Lenny Rachitsky (conversion and retention benchmarks)
 
 ## Contents
 
@@ -221,7 +221,7 @@ Rules from the [Product Hunt help center](https://help.producthunt.com/en/collec
 
 ## Channel Selection (Bullseye Framework)
 
-From "Traction" by Gabriel Weinberg and Justin Mares — find your one channel that works, not spread thin across all:
+From "Traction" by Gabriel Weinberg and Justin Mares: find the one channel that works instead of spreading thin across all of them.
 
 ### Step 1: Brainstorm (all possible channels)
 

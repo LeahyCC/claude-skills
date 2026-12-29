@@ -148,11 +148,11 @@ Questions for each phase:
 
 ### How to Build One
 
-1. **Start with a product outcome** — a customer behavior your team can change (e.g., "New accounts that finish a core task in week 1, from 30% to 45%"). Revenue, churn and retention are business outcomes: lagging, and only partly in the team's hands. Translate them first
-2. **Map opportunities from research** — unmet needs and pain points from interviews (3-4 before the first tree). NOT solutions.
+1. **Start with a product outcome:** a customer behavior your team can change (e.g., "New accounts that finish a core task in week 1, from 30% to 45%"). Revenue, churn and retention are business outcomes: lagging, and only partly in the team's hands. Translate them first
+2. **Map opportunities from research:** unmet needs and pain points from interviews (3-4 before the first tree). NOT solutions.
 3. **Choose one target opportunity.** Don't brainstorm solutions across the whole tree
 4. **Generate solutions for that opportunity.** Pick 3 to compare, to avoid falling in love with the first idea
-5. **Design experiments for the riskiest assumptions** — don't build the full solution, test the critical unknowns first
+5. **Design experiments for the riskiest assumptions.** Don't build the full solution, test the critical unknowns first
 
 Source: [Torres, Opportunity Solution Trees](https://www.producttalk.org/opportunity-solution-trees/).
 

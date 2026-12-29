@@ -1,12 +1,12 @@
 ---
 name: product-marketing
 description: >
-  Product management and marketing strategy: positioning, discovery, go-to-market, prioritization, metrics, copywriting, and artifact generation. Use when positioning a product, running customer discovery, planning pricing or a launch, choosing what to build, setting OKRs and metrics, or writing landing pages and PRDs. Verified against Cagan (SVPG), Dunford, Torres, Reforge, and JTBD.
+  Product management and marketing strategy: positioning, discovery, go-to-market, prioritization, metrics, copywriting, and artifact generation. Use when positioning a product, running customer discovery, planning pricing or a launch, choosing what to build, setting OKRs and metrics, or writing landing pages and PRDs. Draws on Cagan (SVPG), Dunford, Torres, Reforge, and JTBD.
 ---
 
 # Product & Marketing — Strategy Through Execution
 
-Frameworks and production patterns for product management and product marketing. Every recommendation cites its source — no opinions disguised as best practice.
+Frameworks and production patterns for product management and product marketing. Frameworks name their author where one could be traced. Treat any number without a source as a rule of thumb.
 
 **This skill works in two modes:**
 - **Builder** — you're shipping a product and need to figure out positioning, pricing, launch, and growth
@@ -19,7 +19,7 @@ Frameworks and production patterns for product management and product marketing.
 - [Decision Matrix: "What Do I Do First?"](#decision-matrix-what-do-i-do-first)
 - [The #1 Mistake: Building Before Positioning](#the-1-mistake-building-before-positioning)
 - [Common Anti-Patterns](#common-anti-patterns)
-- [Verified Against](#verified-against)
+- [Draws On](#draws-on)
 
 ## Architecture Overview
 
@@ -121,19 +121,18 @@ Most builders skip positioning and go straight to "what features should we build
 | Copying competitor pricing | Their costs, market, and positioning are different from yours | Price based on YOUR value proposition to YOUR target segment |
 | Annual roadmap with specific features | World changes quarterly. Roadmap becomes fiction | Quarterly OKRs + Now/Next/Later. Commit to outcomes, not outputs |
 
-## Verified Against
+## Draws On
 
 This skill synthesizes frameworks from authoritative, primary sources:
 
 | Source | What We Cite | Publication |
 |---|---|---|
-| Marty Cagan / SVPG | Product operating model, empowered teams, product strategy | "Transformed" (2024), "Empowered" (2020), "Inspired" (2018) |
-| April Dunford | 5-component positioning, sales pitch structure | "Obviously Awesome" (2019, 2nd ed, 2026), "Sales Pitch" (2023) |
+| Marty Cagan / SVPG | Product strategy | "Transformed" (2024), "Empowered" (2020), "Inspired" (2018) |
+| April Dunford | 5-component positioning | "Obviously Awesome" (2019, 2nd ed, 2026), "Sales Pitch" (2023) |
 | Teresa Torres | Continuous discovery, Opportunity Solution Trees, assumption mapping | "Continuous Discovery Habits" (2021) |
 | Clayton Christensen | Jobs-to-be-Done theory | "Competing Against Luck" (2016) |
 | Brian Balfour / Reforge | Four Fits, growth loops | Essays (2017, 2018) |
 | Andy Raskin | Strategic narrative structure | "The Greatest Sales Deck I've Ever Seen" (2016) |
-| Emily Kramer / MKT1 | Positioning first, then messaging per audience | "The MKT1 Guide to positioning" (2024) |
 | Geoffrey Moore | Technology adoption lifecycle, chasm crossing | "Crossing the Chasm" (3rd ed, 2014) |
 | John Doerr / Christina Wodtke | OKRs | "Measure What Matters" (2018), "Radical Focus" (2nd ed, 2021) |
 | Intercom | RICE prioritization | Intercom blog (Jan 2018) |
@@ -146,7 +145,6 @@ This skill synthesizes frameworks from authoritative, primary sources:
 | Donald Miller | StoryBrand narrative framework | "Building a StoryBrand" (2017, 2.0 edition 2025) |
 | Lenny Rachitsky | Six-month retention and bottom-up net revenue retention | Newsletter issue 29 (June 2020) |
 | Kyle Poyar | PLG conversion benchmarks, with Lenny Rachitsky | Lenny's Newsletter (2023) |
-| Wes Bush | Product-led growth motion | "Product-Led Growth" (2019) |
 | David Sacks (Craft Ventures) | Burn multiple | "The Burn Multiple" (2020) |
 | Van Westendorp | Four-question price sensitivity meter | Introduced in 1976 |
 

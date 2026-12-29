@@ -23,7 +23,7 @@ A single metric that captures the core value your product delivers to customers.
 
 1. **A leading indicator of revenue** (not revenue itself)
 2. **Reflective of customer value** (not just business value)
-3. **Measurable and movable** by the product team
+3. **Measurable, and movable through its input metrics**, not directly
 
 ### Examples by Product Type
 
@@ -145,21 +145,21 @@ These are approximate. Your market and use case matter more than the benchmarks.
 
 ### Activation Metrics ("Aha Moment")
 
-The activation metric is the behavior most correlated with long-term retention. Find it by:
+The activation metric is an early behavior that causes long-term retention, not one that only goes along with it. Find it by:
 
 1. **List candidate behaviors** (completed onboarding, invited teammate, created first project, used feature X)
 2. **Correlate each with 30-day retention** (users who did X retain at Y% vs. Z% for those who didn't)
 3. **Take the strongest correlation as a candidate, not the answer.** Keen users do more of everything
 4. **Run experiments that push more users to that behavior.** If retention rises too, it is your activation metric. If not, go back to step 1 ([Rachitsky, 2022](https://www.lennysnewsletter.com/p/how-to-determine-your-activation))
 
-Famous examples. They show the shape (share of customers, event, time limit), not targets to copy:
+Famous examples, not targets to copy. A full one has a share of customers, an event and a time limit. Dropbox and HubSpot have all three here, Slack and Facebook only part:
 
 | Product | Activation Metric | Source |
 |---|---|---|
 | Facebook (early) | 7 friends in 10 days | Chamath Palihapitiya (widely repeated, no primary page checked) |
 | Slack | 2,000 messages exchanged by a team, ever. 93% of those teams were still using it | Stewart Butterfield, [First Round Review](https://review.firstround.com/from-0-to-1b-slacks-founder-shares-their-epic-launch-strategy/) |
-| Dropbox | 1 file in 1 folder on 1 device, within 1 hour | Mark Roberge, [The Science of Scaling](https://f.hubspotusercontent10.net/hubfs/6575667/Stage%202s%20Science%20of%20Scaling.pdf) (not a Dropbox source) |
-| HubSpot | 5 of the platform's 25 features, within 60 days | Mark Roberge, former HubSpot CRO, same paper |
+| Dropbox | 85% of customers upload 1 file in 1 folder on 1 device, within 1 hour | Mark Roberge, [The Science of Scaling](https://f.hubspotusercontent10.net/hubfs/6575667/Stage%202s%20Science%20of%20Scaling.pdf) (not a Dropbox source) |
+| HubSpot | 80% of customers use 5 of the platform's 25 features, within 60 days | Mark Roberge, former HubSpot CRO, same paper |
 
 Once you find yours, optimize the entire onboarding to get users there as fast as possible.
 
@@ -239,7 +239,7 @@ Market ──→ Product ──→ Channel ──→ Model ──→ (back to Ma
 | "We're winning our market but revenue is capped" | Model-Market Fit: too few customers at this price |
 | "Enterprise wants us but won't buy" | More than one. Moving up market can mean changing product, channel and model together |
 
-Form a hypothesis for all four at once. They depend on each other, so when one changes, recheck the other three ([Balfour, 2017](https://brianbalfour.com/essays/key-lessons-for-100m-growth)).
+Form a hypothesis for all four at once. Don't try to prove them all at once: early on, spend most of your effort proving Market-Product Fit. The fits depend on each other, so when one changes, recheck the other three ([Balfour, 2017](https://brianbalfour.com/essays/key-lessons-for-100m-growth)).
 
 ## Growth Loops vs. Funnels
 
@@ -278,7 +278,7 @@ For A/B tests, don't call results early. Work out the sample from your baseline 
 With baseline `p` and target `q`, and `m` halfway between them: `n = (1.96 × √(2m(1−m)) + 0.84 × √(p(1−p) + q(1−q)))² / (q − p)²`. Duration = 2n ÷ daily eligible users, rounded up to whole weeks. If that takes months, test a bigger change or don't run an A/B test. 100 conversions per variant only finds lifts of about 40%.
 
 Rules:
-- **Never peek and stop early** when the result looks good — this inflates false positive rates. Checking daily for 3 weeks and stopping at the first p<0.05 finds a "winner" about 1 time in 4 when there is no difference
+- **Never peek and stop early** when the result looks good. It inflates false positive rates. Checking daily for 3 weeks and stopping at the first p<0.05 finds a "winner" about 1 time in 4 when there is no difference
 - **Set decision criteria before starting** — "We'll run for 3 weeks. If variant B has >10% lift with p<0.05, we ship it"
 - **Account for weekly cycles** — always run in multiples of 7 days
 - **Segment results** — an average improvement may hide regression in key segments

@@ -1,6 +1,6 @@
 # Marketing Copy
 
-> Sources: Andy Raskin (strategic narrative), Donald Miller ("Building a StoryBrand"), Emily Kramer / MKT1 (messaging per audience), April Dunford ("Sales Pitch"), Amanda Natividad / SparkToro (zero-click content)
+> Sources: Andy Raskin (strategic narrative), Donald Miller ("Building a StoryBrand"), Amanda Natividad / SparkToro (zero-click content)
 
 ## Contents
 
@@ -33,8 +33,8 @@ Best for: landing pages, longer content, products that need education.
 
 ```
 Attention: 95.9% of the top million home pages had detectable WCAG failures in the 2026 WebAIM Million (automated checks on home pages only).
-Interest:  The usual fix — hire an auditor, get a report, spend [months]
-           remediating — costs [real quote] and is outdated by the next release.
+Interest:  The usual fix (hire an auditor, get a report, spend [months]
+           remediating) costs [real quote] and is outdated by the next release.
 Desire:    What if every component was accessible from the first commit?
            No retrofitting, no audits, no surprises.
 Action:    Install the WCAG skill → npx skills add LeahyCC/claude-skills@wcag-accessibility

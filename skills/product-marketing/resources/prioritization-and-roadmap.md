@@ -159,15 +159,17 @@ Why this format:
 ```markdown
 # Outcome Roadmap — 2026
 
-## Outcome 1: Increase 30-day retention from 40% to 55%
-Current: 40% | Target: 55% | Owner: [team]
+## Outcome 1 (business outcome): Increase 30-day retention from 40% to 55%
+Current: 40% | Target: 55% | Owner: [product leader]
+Product outcome: new accounts that finish a core task in week 1, 30% → 45% | Owner: [team]
 
 Bets:
 - [Bet A]: Interactive onboarding → reduce time-to-first-value
 - [Bet B]: Weekly digest email → re-engagement
 
-## Outcome 2: Grow to $500k ARR
-Current: $200k | Target: $500k | Owner: [team]
+## Outcome 2 (business outcome): Grow to $500k ARR
+Current: $200k | Target: $500k | Owner: [product leader]
+Product outcome: accounts that invite a second member within 7 days, 20% → 35% | Owner: [team]
 
 Bets:
 - [Bet C]: Team/enterprise tier → increase ACV

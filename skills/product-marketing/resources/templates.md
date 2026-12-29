@@ -1,6 +1,6 @@
 # Templates
 
-Production-ready templates for the most common PM and PMM artifacts. Copy, fill in the brackets, remove what doesn't apply. Every template cites the framework it's built on.
+Production-ready templates for the most common PM and PMM artifacts. Copy, fill in the brackets, remove what doesn't apply. Templates built on a named framework say so.
 
 ## Contents
 

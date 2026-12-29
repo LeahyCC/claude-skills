@@ -1,6 +1,6 @@
 # Positioning & Messaging
 
-> Sources: April Dunford ("Obviously Awesome", "Sales Pitch"), Andy Raskin ("The Greatest Sales Deck I've Ever Seen"), Emily Kramer / MKT1 (positioning first, then messaging per audience), Donald Miller ("Building a StoryBrand"), Al Ramadan et al. ("Play Bigger"), Ries & Trout ("Positioning")
+> Sources: April Dunford ("Obviously Awesome", "Sales Pitch"), Andy Raskin ("The Greatest Sales Deck I've Ever Seen"), Donald Miller ("Building a StoryBrand"), Al Ramadan et al. ("Play Bigger"), Ries & Trout ("Positioning")
 
 ## Contents
 
@@ -238,7 +238,7 @@ Example:
 
 ## Category Design
 
-From "Play Bigger" — for genuinely novel products that don't fit an existing category.
+From "Play Bigger", for genuinely novel products that don't fit an existing category.
 
 Default to an existing category, or a slice of one ("CRM for investment banks"). Dunford's [primer](https://www.aprildunford.com/post/a-quickstart-guide-to-positioning) warns that category creators often lose to later entrants, and counted 90% of the previous five years' tech IPOs in existing markets (2021).
 
