@@ -152,56 +152,79 @@ Escape → Close dialog
 
 ```tsx
 // Focus trap pattern
+// a[href], not [href], which also matches the <use href> inside an SVG icon
 const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  'a[href], button:enabled, input:enabled:not([type="hidden"]), select:enabled, textarea:enabled, summary, iframe, audio[controls], video[controls], [contenteditable="true"], [tabindex]:not([tabindex="-1"])'
+
+// Newest last. Only the newest dialog traps, or two open dialogs would fight over focus.
+const openDialogs: HTMLElement[] = []
 
 function Dialog({ isOpen, onClose, title, children }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
+  const onCloseRef = useRef(onClose)
   const titleId = useId()
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  })
 
   // Runs on open and close only. Do not add onClose here: parents pass a new arrow on every
   // render, and focus would jump back to the first control on each keystroke.
+  // Do not use autoFocus inside: it moves focus before this runs, so the trigger is not recorded.
   useEffect(() => {
-    if (!isOpen) return
-    const trigger = document.activeElement as HTMLElement | null
     const dialog = dialogRef.current
-    // With no control inside, focus the dialog itself so Escape still reaches it
-    const target = dialog?.querySelector<HTMLElement>(FOCUSABLE) ?? dialog
-    target?.focus()
-    return () => trigger?.focus()
-  }, [isOpen])
+    if (!isOpen || !dialog) return
+    const trigger = document.activeElement as HTMLElement | null
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') { onClose(); return }
-    if (e.key !== 'Tab') return
+    // Query each time, because controls get disabled, hidden, or added while the dialog is open
+    const controls = () =>
+      [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) =>
+        el.checkVisibility({ visibilityProperty: true })
+      )
+    // With no control inside, focus the dialog itself
+    const focusFirst = () => (controls()[0] ?? dialog).focus()
+    const isNewest = () => openDialogs.at(-1) === dialog
 
-    // Query on each Tab, because controls get disabled or added while the dialog is open
-    const dialog = e.currentTarget
-    const focusable = dialog.querySelectorAll<HTMLElement>(FOCUSABLE)
-    const first = focusable[0] ?? dialog
-    const last = focusable[focusable.length - 1] ?? dialog
-    const active = document.activeElement
+    // On the document, not the dialog: a button that disables itself drops focus to <body>
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!isNewest()) return
+      if (e.key === 'Escape') { onCloseRef.current(); return }
+      if (e.key !== 'Tab') return
 
-    if (e.shiftKey && (active === first || active === dialog)) {
-      e.preventDefault()
-      last.focus()
-    } else if (!e.shiftKey && active === last) {
-      e.preventDefault()
-      first.focus()
+      const items = controls()
+      const active = document.activeElement
+      if (!dialog.contains(active)) {
+        e.preventDefault()
+        focusFirst()
+      } else if (e.shiftKey && (active === dialog || active === items[0])) {
+        e.preventDefault()
+        ;(items.at(-1) ?? dialog).focus()
+      } else if (!e.shiftKey && active === (items.at(-1) ?? dialog)) {
+        e.preventDefault()
+        focusFirst()
+      }
     }
-  }
+    // Catches the ways out that the Tab check cannot see, such as a radio group at the end
+    const onFocusIn = (e: FocusEvent) => {
+      if (isNewest() && !dialog.contains(e.target as Node)) focusFirst()
+    }
+
+    openDialogs.push(dialog)
+    focusFirst()
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('focusin', onFocusIn)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('focusin', onFocusIn)
+      openDialogs.splice(openDialogs.indexOf(dialog), 1)
+      trigger?.focus()
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      ref={dialogRef}
-      tabIndex={-1}
-      onKeyDown={handleKeyDown}
-    >
+    <div role="dialog" aria-modal="true" aria-labelledby={titleId} ref={dialogRef} tabIndex={-1}>
       <h2 id={titleId}>{title}</h2>
       {children}
     </div>
@@ -209,7 +232,7 @@ function Dialog({ isOpen, onClose, title, children }: DialogProps) {
 }
 ```
 
-> **Note**: A dialog needs an accessible name (`aria-labelledby` or `aria-label`). Prefer a native `<dialog>` opened with `showModal()`, or Radix UI Dialog. Both keep focus inside the dialog, make the rest of the page unreachable, and close on Escape, so you write none of the trap code above. Source: [APG Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+> **Note**: A dialog needs an accessible name (`aria-labelledby` or `aria-label`). Prefer a native `<dialog>` opened with `showModal()`, or Radix UI Dialog. Both keep focus off the page behind, make it unreachable, and close on Escape, so you write none of the trap code above. Source: [APG Dialog (Modal)](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
 ### Dropdown Menu
 

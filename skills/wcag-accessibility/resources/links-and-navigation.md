@@ -266,9 +266,9 @@ Help mechanisms repeated across pages must come in the same order relative to th
   <a href="/contact">Contact Us</a>
 </footer>
 
-// PASS — chat widget in same position on every page
+// PASS: chat widget in the same place in the page order everywhere
 <div className="fixed bottom-4 right-4">
-  <ChatWidget />   {/* Same position on every page */}
+  <ChatWidget />   {/* From the shared layout, so its DOM order never changes */}
 </div>
 
 // FAIL — help link in header on some pages, footer on others
@@ -282,4 +282,4 @@ Help mechanisms repeated across pages must come in the same order relative to th
 - Contact forms
 - Social media support links
 
-They don't all need to be present on every page, but when present, they must be in the same relative position.
+They don't all need to be present on every page, but when present, they must come in the same order relative to other page content.

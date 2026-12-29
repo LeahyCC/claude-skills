@@ -244,7 +244,7 @@ module.exports = {
 - [ ] Tab through entire page — all interactive elements reachable
 - [ ] Shift+Tab — reverse order works
 - [ ] Focus indicator visible on every focused element
-- [ ] Enter/Space activates buttons and links
+- [ ] Enter/Space activates buttons, Enter activates links
 - [ ] Escape closes modals, dropdowns, popovers
 - [ ] Arrow keys navigate menus, tabs, and selects
 - [ ] No keyboard traps (can always Tab away)

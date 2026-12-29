@@ -117,14 +117,19 @@ Tooltips, popovers, and any content triggered by hover or focus must be:
 
 // PASS: the tooltip is inside the element with the handlers, so the pointer can move onto it
 function HoverTip() {
-  const [show, setShow] = useState(false)
+  // Two states, so moving the pointer away does not close it while the button still has focus
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const show = hovered || focused
   const tipId = useId()
 
   // Listen on the document. A mouse user has no focus inside the tooltip to catch the key.
   useEffect(() => {
     if (!show) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShow(false)
+      if (e.key !== 'Escape') return
+      setHovered(false)
+      setFocused(false)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
@@ -133,10 +138,10 @@ function HoverTip() {
   return (
     <span
       className="relative inline-block"
-      onMouseEnter={() => setShow(true)}
-      onMouseLeave={() => setShow(false)}
-      onFocus={() => setShow(true)}
-      onBlur={() => setShow(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
     >
       <button aria-describedby={show ? tipId : undefined}>Trigger</button>
       {show && (

@@ -79,14 +79,15 @@ Activation must happen on the **up-event** (mouseup/pointerup/touchend), and use
 </button>
 
 // EXCEPTION: acting on the down-event is essential to the function
-// Drawing, drag operations, playing a piano key — down-event is acceptable
+// Drawing, playing a piano key: down-event is acceptable. A drag is not exempt. It ends on the
+// up-event, so let people cancel it by dropping outside the target
 ```
 
 ### Rules
 
 1. **Prefer click events** (they fire on pointer-up by default)
 2. If using pointer-down: allow abort by moving pointer away before releasing
-3. If activation happens on down-event: provide an undo mechanism
+3. If something happens on the down-event, the up-event must reverse it (press and hold to preview). An undo button only counts when the action completes on the up-event
 4. Exception: real-time interactions where down-event is essential (instruments, drawing)
 
 ## Motion Actuation (2.5.4)

@@ -43,7 +43,7 @@ Plus: Hover/Focus Content (1.4.13) and Status Messages (4.1.3) in the main [SKIL
 | Focus Not Obscured, Minimum (2.4.11) | The focused element is not fully hidden by sticky headers or footers |
 | Dragging Movements (2.5.7) | A single-pointer alternative for every drag operation |
 | Target Size (2.5.8) | 24×24 CSS pixel minimum for interactive targets |
-| Consistent Help (3.2.6) | Help stays in the same place across pages |
+| Consistent Help (3.2.6) | Help comes in the same order relative to other page content |
 | Redundant Entry (3.3.7) | Do not ask again for information the user already gave |
 | Accessible Authentication, Minimum (3.3.8) | No cognitive tests. Allow paste and password managers |
 

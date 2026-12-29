@@ -199,7 +199,7 @@ Text must be resizable to 200% without loss of content or functionality:
 
 // FAIL: at 200% zoom the viewport is half as wide, so text wraps onto more lines than fit
 <div className="h-16 overflow-hidden">
-  A paragraph that fills two or three lines before zooming is clipped here
+  A paragraph that fills two lines before zooming is clipped here
 </div>
 
 // PASS — min-height allows growth

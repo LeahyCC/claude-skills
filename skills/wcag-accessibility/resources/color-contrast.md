@@ -87,7 +87,7 @@ Placeholder text is NOT exempt from contrast requirements. WCAG treats it as reg
 <input aria-label="Search" className="placeholder:text-muted-foreground" />
 ```
 
-Tailwind v4 changed the default. Placeholder text is now the current text color at 50% opacity, where v3 used gray-400. Near-black text at 50% over white measures about 3.7:1, and `gray-400` on white is 2.6:1, so neither default passes 1.4.3. Set the color on every input component.
+Tailwind v4 changed the default. Placeholder text is now the current text color at 50% opacity, where v3 used gray-400 (`#9ca3af`). Near-black text at 50% over white measures about 3.7:1, and v3's `gray-400` on white is 2.5:1, so neither default passes 1.4.3. Set the color on every input component.
 
 ### Colored Backgrounds
 

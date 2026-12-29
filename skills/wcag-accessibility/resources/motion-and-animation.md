@@ -135,7 +135,8 @@ function Carousel({ slides }: { slides: React.ReactNode[] }) {
         {isPlaying ? <Pause /> : <Play />}
       </button>
 
-      {/* Rotation also stops when keyboard focus enters a slide */}
+      {/* Rotation also stops when keyboard focus enters a slide, Previous, or Next. Not on the
+          wrapper: focusing the Pause button would then pause first, and the click would restart it */}
       <div aria-live={isPlaying ? "off" : "polite"} onFocus={() => setIsPlaying(false)}>
         <div role="group" aria-roledescription="slide" aria-label={`Slide ${current + 1} of ${slides.length}`}>
           {slides[current]}
@@ -143,8 +144,8 @@ function Carousel({ slides }: { slides: React.ReactNode[] }) {
       </div>
 
       {/* Navigation */}
-      <button onClick={prev} aria-label="Previous slide">Previous</button>
-      <button onClick={next} aria-label="Next slide">Next</button>
+      <button onClick={prev} onFocus={() => setIsPlaying(false)} aria-label="Previous slide">Previous</button>
+      <button onClick={next} onFocus={() => setIsPlaying(false)} aria-label="Next slide">Next</button>
     </div>
   )
 }
