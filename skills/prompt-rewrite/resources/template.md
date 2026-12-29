@@ -39,7 +39,7 @@ Quote the parts that matter before acting on them.
 
 <task>
 The one outcome. Same scope as the original ask.
-Plan first and wait for my approval before editing.   <- multi-file or unclear only
+Plan first and wait for my approval before editing.   <- multi-file or unclear, and only if someone can answer
 </task>
 
 <tools>
@@ -72,7 +72,7 @@ End with what was not checked, why, and the command that would settle it.
 
 ## Interview
 
-From Claude Code's best practices. Seed it with what step 1 found so the questions start from the real code.
+Longer than the one in Claude Code's best practices, so the spec covers files, scope, and proof. Seed it with what step 1 found so the questions start from the real code.
 
 ```text
 I want to build <one-line feature>. Relevant code: <paths found>. Exemplar: <file>.
@@ -90,9 +90,11 @@ Then run SPEC.md in a fresh session.
 | How long the run is | Put the proof here |
 | --- | --- |
 | One prompt, you are watching | In the `<proof>` block, as above |
-| A whole session | A `/goal` condition: an evaluator re-checks it after every turn |
-| Unattended, must not finish failing | A Stop hook that runs the check and blocks the turn from ending |
+| A whole session | A `/goal` condition: a separate model re-checks it after every turn. It only reads the conversation and runs nothing, so name the command whose output proves it |
+| Unattended, must not finish failing | A Stop hook that runs the check and blocks the turn from ending, and the same check run again by whatever started Claude |
 | Long run, high stakes | Also a fresh subagent reviewing the diff for correctness gaps only |
+
+A Stop hook can be outlasted, and the run still exits 0. Claude Code ends the turn after 8 blocks in a row with no tool call between them (`CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` raises it), a reply that matches `--json-schema` can end it at once, and `--bare` skips hooks. A `/goal` can also stop unmet, again with exit 0 under `claude -p`: after several turns with no tool call, or when the evaluator judges it impossible.
 
 ## Why each section
 
