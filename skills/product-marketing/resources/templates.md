@@ -1,6 +1,6 @@
 # Templates
 
-Production-ready templates for the most common PM and PMM artifacts. Copy, fill in the brackets, remove what doesn't apply. Every template cites the framework it's built on.
+Production-ready templates for the most common PM and PMM artifacts. Copy, fill in the brackets, remove what doesn't apply. Templates built on a named framework say so.
 
 ## Contents
 
@@ -16,7 +16,7 @@ Production-ready templates for the most common PM and PMM artifacts. Copy, fill 
 
 ## PRD (Product Requirements Document)
 
-> Framework: Notion-style lightweight PRD (industry standard, 2024-2026)
+> Lightweight PRD in the style of a Notion page. A common layout, not a standard
 
 ```markdown
 # PRD: [Feature/Initiative Name]
@@ -147,7 +147,7 @@ that enables [target customer] to [key benefit].
 
 ## The Solution
 [2-3 sentences. How the product solves it. Focus on customer outcome, not
-technical implementation.]
+technical implementation. Say what customers use today and why this is better.]
 
 ## Quote from Leadership
 > "[Vision statement. Why now. How this fits the company's mission.]"
@@ -159,6 +159,7 @@ technical implementation.]
 3. [Step 3 — the outcome]
 
 ## Quote from Early Customer
+[Hypothetical. You write it before the product exists, so never publish it.]
 > "[Impact statement. What changed for them.]"
 > — [Name], [Role] at [Company]
 
@@ -238,7 +239,7 @@ What context makes our value obvious?
 - **Why this category**: [What expectations it sets]
 - **Alternative categories considered**: [and why we rejected them]
 
-## Positioning Statement
+## Positioning Statement (optional, Moore's format, not part of Dunford's method)
 For [target customer] who [need/problem],
 [product] is a [market category] that [key benefit].
 Unlike [competitive alternative], we [primary differentiator].
@@ -251,7 +252,7 @@ Unlike [competitive alternative], we [primary differentiator].
 
 ## Battle Card
 
-> Framework: Klue competitive intelligence structure
+> Built from card types in [Klue's battlecard guide](https://klue.com/blog/competitive-battlecards-101): why we win, why we lose, trap-setting questions, objection handling
 
 ```markdown
 # Battle Card: [Competitor Name]
@@ -302,7 +303,8 @@ Unlike [competitive alternative], we [primary differentiator].
 # OKRs — [Team Name] — [Quarter Year]
 
 ## Objective 1: [Qualitative, inspiring goal]
-Confidence: [0.3-0.7 at start of quarter]
+Type: [Committed (expect 1.0) / Aspirational (expect about 0.7)]
+Confidence: [5/10 at start of quarter, updated weekly]
 
 | Key Result | Baseline | Target | Current | Status |
 |---|---|---|---|---|

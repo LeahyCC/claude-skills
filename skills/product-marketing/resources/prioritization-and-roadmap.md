@@ -1,6 +1,6 @@
 # Prioritization & Roadmap
 
-> Sources: Intercom (RICE), Sean Ellis (ICE), Don Reinertsen / SAFe (WSJF), John Doerr ("Measure What Matters"), Christina Wodtke ("Radical Focus"), Ryan Singer ("Shape Up"), Marty Cagan / SVPG
+> Sources: Intercom (RICE), Sean Ellis (ICE), Don Reinertsen / SAFe (WSJF), DSDM (MoSCoW), Noriaki Kano (Kano model), John Doerr ("Measure What Matters"), Christina Wodtke ("Radical Focus"), Ryan Singer ("Shape Up")
 
 ## Contents
 
@@ -25,7 +25,7 @@ Use frameworks appropriate to your context:
 |---|---|---|
 | Quick triage, small team | **ICE** | Brainstorms, weekly planning |
 | Cross-functional alignment, medium team | **RICE** | Quarterly planning, feature comparison |
-| Enterprise, SAFe environment | **WSJF** | Program Increment planning |
+| Enterprise, SAFe environment | **WSJF** | Planning Interval (PI) planning. Called Program Increment before SAFe 6.0 |
 | New initiative validation | **Assumption mapping** | Before committing resources |
 | Workshop, visual alignment | **Value vs. Effort 2x2** | Team workshops, quick alignment |
 | Release scoping | **MoSCoW** | Sprint/release planning |
@@ -74,6 +74,8 @@ Simpler than RICE. Use for rapid prioritization:
 
 **Score = Impact × Confidence × Ease**
 
+Some teams average the three instead. The two can rank ideas differently: 10/1/10 loses to 5/5/5 when multiplied (100 vs 125) and wins when averaged (7 vs 5). Multiplying punishes one weak score harder. Pick one and use it for the whole list.
+
 Best for: growth experiments, brainstorming sessions, quick sorting.
 
 ## WSJF (Weighted Shortest Job First)
@@ -82,13 +84,15 @@ From Don Reinertsen / SAFe. Based on cost of delay economics.
 
 **WSJF = Cost of Delay / Job Size**
 
-Cost of Delay = User Value + Time Criticality + Risk Reduction
+Cost of Delay = User-Business Value + Time Criticality + Risk Reduction / Opportunity Enablement
+
+SAFe defines WSJF as cost of delay over job duration. Job size stands in for duration, so swap in duration when a small job will still take a long time.
 
 | Component | Question | Scale |
 |---|---|---|
-| User Value | How much do users/customers need this? | 1, 2, 3, 5, 8, 13, 20 (Fibonacci) |
+| User-Business Value | How much do users and the business need this? | 1, 2, 3, 5, 8, 13, 20 (Fibonacci) |
 | Time Criticality | Is there a deadline or will value decay? | Same scale |
-| Risk Reduction | Does this reduce business/technical risk? | Same scale |
+| Risk Reduction / Opportunity Enablement | Does this reduce risk or open up later work? | Same scale |
 | Job Size | How long will this take? | Same scale |
 
 Use relative sizing (compare items to each other), not absolute estimates.
@@ -155,15 +159,17 @@ Why this format:
 ```markdown
 # Outcome Roadmap — 2026
 
-## Outcome 1: Increase 30-day retention from 40% to 55%
-Current: 40% | Target: 55% | Owner: [team]
+## Outcome 1 (business outcome): Increase 30-day retention from 40% to 55%
+Current: 40% | Target: 55% | Owner: [product leader]
+Product outcome: new accounts that finish a core task in week 1, 30% → 45% | Owner: [team]
 
 Bets:
 - [Bet A]: Interactive onboarding → reduce time-to-first-value
 - [Bet B]: Weekly digest email → re-engagement
 
-## Outcome 2: Grow to $500k ARR
-Current: $200k | Target: $500k | Owner: [team]
+## Outcome 2 (business outcome): Grow to $500k ARR
+Current: $200k | Target: $500k | Owner: [product leader]
+Product outcome: accounts that invite a second member within 7 days, 20% → 35% | Owner: [team]
 
 Bets:
 - [Bet C]: Team/enterprise tier → increase ACV
@@ -193,7 +199,7 @@ Bets:
 - KR2: Reduce median time-to-first-value from 45 min to 10 min
 - KR3: Increase 7-day retention from 35% to 50%
 
-### Planning confidence: 0.5 (Wodtke's habit: start near 5/10 and update it weekly. Not Doerr's end-of-quarter score)
+### Planning confidence: 5/10 (Wodtke's habit: start at 5/10 and update it weekly. Not Doerr's end-of-quarter score)
 
 ### Initiatives (inputs, not measured):
 - Build interactive onboarding tour
@@ -205,12 +211,15 @@ Bets:
 
 | Rule | Why |
 |---|---|
-| Few objectives per quarter (3-5 is a common range, unsourced) | Focus. More = dilution |
-| Few key results per objective (2-4 is a common range, unsourced) | Measurable, not overwhelming |
+| Few objectives per quarter (Google: 3-5. Wodtke: start with one) | Focus. More = dilution |
+| About 3 key results per objective (Google and Wodtke) | Measurable, not overwhelming |
+| Mark each OKR as committed or aspirational | They are graded differently, and teams staff them differently |
 | Key results are outcomes, not outputs | "Launch feature X" is an output. "Increase metric from A to B" is an outcome |
-| Planning confidence 0.3-0.7 at the start | Wodtke's habit, not Doerr's score. Too low = unrealistic. Too high = sandbagging |
-| End-of-quarter score (Doerr, 0.0-1.0) | 0.7 = successful. 1.0 = the goal was too easy |
+| Planning confidence 5/10 at the start | Wodtke's habit, not Doerr's score. 1 = never going to happen. 10 = sandbagging |
+| End-of-quarter score (Doerr, 0.0-1.0) | Aspirational: 0.7 on average is success, and always scoring 1.0 means the goals are too easy. Committed: 1.0 is expected, and anything less needs an explanation |
 | Separate OKRs from performance reviews | If OKRs affect compensation, people sandbag |
+
+Sources: [Google's OKR playbook](https://www.whatmatters.com/resources/google-okr-playbook), [re:Work](https://rework.withgoogle.com/intl/en/guides/set-goals-with-okrs), [Wodtke](https://eleganthack.com/the-art-of-the-okr/).
 
 ### FAIL vs. PASS
 
@@ -260,9 +269,9 @@ Ryan Singer's framework from Basecamp — an alternative to sprint-based develop
 
 | Concept | Shape Up | Scrum |
 |---|---|---|
-| Work period | 6-week cycle | 2-week sprint |
-| Planning | Shaping (senior) → Betting (leadership) | Backlog grooming → Sprint planning |
-| Scope management | Fixed time, variable scope | Fixed scope, variable time (in theory) |
+| Work period | 6-week cycle, then a 2-week cool-down | Sprint of one month or less (2 weeks is common) |
+| Planning | Shaping (senior) → Betting (leadership) | Backlog refinement → Sprint planning |
+| Scope management | Fixed time, variable scope | Fixed time too. The Sprint Goal holds, scope is renegotiated as you learn |
 | Backlog | No backlog. If it matters, it'll come up again | Maintained backlog |
 | Tracking | Hill charts (uphill = figuring out, downhill = executing) | Burndown charts |
 

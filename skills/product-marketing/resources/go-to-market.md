@@ -1,6 +1,6 @@
 # Go-to-Market
 
-> Sources: Wes Bush ("Product-Led Growth"), Kyle Poyar / OpenView (PLG benchmarks), Gabriel Weinberg ("Traction"), Geoffrey Moore ("Crossing the Chasm"), Patrick Campbell / ProfitWell (SaaS pricing), Emily Kramer / MKT1 (startup GTM), Lenny Rachitsky (launch benchmarks)
+> Sources: Kyle Poyar / OpenView (PLG benchmarks), Gabriel Weinberg and Justin Mares ("Traction"), Patrick Campbell / ProfitWell (SaaS pricing), Lenny Rachitsky (conversion and retention benchmarks)
 
 ## Contents
 
@@ -24,6 +24,8 @@ Go-to-market is how you get your product into customers' hands. The three decisi
 | **Product-Led Sales (hybrid)** | PLG products expanding to enterprise | Free → self-serve paid → sales-assisted | PQL → SQL conversion | Product + sales |
 
 ### Decision Matrix
+
+The ACV cut-offs are rules of thumb, unsourced. Check them against your own CAC.
 
 | Signal | Recommended Motion |
 |---|---|
@@ -54,10 +56,11 @@ Key PLG metrics (benchmarks describe their source cohorts, not universal targets
 | Metric | Good | Great | Source |
 |---|---|---|---|
 | Free → paid conversion (freemium, self-serve) | 3-5% | 6-8% | Lenny Rachitsky and Kyle Poyar, 2023 (1,000+ products) |
-| Time to activation | < 1 day | < 1 hour | Wes Bush (unsourced here: no primary page checked) |
-| Net revenue retention (bottom-up SaaS) | ~100% | ~120% | Lenny Rachitsky, 2020 |
+| Free → paid conversion (freemium, sales-assisted) | 5-7% | 10-15% | Same study |
+| Free → paid conversion (free trial) | 8-12% | 15-25% | Same study |
+| Net revenue retention (bottom-up SaaS, 12 months) | ~100% | ~120% | Lenny Rachitsky, 2020 |
 
-The 2023 conversion study measures new accounts that start paying within six months, at account level, primarily in B2B SaaS. Its self-serve freemium bands are not first-day conversion targets. Free-trial results depend on trial/card and sales-assist setup; compare like cohorts. See [the original study](https://www.lennysnewsletter.com/p/what-is-a-good-free-to-paid-conversion).
+The 2023 conversion study measures new accounts that start paying within six months, at account level, primarily in B2B SaaS. The bands are not first-day conversion targets. Compare like cohorts: the median for developer-focused companies was 5%, half that of the rest. See [the original study](https://www.lennysnewsletter.com/p/what-is-a-good-free-to-paid-conversion).
 
 ### PLG Anti-Patterns
 
@@ -75,10 +78,10 @@ The 2023 conversion study measures new accounts that start paying within six mon
 | Principle | Why | Source |
 |---|---|---|
 | **Price on value, not cost** | Your costs are irrelevant to the customer. Their willingness-to-pay is based on the value they receive | Campbell / ProfitWell |
-| **Pricing is a process, not a one-time decision** | Review pricing every 6 months. Most companies underprice at launch | Campbell |
+| **Pricing is a process, not a one-time decision** | Set a first price, then review it every 6 months, even if you don't change it | [Campbell interview](https://www.levelingup.com/sales/patrick-campbell-price-intelligently/) |
 | **Three tiers is the default** | Anchoring effect: middle tier looks reasonable next to expensive tier | Common practice, unsourced |
 | **Annual discount = cash flow** | 10-20% discount for annual is common. Improves cash flow and retention | Common practice, unsourced |
-| **Price to the value metric** | Charge based on what scales with customer value (users, usage, features) | OpenView |
+| **Price to the value metric** | Charge based on what scales with customer value (users, usage, features) | [Campbell on Intercom's podcast](https://www.intercom.com/blog/podcasts/profitwells-patrick-campbell-on-the-art-and-science-of-pricing) |
 
 ### Value Metric Selection
 
@@ -86,7 +89,7 @@ The 2023 conversion study measures new accounts that start paying within six mon
 |---|---|---|
 | **Per seat / per user** | Collaboration tools, team products | Slack, Figma, Linear |
 | **Per usage** | API products, infrastructure, AI | Vercel, OpenAI, Twilio |
-| **Per feature tier** | Products with distinct use cases by segment | GitHub (Free/Team/Enterprise) |
+| **Per feature tier** | Products with distinct use cases by segment | GitHub (Free/Team/Enterprise, each paid tier also billed per user) |
 | **Per resource** | Storage, compute, data products | AWS, Cloudinary |
 | **Flat rate** | Simple products, content, early-stage | Basecamp, most SaaS MVPs |
 
@@ -117,11 +120,15 @@ Ask these four questions to a sample of target customers:
 3. **Expensive**: "At what price would you consider this getting expensive but still worth considering?"
 4. **Too expensive**: "At what price would you consider this too expensive to consider?"
 
-Plot the four curves. The intersections give you:
-- **Point of marginal cheapness**: lower bound of acceptable range
-- **Point of marginal expensiveness**: upper bound
+Ask for a number each time, not a choice of ranges. Drop anyone whose four answers are out of order (too cheap ≤ bargain ≤ expensive ≤ too expensive).
+
+Plot the four cumulative curves. The intersections give you:
+- **Point of marginal cheapness**: lower bound of acceptable range, where "too cheap" crosses "not cheap" (100% minus the bargain curve)
+- **Point of marginal expensiveness**: upper bound, where "too expensive" crosses "not expensive" (100% minus the expensive curve)
 - **Optimal price point**: where the "too cheap" and "too expensive" curves cross. A survey intersection, not a measured conversion rate
 - **Indifference price point**: equal bargain/expensive perception
+
+Some guides cross the raw curves instead ("too cheap" with "expensive", "too expensive" with "cheap"). That gives a narrower range from the same answers, so say which one you used. None of the four questions asks whether people would buy.
 
 ### Pricing Page Structure
 
@@ -172,7 +179,7 @@ Not every release needs a press campaign. Match effort to impact:
 
 ## Goals
 - Primary: [e.g., 500 sign-ups in first week]
-- Secondary: [e.g., 3 press mentions, 100 Product Hunt upvotes]
+- Secondary: [e.g., 3 press mentions, 30 pieces of feedback from Product Hunt]
 
 ## Timeline
 - T-4 weeks: Positioning and messaging finalized
@@ -214,9 +221,11 @@ Rules from the [Product Hunt help center](https://help.producthunt.com/en/collec
 
 ## Channel Selection (Bullseye Framework)
 
-From "Traction" by Gabriel Weinberg — find your one channel that works, not spread thin across all:
+From "Traction" by Gabriel Weinberg and Justin Mares: find the one channel that works instead of spreading thin across all of them.
 
 ### Step 1: Brainstorm (all possible channels)
+
+Write at least one idea for every channel before you rule any out. The point is to beat your own bias.
 
 | Channel | Potential for Your Product |
 |---|---|
@@ -235,17 +244,22 @@ From "Traction" by Gabriel Weinberg — find your one channel that works, not sp
 | Influencer / Creator partnerships | |
 | Programmatic / Marketplace SEO | |
 | Open source / Community-led | |
+| Search ads (SEM) | |
+| Engineering as marketing (free tools) | |
+| Affiliate programs | |
+| Offline ads | |
+| Existing platforms (app stores, extensions) | |
 
 ### Step 2: Test (pick top 3, run cheap experiments)
 
-For each channel, run a 2-week test:
-- **Budget**: $500-1000 or 20 hours of time
+Test the three in parallel, not one after another. For each channel, run a short test (about 2 weeks, a rule of thumb):
+- **Budget**: a few hundred dollars is enough for a rough read (the book's figure)
 - **Metric**: CAC estimate and volume potential
 - **Decision**: Channel is promising / not promising / needs more data
 
 ### Step 3: Focus (double down on #1)
 
-The #1 mistake in marketing is doing 10 channels at 10% effort each. Find the one that works and invest 80% of effort there. Add channels only after the first one is predictable.
+The #1 mistake in marketing is doing 10 channels at 10% effort each. Find the one that works and put most of your channel effort there. Add channels only after the first one is predictable.
 
 ### Channel-Product Fit
 
