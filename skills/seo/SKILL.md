@@ -40,7 +40,7 @@ Production-ready SEO patterns for Next.js applications. Covers traditional SEO (
     └── Internal linking
               ↓
 [Performance (Ranking Factor)]
-    ├── LCP — next/image priority, Server Components
+    ├── LCP: eager or preloaded hero image, Server Components
     ├── INP — useTransition, code splitting
     └── CLS — next/font, image dimensions
               ↓
@@ -72,7 +72,7 @@ Production-ready SEO patterns for Next.js applications. Covers traditional SEO (
 | Home page | Static | Yes | Yes (branded) | Yes | Organization, WebSite |
 | Listing/product page | Dynamic (from data) | Dynamic | Dynamic (from image) | Yes | Product, BreadcrumbList |
 | Blog post | Dynamic | Dynamic | Dynamic (generated) | Yes | Article, BreadcrumbList |
-| Category/search | Dynamic (with filters) | Dynamic | Optional | Yes (without query params) | BreadcrumbList, ItemList |
+| Category/search | Dynamic (with filters) | Dynamic | Optional | Yes (drop tracking params, keep `page`) | BreadcrumbList, ItemList |
 | Auth pages (login) | Static | Optional | No | noindex | None |
 | Legal (privacy, terms) | Static | Yes | No | Yes | None |
 | Dashboard/app pages | Static | Optional | No | noindex | None |
