@@ -62,7 +62,7 @@ Frameworks and production patterns for product management and product marketing.
               ↓
 [Metrics & Feedback Loop]
     ├── North Star + input metrics
-    ├── AARRR funnel (Acquisition → Activation → Retention → Revenue → Referral)
+    ├── AARRR funnel (Acquisition → Activation → Retention → Referral → Revenue)
     ├── Unit economics (CAC, LTV, payback)
     └── Experiment results → feed back into Discovery
 ```
@@ -128,27 +128,26 @@ This skill synthesizes frameworks from authoritative, primary sources:
 | Source | What We Cite | Publication |
 |---|---|---|
 | Marty Cagan / SVPG | Product operating model, empowered teams, product strategy | "Transformed" (2024), "Empowered" (2020), "Inspired" (2018) |
-| April Dunford | 5-component positioning, sales pitch structure | "Obviously Awesome" (2019), "Sales Pitch" (2023) |
+| April Dunford | 5-component positioning, sales pitch structure | "Obviously Awesome" (2019, 2nd ed, 2026), "Sales Pitch" (2023) |
 | Teresa Torres | Continuous discovery, Opportunity Solution Trees, assumption mapping | "Continuous Discovery Habits" (2021) |
 | Clayton Christensen | Jobs-to-be-Done theory | "Competing Against Luck" (2016) |
-| Tony Ulwick | Outcome-Driven Innovation (quantitative JTBD) | "Jobs to be Done" (2016) |
-| Reforge | Growth loops, Four Fits, retention analysis | Courses and essays (2018–2026) |
-| Andy Raskin | Strategic narrative structure | "Greatest Sales Deck" (2016, updated through 2024) |
-| Emily Kramer / MKT1 | Startup marketing architecture, messaging hierarchy | MKT1 Newsletter (2021–2026) |
+| Brian Balfour / Reforge | Four Fits, growth loops | Essays (2017, 2018) |
+| Andy Raskin | Strategic narrative structure | "The Greatest Sales Deck I've Ever Seen" (2016) |
+| Emily Kramer / MKT1 | Positioning first, then messaging per audience | "The MKT1 Guide to positioning" (2024) |
 | Geoffrey Moore | Technology adoption lifecycle, chasm crossing | "Crossing the Chasm" (3rd ed, 2014) |
 | John Doerr / Christina Wodtke | OKRs | "Measure What Matters" (2018), "Radical Focus" (2nd ed, 2021) |
 | Intercom | RICE prioritization | Intercom blog (Jan 2018) |
 | Amplitude | North Star framework | "North Star Playbook" |
 | Dave McClure | AARRR / Pirate Metrics | "Startup Metrics for Pirates" (2007) |
 | Ryan Singer | Shape Up (appetite-based development) | "Shape Up" (2019) |
-| Gabriel Weinberg | Traction channels, Bullseye framework | "Traction" (2015) |
+| Gabriel Weinberg and Justin Mares | Traction channels, Bullseye framework | "Traction" (2015) |
 | David Skok | SaaS unit economics | ForEntrepreneurs blog |
 | Patrick Campbell | SaaS pricing strategy | ProfitWell / Paddle content archive |
-| Donald Miller | StoryBrand narrative framework | "Building a StoryBrand" (2017) |
+| Donald Miller | StoryBrand narrative framework | "Building a StoryBrand" (2017, 2.0 edition 2025) |
 | Lenny Rachitsky | Six-month retention and bottom-up net revenue retention | Newsletter issue 29 (June 2020) |
 | Kyle Poyar | PLG conversion benchmarks, with Lenny Rachitsky | Lenny's Newsletter (2023) |
 | Wes Bush | Product-led growth motion | "Product-Led Growth" (2019) |
 | David Sacks (Craft Ventures) | Burn multiple | "The Burn Multiple" (2020) |
-| Van Westendorp | Four-question price sensitivity meter | Go-to-Market |
+| Van Westendorp | Four-question price sensitivity meter | Introduced in 1976 |
 
 Source checks and dates: see [SOURCES.md](SOURCES.md).

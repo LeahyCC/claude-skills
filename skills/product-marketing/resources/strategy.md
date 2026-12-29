@@ -1,6 +1,6 @@
 # Product Strategy
 
-> Sources: Marty Cagan / SVPG ("Transformed", "Empowered", "Inspired"), Gibson Biddle (DHM model), Ben Thompson (Aggregation Theory), Geoffrey Moore ("Crossing the Chasm"), Andrew Chen ("The Cold Start Problem")
+> Sources: Marty Cagan / SVPG ("Transformed", "Empowered", "Inspired"), Gibson Biddle (DHM model), Geoffrey Moore ("Crossing the Chasm"), Everett Rogers ("Diffusion of Innovations")
 
 ## Contents
 
@@ -138,7 +138,7 @@ Evaluate every major product decision against three criteria:
 |---|---|---|
 | **Delight** | Does it meaningfully improve the customer experience? | Netflix's personalized thumbnails |
 | **Hard-to-copy** | Does it create a moat? (Brand, network effects, data, technology, economies of scale) | Recommendation algorithm trained on billions of ratings |
-| **Margin-enhancing** | Does it improve unit economics over time? | Better retention = lower CAC payback period |
+| **Margin-enhancing** | Does it improve unit economics over time? | Better retention = higher LTV for the same CAC |
 
 A feature that delights but is trivially copyable is a temporary win. A feature that's hard to copy but doesn't delight is an invisible moat. The best bets hit all three.
 
@@ -176,7 +176,7 @@ Crossing strategy:
 
 | Anti-Pattern | Signal | Fix |
 |---|---|---|
-| **Strategy by committee** | "Let's get everyone's input on the strategy" | Strategy is a leadership decision. Gather input, but one person decides (Cagan) |
+| **Strategy by committee** | "Let's get everyone's input on the strategy" | Strategy is a leadership decision. Gather input, but product leaders make the choices (Cagan) |
 | **Strategy = roadmap** | Your strategy doc is a feature list with dates | Strategy explains WHY. Roadmap explains WHAT/WHEN. They're different documents |
 | **Boiling the ocean** | "We serve all businesses of all sizes in all industries" | Pick a beachhead. Win it. Expand from strength |
 | **Copycat strategy** | "Competitor X launched Y, so we need Y" | Competitor moves inform, they don't dictate. Does Y serve YOUR target customer's job? |

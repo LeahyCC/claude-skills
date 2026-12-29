@@ -1,6 +1,6 @@
 # Discovery
 
-> Sources: Teresa Torres ("Continuous Discovery Habits"), Clayton Christensen ("Competing Against Luck"), Tony Ulwick (Outcome-Driven Innovation), Marty Cagan / SVPG, Erika Hall ("Just Enough Research")
+> Sources: Teresa Torres ("Continuous Discovery Habits"), Clayton Christensen ("Competing Against Luck"), Bob Moesta and Chris Spiek (Switch interview)
 
 ## Contents
 
@@ -19,7 +19,7 @@ Discovery is how you learn what to build. Without it, you're guessing — and mo
 ## The Discovery System
 
 ```
-Business Outcome (metric you're trying to move)
+Product Outcome (customer behavior you're trying to change, which moves a business metric)
     │
     ├── Opportunity 1 (unmet need / pain point)
     │     ├── Solution A → Experiment → Learn
@@ -33,7 +33,7 @@ Business Outcome (metric you're trying to move)
           └── Solution E → Experiment → Learn
 ```
 
-This is the **Opportunity Solution Tree** (OST). It connects business goals to customer needs to testable solutions. Every solution is an experiment, not a commitment.
+This is the **Opportunity Solution Tree** (OST). It connects business goals to customer needs to testable solutions. Every solution is an experiment, not a commitment. The tree maps the whole space, but you work one target opportunity at a time.
 
 ## Customer Interviews
 
@@ -118,9 +118,13 @@ Bob Moesta and Chris Spiek's method. The Switch Interview maps the timeline of a
 
 ```
 First Thought ──→ Event 1 ──→ Event 2 ──→ Purchase/Switch
-     │                │             │              │
-     └── Trigger      └── Research  └── Decide     └── Act
+              │              │           │
+              │              │           └── Deciding
+              │              └── Active looking (comparing options)
+              └── Passive looking (noticing, not shopping)
 ```
+
+People usually report a first thought that is weeks or months too late. Keep asking what was going on before that.
 
 Questions for each phase:
 
@@ -144,10 +148,13 @@ Questions for each phase:
 
 ### How to Build One
 
-1. **Start with a business outcome** — a metric your team owns (e.g., "Increase 30-day retention from 40% to 55%")
-2. **Map opportunities from research** — unmet needs and pain points from interviews. NOT solutions.
-3. **Generate solutions for each opportunity** — at least 3 per opportunity to avoid falling in love with the first idea
-4. **Design experiments for the riskiest assumptions** — don't build the full solution, test the critical unknowns first
+1. **Start with a product outcome** — a customer behavior your team can change (e.g., "New accounts that finish a core task in week 1, from 30% to 45%"). Revenue, churn and retention are business outcomes: lagging, and only partly in the team's hands. Translate them first
+2. **Map opportunities from research** — unmet needs and pain points from interviews (3-4 before the first tree). NOT solutions.
+3. **Choose one target opportunity.** Don't brainstorm solutions across the whole tree
+4. **Generate solutions for that opportunity.** Pick 3 to compare, to avoid falling in love with the first idea
+5. **Design experiments for the riskiest assumptions** — don't build the full solution, test the critical unknowns first
+
+Source: [Torres, Opportunity Solution Trees](https://www.producttalk.org/opportunity-solution-trees/).
 
 ### FAIL vs. PASS
 
@@ -160,9 +167,10 @@ Outcome: Increase retention
 
 PASS — discovering opportunities first:
 ```
-Outcome: Increase retention (30-day: 40% → 55%)
+Outcome: New accounts that finish a core task in week 1 (30% → 45%)
+    │    (feeds the business outcome: 30-day retention)
     │
-    ├── Opportunity: Users don't discover key features in first week
+    ├── TARGET Opportunity: Users don't discover key features in first week
     │     ├── Solution: Interactive onboarding tour
     │     │     └── Experiment: Prototype test with 5 users
     │     ├── Solution: Contextual feature tips
@@ -170,13 +178,9 @@ Outcome: Increase retention (30-day: 40% → 55%)
     │     └── Solution: "Getting started" email sequence
     │           └── Experiment: A/B test vs. control (no emails)
     │
-    ├── Opportunity: Users lose context between sessions
-    │     ├── Solution: "Pick up where you left off" dashboard
-    │     └── Solution: Weekly digest email with activity summary
+    ├── Opportunity: Users lose context between sessions (mapped, not worked yet)
     │
-    └── Opportunity: Users feel isolated (no team adoption)
-          ├── Solution: Team invite flow during onboarding
-          └── Solution: Shareable templates/examples
+    └── Opportunity: Users feel isolated, no team adoption (mapped, not worked yet)
 ```
 
 ## Assumption Mapping

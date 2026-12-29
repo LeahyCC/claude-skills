@@ -1,6 +1,6 @@
 # Metrics & Analytics
 
-> Sources: Amplitude ("North Star Playbook"), Dave McClure (AARRR / Pirate Metrics), Reforge (growth loops, retention analysis), David Skok / ForEntrepreneurs (SaaS unit economics), Lenny Rachitsky (retention benchmarks), Kyle Poyar / OpenView (PLG benchmarks), Nir Eyal ("Hooked")
+> Sources: Amplitude ("North Star Playbook"), Dave McClure (AARRR / Pirate Metrics), Brian Balfour / Reforge (growth loops, Four Fits), David Skok / ForEntrepreneurs (SaaS unit economics), Lenny Rachitsky (retention benchmarks), Mark Roberge (activation examples)
 
 ## Contents
 
@@ -30,7 +30,7 @@ A single metric that captures the core value your product delivers to customers.
 | Product Type | North Star Metric | Why |
 |---|---|---|
 | Marketplace | Transactions completed | Value exchange happened |
-| SaaS (collaboration) | Weekly active teams | Teams = stickiness = retention |
+| SaaS (collaboration) | Teams completing the core action weekly | Teams = stickiness = retention. Plain "active users" says nothing about value (Amplitude) |
 | SaaS (productivity) | Tasks completed per user per week | Users getting value = retention |
 | Content/media | Time spent consuming | Engagement = value = ad/subscription revenue |
 | E-commerce | Purchases per buyer per month | Repeat purchases = product-market fit |
@@ -39,10 +39,10 @@ A single metric that captures the core value your product delivers to customers.
 
 ### Input Metrics
 
-Your North Star is the lagging indicator. Input metrics are the leading indicators you can directly influence:
+Your North Star leads revenue, but teams can't move it directly. Input metrics are the few factors that produce it, and teams can influence those day to day:
 
 ```
-North Star: Weekly Active Teams
+North Star: Teams completing the core action weekly
     │
     ├── Input 1: New team sign-ups per week (acquisition)
     ├── Input 2: % of teams that invite 2nd member within 7 days (activation)
@@ -82,9 +82,9 @@ Input metrics:
 Dave McClure's funnel — the starting framework for understanding your growth engine:
 
 ```
-Acquisition ──→ Activation ──→ Retention ──→ Revenue ──→ Referral
-"How do users   "Do they have   "Do they     "Do they    "Do they
- find us?"       a great first   come back?"   pay?"      tell others?"
+Acquisition ──→ Activation ──→ Retention ──→ Referral ──→ Revenue
+"How do users   "Do they have   "Do they     "Do they       "Do they
+ find us?"       a great first   come back?"   tell others?"  pay?"
                  experience?"
 ```
 
@@ -95,8 +95,8 @@ Acquisition ──→ Activation ──→ Retention ──→ Revenue ──→
 | **Acquisition** | Sign-ups, installs, visits from target segment | Growing from target channels | Growing but wrong audience |
 | **Activation** | % who complete key action within [timeframe] | Rising over time (no universal target) | Users sign up but never use core feature |
 | **Retention** | % active in week 2, week 4, week 8 | Retention curve flattens (not → 0) | Continuous decline — no sticky users |
-| **Revenue** | Conversion rate, ARPU, expansion revenue | Willing to pay without heavy sales | Only convert with discounts |
 | **Referral** | NPS, referral rate, viral coefficient | Users mention you without prompting | Need incentives for every referral |
+| **Revenue** | Conversion rate, ARPU, expansion revenue | Willing to pay without heavy sales | Only convert with discounts |
 
 ### Where to Focus
 
@@ -108,7 +108,7 @@ Acquisition ──→ Activation ──→ Retention ──→ Revenue ──→
 | "Everyone uses the free tier" | Revenue | Fix value metric or upgrade trigger. Free tier may be too generous |
 | "Growth has stalled" | Referral + Acquisition | Add a referral mechanism. Explore new channels |
 
-**Critical insight**: Fix in this order — Retention → Activation → Acquisition → Revenue → Referral. Acquiring users into a leaky bucket is waste. Charging users who don't retain is churn.
+**Fix in this order** (our judgement, not McClure's): Retention → Activation → Acquisition → Revenue → Referral. Acquiring users into a leaky bucket is waste. Charging users who don't retain is churn.
 
 ## Retention Analysis
 
@@ -149,15 +149,17 @@ The activation metric is the behavior most correlated with long-term retention. 
 
 1. **List candidate behaviors** (completed onboarding, invited teammate, created first project, used feature X)
 2. **Correlate each with 30-day retention** (users who did X retain at Y% vs. Z% for those who didn't)
-3. **The behavior with the strongest correlation is your activation metric**
+3. **Take the strongest correlation as a candidate, not the answer.** Keen users do more of everything
+4. **Run experiments that push more users to that behavior.** If retention rises too, it is your activation metric. If not, go back to step 1 ([Rachitsky, 2022](https://www.lennysnewsletter.com/p/how-to-determine-your-activation))
 
-Famous examples:
+Famous examples. They show the shape (share of customers, event, time limit), not targets to copy:
+
 | Product | Activation Metric | Source |
 |---|---|---|
 | Facebook (early) | 7 friends in 10 days | Chamath Palihapitiya (widely repeated, no primary page checked) |
-| Slack | 2000 team messages sent | Slack growth team (widely repeated, no primary page checked) |
-| Dropbox | 1 file saved in 1 folder on 1 device | Dropbox growth team (widely repeated, no primary page checked) |
-| Hubspot | Using 5 features in first month | HubSpot (widely repeated, no primary page checked) |
+| Slack | 2,000 messages exchanged by a team, ever. 93% of those teams were still using it | Stewart Butterfield, [First Round Review](https://review.firstround.com/from-0-to-1b-slacks-founder-shares-their-epic-launch-strategy/) |
+| Dropbox | 1 file in 1 folder on 1 device, within 1 hour | Mark Roberge, [The Science of Scaling](https://f.hubspotusercontent10.net/hubfs/6575667/Stage%202s%20Science%20of%20Scaling.pdf) (not a Dropbox source) |
+| HubSpot | 5 of the platform's 25 features, within 60 days | Mark Roberge, former HubSpot CRO, same paper |
 
 Once you find yours, optimize the entire onboarding to get users there as fast as possible.
 
@@ -168,7 +170,7 @@ Once you find yours, optimize the entire onboarding to get users there as fast a
 | Metric | Formula | Healthy Range (SaaS) | Source |
 |---|---|---|---|
 | **CAC** (Customer Acquisition Cost) | Total sales & marketing spend / New customers | Varies by ACV | Skok |
-| **LTV** (Lifetime Value) | ARPA × Gross Margin / Churn, same period | LTV:CAC > 3:1 | Skok |
+| **LTV** (Lifetime Value) | ARPA × Gross Margin / Churn, same period | LTV:CAC > 3:1. Skok states it for LTV without the gross margin term, at 80%+ margin, so this formula is a stricter test | Skok |
 | **CAC Payback** | CAC / (ARPA × Gross Margin) | < 12 months was Skok's original guideline. He now writes that ~20 months is common for healthy SaaS and above 24 is worth improving | Skok |
 | **Net Revenue Retention** | (Start MRR + Expansion - Contraction - Churn) / Start MRR | ~100% good, ~120% great (bottom-up SaaS, 12-month NRR) | Lenny Rachitsky, 2020 |
 | **Gross Margin** | (Revenue - COGS) / Revenue | Skok: above 80% in most SaaS (his LTV:CAC and payback guidelines assume 80%+) | Skok |
@@ -217,7 +219,7 @@ Reality: Efficient growth. Sustainable path to profitability.
 Brian Balfour's "Four Fits" model — all four must align for sustainable growth:
 
 ```
-Market ←→ Product ←→ Channel ←→ Model
+Market ──→ Product ──→ Channel ──→ Model ──→ (back to Market)
 ```
 
 | Fit | Question | Misfit Signal |
@@ -225,7 +227,7 @@ Market ←→ Product ←→ Channel ←→ Model
 | **Market-Product Fit** | Does the product solve a real problem for a defined market? | High churn, low NPS, users sign up but don't activate |
 | **Product-Channel Fit** | Does the product naturally fit the channels you can use? | High CAC, channels don't convert, viral product but using sales team |
 | **Channel-Model Fit** | Does the channel economics work with your revenue model? | CAC exceeds what the model can support (e.g., paid ads for $10/mo product) |
-| **Model-Market Fit** | Does the revenue model match the market's buying behavior? | Market wants self-serve but you require sales calls. Or: market expects free but you have no freemium |
+| **Model-Market Fit** | Is the market big enough at your price? ARPU × customers in the market × share you can win ≥ your revenue goal (Balfour uses $100M a year) | The sum falls short, or only works if you win half the market. Balfour starts from 10% for SaaS without strong network effects |
 
 ### How to Diagnose
 
@@ -234,9 +236,10 @@ Market ←→ Product ←→ Channel ←→ Model
 | "People love us but we can't grow" | Product-Channel Fit — right product, wrong distribution |
 | "We get lots of traffic but nobody converts" | Market-Product Fit — wrong audience, or product doesn't match their need |
 | "Growth is unprofitable" | Channel-Model Fit — channel is too expensive for your price point |
-| "Enterprise wants us but won't buy" | Model-Market Fit — your model (self-serve) doesn't match their process (procurement) |
+| "We're winning our market but revenue is capped" | Model-Market Fit: too few customers at this price |
+| "Enterprise wants us but won't buy" | More than one. Moving up market can mean changing product, channel and model together |
 
-Fix order: Market-Product → Product-Channel → Channel-Model → Model-Market. Each builds on the previous.
+Form a hypothesis for all four at once. They depend on each other, so when one changes, recheck the other three ([Balfour, 2017](https://brianbalfour.com/essays/key-lessons-for-100m-growth)).
 
 ## Growth Loops vs. Funnels
 
@@ -248,7 +251,7 @@ Reforge's key insight: sustainable growth comes from **loops** (output becomes i
 |---|---|---|
 | **Viral** | User → invites others → new users → invite more | Dropbox (invite for storage), Calendly (recipient sees branding) |
 | **Content** | User creates content → indexed/shared → new users find it → create more | Stack Overflow, Pinterest, Notion templates |
-| **Paid** | Revenue → reinvest in ads → new users → more revenue | Performance marketing (sustainable only if LTV:CAC > 3:1) |
+| **Paid** | Revenue → reinvest in ads → new users → more revenue | Performance marketing (runs only as fast as CAC is paid back) |
 | **Sales** | Revenue → hire more reps → more deals → more revenue | Enterprise SaaS |
 | **Product** | Users use product → data improves product → more users → more data | Waze (more drivers = better traffic), Spotify (more plays = better recs) |
 
@@ -263,17 +266,19 @@ Ask: "If we stopped all marketing spend tomorrow, would we still grow?"
 
 ### Statistical Significance
 
-For A/B tests, don't call results early. The sample sizes below are rules of thumb, unsourced. Work out the sample you need from your baseline rate and the smallest lift you care about:
+For A/B tests, don't call results early. Work out the sample from your baseline rate and the smallest lift you care about. Users needed **per variant** for a conversion rate (two-sided test, p < 0.05, 80% power, from unrounded z values):
 
-| Metric Type | Minimum Sample per Variant | Duration |
-|---|---|---|
-| Conversion rate (high traffic) | 1,000+ conversions per variant | 2+ weeks |
-| Conversion rate (low traffic) | 100+ conversions per variant | 4+ weeks |
-| Engagement metric | 500+ users per variant | 2+ weeks |
-| Revenue metric | 200+ transactions per variant | 4+ weeks |
+| Baseline rate | To detect +10% (relative) | +20% | +50% |
+|---|---|---|---|
+| 2% | 80,682 | 21,109 | 3,826 |
+| 5% | 31,234 | 8,158 | 1,471 |
+| 10% | 14,751 | 3,841 | 686 |
+| 30% | 3,763 | 963 | 163 |
+
+With baseline `p` and target `q`, and `m` halfway between them: `n = (1.96 × √(2m(1−m)) + 0.84 × √(p(1−p) + q(1−q)))² / (q − p)²`. Duration = 2n ÷ daily eligible users, rounded up to whole weeks. If that takes months, test a bigger change or don't run an A/B test. 100 conversions per variant only finds lifts of about 40%.
 
 Rules:
-- **Never peek and stop early** when the result looks good — this inflates false positive rates
+- **Never peek and stop early** when the result looks good — this inflates false positive rates. Checking daily for 3 weeks and stopping at the first p<0.05 finds a "winner" about 1 time in 4 when there is no difference
 - **Set decision criteria before starting** — "We'll run for 3 weeks. If variant B has >10% lift with p<0.05, we ship it"
 - **Account for weekly cycles** — always run in multiples of 7 days
 - **Segment results** — an average improvement may hide regression in key segments

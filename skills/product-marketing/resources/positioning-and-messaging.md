@@ -1,6 +1,6 @@
 # Positioning & Messaging
 
-> Sources: April Dunford ("Obviously Awesome", "Sales Pitch"), Andy Raskin ("The Greatest Sales Deck I've Ever Seen"), Emily Kramer / MKT1 (messaging hierarchy), Donald Miller ("Building a StoryBrand"), Al Ramadan et al. ("Play Bigger"), Ries & Trout ("Positioning")
+> Sources: April Dunford ("Obviously Awesome", "Sales Pitch"), Andy Raskin ("The Greatest Sales Deck I've Ever Seen"), Emily Kramer / MKT1 (positioning first, then messaging per audience), Donald Miller ("Building a StoryBrand"), Al Ramadan et al. ("Play Bigger"), Ries & Trout ("Positioning")
 
 ## Contents
 
@@ -17,7 +17,7 @@ Positioning is the foundation of everything — pricing, copy, sales, marketing,
 
 ## Dunford's 5-Component Positioning
 
-April Dunford's framework from "Obviously Awesome" is the current standard for B2B positioning. Work through the components in this order:
+April Dunford's framework from "Obviously Awesome" has five components. The 2026 second edition also cuts the first edition's ten steps to five, one per component. Work through them in this order:
 
 ### Step 1: Competitive Alternatives
 
@@ -39,7 +39,7 @@ PASS:
 Competitive alternatives:
 1. Manual code review for accessibility (current default — time-consuming, inconsistent)
 2. axe-core + eslint-plugin-jsx-a11y (catches some issues, misses most WCAG criteria)
-3. External accessibility audit firm ($5-20k per audit, point-in-time, not continuous)
+3. External accessibility audit firm ([price from real quotes], point-in-time, not continuous)
 4. Ignoring accessibility until a customer or legal team complains
 ```
 
@@ -68,7 +68,7 @@ Map each attribute to a value that matters to the target customer:
 | All 55 WCAG 2.2 Level A and AA criteria | Review Level A and AA requirements during implementation |
 | Works at coding time | Catch issues before they reach production or audit |
 | Production code examples | Fix issues immediately instead of researching how |
-| Zero dependencies | Install in seconds, no security review needed |
+| Zero dependencies | Install in seconds, no packages added to the build |
 
 ### Step 4: Target Customer Segments
 
@@ -89,7 +89,7 @@ to fix compliance gaps without hiring a dedicated accessibility engineer.
 
 Why they care urgently:
 - Enterprise deals require VPAT/accessibility statement
-- One accessibility lawsuit costs more than years of tooling
+- Lawsuits are common: 3,117 federal website suits in 2025 (Seyfarth)
 - Team is too small for a dedicated a11y role
 ```
 
@@ -105,7 +105,7 @@ The category frames expectations. Choose carefully:
 | "Accessibility compliance platform" | Compete with audit firms, Level Access | Enterprise sales cycle |
 | "AI coding skills for accessibility" | New category | Requires education, but no direct comparison |
 
-The right category makes your unique attributes feel like table-stakes expectations.
+The right category makes your unique value obvious to your target customers.
 
 ## The Positioning Statement
 
@@ -238,7 +238,9 @@ Example:
 
 ## Category Design
 
-From "Play Bigger" — for genuinely novel products that don't fit an existing category:
+From "Play Bigger" — for genuinely novel products that don't fit an existing category.
+
+Default to an existing category, or a slice of one ("CRM for investment banks"). Dunford's [primer](https://www.aprildunford.com/post/a-quickstart-guide-to-positioning) warns that category creators often lose to later entrants, and counted 90% of the previous five years' tech IPOs in existing markets (2021).
 
 ### When to Create a Category
 
@@ -246,7 +248,6 @@ From "Play Bigger" — for genuinely novel products that don't fit an existing c
 |---|---|---|
 | Customers struggle to compare you to existing tools | ✅ They need a new frame | |
 | You're 10x better in a specific dimension | ✅ Define a category around that dimension | |
-| Your biggest competitor is "do nothing" | ✅ The problem needs naming | |
 | There's an established category with clear leaders | | ❌ You'll spend more on education than acquisition |
 | Your differentiation is incremental | | ❌ A new category overpromises |
 
@@ -255,7 +256,7 @@ From "Play Bigger" — for genuinely novel products that don't fit an existing c
 | Rule | Example |
 |---|---|
 | 2-3 words | "Sales Engagement" (Outreach), "Revenue Intelligence" (Gong) |
-| Describes the outcome, not the technology | "Conversational AI" ✅, "NLP Chatbot Platform" ❌ |
+| Describes the outcome, not the technology | "Revenue Intelligence" ✅, "NLP Chatbot Platform" ❌ |
 | Feels inevitable in hindsight | "Cloud Data Warehouse" (Snowflake) |
 
 ## Competitive Positioning Cheat Sheet
@@ -266,7 +267,7 @@ From "Play Bigger" — for genuinely novel products that don't fit an existing c
 | Established category, no clear leader | **Best-in-class**: claim the #1 spot on a dimension that matters | Dunford |
 | No existing category, novel approach | **Category creation**: name and evangelize a new space | Play Bigger |
 | Existing category but different buyer | **Adjacent market**: same tech, different use case | Moore |
-| Premium product in a price-sensitive market | **Subcategory**: "[Category] for [specific segment]" | Dunford |
+| Leader you can't beat head on, but a segment it serves badly | **Subcategory**: "[Category] for [specific segment]" | Dunford |
 
 ## Messaging Testing
 

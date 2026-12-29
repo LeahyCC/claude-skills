@@ -1,6 +1,6 @@
 # Marketing Copy
 
-> Sources: Andy Raskin (strategic narrative), Donald Miller ("Building a StoryBrand"), Emily Kramer / MKT1 (messaging hierarchy), April Dunford ("Sales Pitch"), Copyhackers (conversion copywriting), Amanda Natividad / SparkToro (zero-click content)
+> Sources: Andy Raskin (strategic narrative), Donald Miller ("Building a StoryBrand"), Emily Kramer / MKT1 (messaging per audience), April Dunford ("Sales Pitch"), Amanda Natividad / SparkToro (zero-click content)
 
 ## Contents
 
@@ -33,8 +33,8 @@ Best for: landing pages, longer content, products that need education.
 
 ```
 Attention: 95.9% of the top million home pages had detectable WCAG failures in the 2026 WebAIM Million (automated checks on home pages only).
-Interest:  The usual fix — hire an auditor, get a report, spend 6 months
-           remediating — costs $10-50k and is outdated the day after.
+Interest:  The usual fix — hire an auditor, get a report, spend [months]
+           remediating — costs [real quote] and is outdated by the next release.
 Desire:    What if every component was accessible from the first commit?
            No retrofitting, no audits, no surprises.
 Action:    Install the WCAG skill → npx skills add LeahyCC/claude-skills@wcag-accessibility
@@ -53,6 +53,8 @@ Bridge: "We installed the WCAG accessibility skill and rewrote components
          using the FAIL→PASS patterns."
 ```
 
+This story is made up to show the shape. Publish only a real customer's words and numbers, with their permission. The FTC bans testimonials from people who don't exist or never used the product ([16 CFR 465.2](https://www.ecfr.gov/current/title-16/section-465.2)).
+
 ### Framework Selection
 
 | Situation | Framework | Why |
@@ -68,7 +70,7 @@ Bridge: "We installed the WCAG accessibility skill and rewrote components
 
 ### Hero Section
 
-The hero has 5 seconds to communicate: what is this, who is it for, why should I care?
+The hero has a few seconds to communicate: what is this, who is it for, why should I care?
 
 FAIL — clever but unclear:
 ```
@@ -178,13 +180,16 @@ CTA: [Verb] + [object] (specific action, not "Learn more")
 
 ### Email Copy Rules
 
+The first four are rules of thumb, unsourced. Test them on your own list. The last two are requirements.
+
 | Rule | Why | Example |
 |---|---|---|
 | Subject line < 50 characters | Mobile truncation | "Your first WCAG audit in 60 seconds" |
 | One CTA per email | Clarity | Don't link to 5 different things |
 | Plain text > heavy HTML | Deliverability and trust | Simple formatting, no heavy images |
 | From a person, not a brand | Higher open rates | "From: Sarah at [Product]" not "From: [Product] Team" |
-| Unsubscribe is fine | Legal requirement + list hygiene | Don't hide it. Disengaged subscribers hurt deliverability |
+| Unsubscribe is fine | US law ([CAN-SPAM](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)), B2B included: a working opt-out honored within 10 business days, and your postal address | Don't hide it. Unwanted mail gets marked as spam |
+| One-click unsubscribe header on marketing mail | [Gmail](https://support.google.com/a/answer/81126) requires it above 5,000 messages a day to Gmail accounts. [Yahoo](https://senders.yahooinc.com/best-practices/) wants it too, and opt-outs honored within 2 days | `List-Unsubscribe-Post: List-Unsubscribe=One-Click` plus a `List-Unsubscribe` URL, SPF, DKIM and DMARC. Keep spam reports under 0.3% |
 
 ## Case Studies
 
@@ -231,7 +236,7 @@ or patterns? Include screenshots or code if relevant.]
 | Use real numbers | "Significant improvement" is worthless. "3x faster" is credible |
 | Include the customer's voice | Direct quotes > your paraphrase |
 | Show the before state | Contrast makes the after state more impressive |
-| Get approval before publishing | Legal requirement. Send draft for review |
+| Get approval before publishing | It's their name and their words. Send draft for review, keep the yes in writing |
 
 ## Changelog / "What's New"
 
@@ -279,6 +284,8 @@ Also improved:
 
 ### Platform-Specific Patterns
 
+Lengths are rules of thumb, unsourced.
+
 | Platform | Length | Tone | Best Formats |
 |---|---|---|---|
 | **Twitter/X** | < 200 chars for engagement | Direct, opinionated, concise | Hot takes, thread hooks, before/after |
@@ -287,7 +294,7 @@ Also improved:
 
 ### Zero-Click Content (Natividad)
 
-In 2024-2026, platforms suppress outbound links. Create content that delivers full value in the post:
+Platforms have tended to favor posts that keep people on the platform, and many readers won't click anyway ([SparkToro, 2022](https://sparktoro.com/blog/zero-click-content-the-counterintuitive-way-to-succeed-in-a-platform-native-world/)). How each one treats links changes, so test it on your own account. Create content that delivers full value in the post:
 
 FAIL:
 ```
@@ -298,7 +305,7 @@ PASS:
 ```
 "95.9% of the top million home pages had detectable WCAG failures in the 2026 WebAIM Million (automated checks on home pages only).
 
-The 3 criteria most teams miss:
+3 newer WCAG 2.2 criteria to check today:
 1. Focus Not Obscured (2.4.11) — sticky headers hide focused elements
 2. Dragging Movements (2.5.7) — drag-only reorder with no keyboard alternative
 3. Accessible Auth (3.3.8) — blocking paste in password fields
