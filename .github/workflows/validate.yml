@@ -70,6 +70,7 @@ jobs:
     name: TypeScript samples
     runs-on: ubuntu-latest
     env:
+      # For the gotchas step. The typescript-safety step sets its own list.
       TS_VERSIONS: 7.0.2 6.0.3
     steps:
       - uses: actions/checkout@v7

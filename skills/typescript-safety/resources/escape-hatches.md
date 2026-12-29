@@ -117,21 +117,21 @@ async function startPlugin(name: string): Promise<void> {
 }
 ```
 
-PASS. Store the module as `unknown` and check the shape you need:
+PASS. Store the module as `unknown` and check the shape with a predicate that names the call signature. `typeof mod.start === 'function'` on its own narrows to `Function`, which takes any arguments and returns `any`:
 
 ```ts
+interface Plugin {
+  start: () => void
+}
+
+function isPlugin(mod: unknown): mod is Plugin {
+  return typeof mod === 'object' && mod !== null && 'start' in mod && typeof mod.start === 'function'
+}
+
 async function startPlugin(name: string): Promise<void> {
   const mod: unknown = await import(`./plugins/${name}.js`)
-  if (
-    typeof mod === 'object' &&
-    mod !== null &&
-    'start' in mod &&
-    typeof mod.start === 'function'
-  ) {
-    mod.start()
-    return
-  }
-  throw new Error(`Plugin ${name} has no start function`)
+  if (!isPlugin(mod)) throw new Error(`Plugin ${name} has no start function`)
+  mod.start()
 }
 ```
 
@@ -195,7 +195,7 @@ function lookup(key: string): number {
 }
 ```
 
-PASS. One read, one check, or use the TS 6.0 `esnext` upsert methods (`getOrInsert` and `getOrInsertComputed`) to initialize a missing entry:
+PASS. One read, one check, or use the TS 6.0 `esnext` upsert methods (`getOrInsert` and `getOrInsertComputed`) to initialize a missing entry. The types do not mean the runtime has them: Node 24 throws `getOrInsert is not a function`, Node 26 runs them:
 
 ```ts
 const cache = new Map<string, number>()
@@ -234,9 +234,11 @@ Always write the reason after the directive. typescript-eslint's `ban-ts-comment
 ## Finding them
 
 ```bash
-# Every hatch, for a review. Works with the grep shipped on macOS.
-find src \( -name '*.ts' -o -name '*.tsx' \) -print0 \
-  | xargs -0 grep -nE ': any([^A-Za-z0-9_]|$)|as any([^A-Za-z0-9_]|$)|<any>|as unknown as|@ts-ignore|@ts-nocheck|[]A-Za-z0-9_)]!([^=]|$)'
+# Most hatches, for a review. It does not find a plain `as T` or `<T>x`, or a cast split
+# over two lines, and it matches some comments and strings. The lint rules below catch more.
+# POSIX syntax only. Run with GNU and BusyBox grep, not yet with the grep shipped on macOS.
+find src \( -name '*.ts' -o -name '*.tsx' -o -name '*.mts' -o -name '*.cts' \) -print0 \
+  | xargs -0 grep -nE '(^|[]:<,|&=(>[]) *any([^A-Za-z0-9_]|$)|(as|is|extends|keyof|readonly) +any([^A-Za-z0-9_]|$)|as +unknown +as|@ts-(ignore|nocheck|expect-error)|[]A-Za-z0-9_)]!([^=]|$)'
 ```
 
 The lint rules that report them as you write are in [linting.md](./linting.md): `no-explicit-any`, the five `no-unsafe-*` rules in `recommendedTypeChecked` (`argument`, `assignment`, `call`, `member-access`, `return`), `no-non-null-assertion` once you use `strictTypeChecked`, `no-unsafe-type-assertion` if you turn it on, and `ban-ts-comment`.

@@ -97,7 +97,7 @@
         "web-development"
       ],
       "metadata": {
-        "verified_against": "TypeScript release notes 3.7 to 7.1 beta, the TSConfig reference and Handbook, typescript-eslint.io, and the Node.js TypeScript docs. Every sample type-checked on TS 7.0.2 and 6.0.3. Scoped in skills/typescript-safety/SOURCES.md (checked 2026-10-23).",
+        "verified_against": "TypeScript release notes 3.7 to 7.1, the TSConfig reference and Handbook, typescript-eslint.io, and the Node.js TypeScript docs. Every sample type-checked on TS 7.1.2, 7.0.2 and 6.0.3. Scoped in skills/typescript-safety/SOURCES.md (checked 2026-12-29).",
         "resource_files": 9,
         "install": "npx skills add LeahyCC/claude-skills@typescript-safety"
       }
