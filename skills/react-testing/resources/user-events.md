@@ -61,6 +61,8 @@ Calling `userEvent.click(el)` on the default export still works. It runs `setup(
 
 A missing `await` is the most common user-event bug. The assertion runs before the events finish, and the test either fails at random or passes before the handler ran. The typed lint rule `@typescript-eslint/no-floating-promises` catches it.
 
+On TypeScript 7, typescript-eslint needs [TypeScript 6 installed as `typescript`](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60), with 7 under an alias. Oxlint's `typescript/no-floating-promises` runs on 7, but silently reports nothing without `--type-aware` or `options.typeAware: true` in the root config.
+
 ## Forms: type, select, submit
 
 ```tsx test
