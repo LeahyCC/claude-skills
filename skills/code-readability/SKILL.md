@@ -55,7 +55,7 @@ want a machine to catch it ──> linting.md
 | Symptom | Usual cause | Read |
 | --- | --- | --- |
 | `performance.now() + 180_000` — 180 thousand what? | A duration with no unit and no name | [magic-numbers.md](./resources/magic-numbers.md) |
-| `setTimeout(fn, 86400000)` runs daily, nobody dares change it | Milliseconds computed in someone's head once | [magic-numbers.md](./resources/magic-numbers.md) |
+| `setInterval(fn, 86400000)` runs daily, nobody dares change it | Milliseconds computed in someone's head once | [magic-numbers.md](./resources/magic-numbers.md) |
 | `if (status === 3)` in three files, meaning drifts | A status code never became a named constant or union | [magic-strings.md](./resources/magic-strings.md) |
 | `render(true, false, true)` at the call site | Boolean flag arguments; the booleans carry no meaning | [magic-strings.md](./resources/magic-strings.md) |
 | `const d = 5000` then `setTimeout(fn, d)` | Abbreviation dropped the unit the reader needed | [naming.md](./resources/naming.md) |

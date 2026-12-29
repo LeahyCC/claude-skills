@@ -24,7 +24,7 @@ FAIL. Three readers, three guesses — seconds, frames, retries?
 
 ```ts
 const deadline = performance.now() + 180_000
-if (retries > 5) await sleep(250)
+if (retries < 5) await sleep(250)
 if (score >= 0.85) promote()
 ```
 
@@ -36,7 +36,7 @@ const deadline = performance.now() + SESSION_TIMEOUT_MS
 
 const MAX_RETRIES = 5
 const RETRY_DELAY_MS = 250
-if (retries > MAX_RETRIES) await sleep(RETRY_DELAY_MS)
+if (retries < MAX_RETRIES) await sleep(RETRY_DELAY_MS)
 
 const PROMOTION_THRESHOLD = 0.85 // set by the ranking team, see RANKING.md
 if (score >= PROMOTION_THRESHOLD) promote()
@@ -49,7 +49,7 @@ Name the literal when it carries any of these and the context does not already l
 | Carries | Examples of bare literals to name |
 | --- | --- |
 | Time | `180_000`, `86400000`, `setTimeout(fn, 300)`, TTLs, poll intervals, animation durations |
-| Retries and attempts | `> 5`, backoff bases and caps |
+| Retries and attempts | `< 5`, backoff bases and caps |
 | Thresholds and limits | `>= 0.85`, max file size, page size, rate limits, quota |
 | Money and rates | `0.07` tax, `1.5` multiplier, prices in cents |
 | Sizes and counts from a spec | `4096` buffer, `65536`, protocol field widths |
