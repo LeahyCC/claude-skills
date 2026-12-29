@@ -42,7 +42,7 @@ Never cut: steps the reader must follow, warnings that stop lost work, the one w
 
 | Script | Does |
 | --- | --- |
-| [check-trim.mjs](./scripts/check-trim.mjs) | Compares a doc before and after a trim. Fails on a number, code or outside link the original did not have, or a link that now goes somewhere else, and lists what was cut. Node built-ins only. |
+| [check-trim.mjs](./scripts/check-trim.mjs) | Compares a doc before and after a trim. Fails on a number, code or outside link the original did not have, or a link that now goes somewhere else, and lists what was cut. A net with holes, not proof that a trim is safe. Node built-ins only. |
 
 ## Verified against
 

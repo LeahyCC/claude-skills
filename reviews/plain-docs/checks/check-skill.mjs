@@ -48,7 +48,7 @@ const cases = [
   ['link replaces a repeat', 'Install it by hand with care.\n', 'See [install](./install.md).\n', 0, 'new link inside the docs'],
   ['lost warning', 'Never run this on production. It is fast.\n', 'It is fast.\n', 0, 'cut or reworded: Never run this on production.'],
   // Trims that change a fact. An earlier version gave no FAIL and no LOOK for
-  // any of them, except the last, a file it misread.
+  // any of them, except the UTF-16 file, which it misread.
   ['unit in words', 'Send 100 requests per second.\n', 'Send 100 requests per minute.\n', 0, 'LOOK  words the original does not use: minute'],
   ['weeks to months', 'Keys last 3 weeks.\n', 'Keys last 3 months.\n', 1, 'new or changed number: 3mo'],
   ['hyphen before the unit', 'Set a 5-minute timeout.\n', 'Set a 5-hour timeout.\n', 1, 'new or changed number: 5h'],
@@ -80,17 +80,36 @@ const cases = [
   ['quoted code', 'Run:\n\n> ~~~js\n> start(a)\n> ~~~\n', 'Run:\n\n> ~~~js\n> start(b)\n> ~~~\n', 1, 'new or changed code block: start(b)'],
   ['code in a fence never closed', 'Run:\n\n~~~js\nstart(a)\n', 'Run:\n\n~~~js\nstart(b)\n', 1, 'new or changed code block: start(b)'],
   ['UTF-16 from Windows PowerShell', Buffer.from('\uFEFFWait 30 seconds. Never stop it.\n', 'utf16le'), 'Wait 30 s.\n', 0, 'cut or reworded: Never stop it.'],
+  ['number in underscores', 'Wait _5 minutes_ here.\n', 'Wait _9 minutes_ here.\n', 1, 'new or changed number: 9min'],
+  ['number in double underscores', 'Up to __5 GB__ here.\n', 'Up to __8 GB__ here.\n', 1, 'new or changed number: 8GB'],
+  ['number in a footnote', 'Go.[^1]\n\n[^1]: Wait 5 minutes.\n', 'Go.[^1]\n\n[^1]: Wait 9 minutes.\n', 1, 'new or changed number: 9min'],
+  ['number in a link title', 'See [x](./x.md "5 GB cap").\n', 'See [x](./x.md "8 GB cap").\n', 1, 'new or changed number: 8GB'],
+  ['number that starts a wrapped line', 'Wait up to\n30. Then stop.\n', 'Wait up to\n60. Then stop.\n', 1, 'new or changed number: 60'],
+  ['power', 'About 10² rows.\n', 'About 10³ rows.\n', 1, 'new or changed number: 103'],
+  ['fraction sign', 'Use ½ of it.\n', 'Use ¼ of it.\n', 1, 'new or changed number: 4'],
+  ['version cut short', 'Use Python3.12 here.\n', 'Use Python3 here.\n', 1, 'name with a number in it: Python3'],
+  ['name cut short', 'Use utf8mb4 here.\n', 'Use utf8 here.\n', 1, 'name with a number in it: utf8'],
+  ['name swapped for one used elsewhere', 'Use Python3. Not Python2.\n', 'Use Python2. Not Python2.\n', 0, 'name used more often than before: Python2 (1 -> 2)'],
+  ['label title', 'See [a].\n\n[a]: ./a.md "5 GB cap"\n', 'See [a].\n\n[a]: ./a.md "8 GB cap"\n', 1, 'new or changed number: 8GB'],
+  ['shortcut links trade places', '[install], [api].\n\n[install]: ./i.md\n[api]: ./a.md\n', '[install], [api].\n\n[install]: ./a.md\n[api]: ./i.md\n', 1, 'link "install" now goes to ./a.md'],
+  ['warning in an admonition cut', '!!! warning\n    Be careful.\n\n    Never delete the disk.\n\nBye.\n', '!!! warning\n    Be careful.\n\nBye.\n', 0, 'LOOK  limit or warning cut or reworded: Never delete the disk.'],
+  ['neither dropped', 'Neither works.\n', 'Works.\n', 0, 'cut or reworded: Neither works.'],
+  ['rarely dropped', 'It rarely fails.\n', 'It fails.\n', 0, 'cut or reworded: It rarely fails.'],
 
   // Trims that keep the fact and only spell it another way.
   ['words to digits', 'Waits thirty seconds, then one minute, twice.\n', 'Waits 30 s, then 1 min, 2 times.\n', 0, 'No new numbers'],
   ['big number in words', 'It holds 1 million rows and 10k keys.\n', 'It holds 1,000,000 rows and 10,000 keys.\n', 0, 'No new numbers'],
   ['indented code now fenced', 'Install:\n\n    npm install foo\n', '~~~sh\nnpm install foo\n~~~\n', 0, 'No new numbers'],
   ['code moved out of a list', '1. Run:\n\n   ~~~sh\n   up\n   ~~~\n', 'Run:\n\n~~~sh\nup\n~~~\n', 0, 'No new numbers'],
+  ['PM in small letters', 'At 5 PM daily.\n', 'At 5 pm daily.\n', 0, QUIET],
+  ['both micro signs', 'Takes 5 µs.\n', 'Takes 5 μs.\n', 0, 'No new numbers'],
   ['nested list text is not code', '- Top.\n\n    - Deep.\n\n    More on it.\n', '- Deep.\n', 0, 'No new numbers'],
 
   // What the script says it cannot see. If one of these starts to be caught,
-  // take it off the list in the script and in SKILL.md.
+  // take it off the list in the script.
   ['LIMIT: same words, other order', 'The worker calls the server.\n', 'The server calls the worker.\n', 0, QUIET],
+  ['LIMIT: front of a hyphenated word', 'The call is non-blocking.\n', 'The call is blocking.\n', 0, QUIET],
+  ['LIMIT: same link text', '[here](./a.md), [here](./b.md)\n', '[here](./b.md), [here](./a.md)\n', 0, QUIET],
   ['LIMIT: steps in a new order', '1. Drain it.\n2. Stop it.\n', '1. Stop it.\n2. Drain it.\n', 0, QUIET],
 
   ['empty original', '', 'Hello.\n', 2, 'nothing to compare'],

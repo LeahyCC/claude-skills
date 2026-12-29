@@ -8,38 +8,47 @@
 // FAIL  a number, code block, inline code or outside link the original lacks, or
 //       a link whose text now goes somewhere else
 // LOOK  something a person should read: a new picture, a new link inside the
-//       docs, a number used more often, two facts in the other order, fewer
+//       docs, a number or name used more often, two facts in the other order, fewer
 //       numbered steps, a limit or warning that was cut, added or reworded,
 //       words the original lacks
 // GONE  a number, code block or link that was cut, for the trim report
 //
 // Exit 0 when nothing fails, 1 when something does, 2 when it cannot run.
-// It compares text, so these get past it: steps in a new order, the same words
-// in another order ("A calls B" to "B calls A"), and a warning reworded in one
-// place that still stands word for word in another. A number changed to the
-// word "one" is only listed as GONE.
+//
+// It is a net with holes, not proof that a trim is safe. Read both versions too.
+// Holes we know of:
+// - steps in a new order, or the same words in another order ("A calls B")
+// - a word dropped from a sentence with no limit word in it, or the front of a
+//   hyphenated one ("non-blocking" to "blocking")
+// - a warning reworded in one place that stands word for word in another
+// - two links with the same text ("here") that trade targets
+// - a number changed to the word "one", or to a number the doc already has when
+//   another use of that one was cut: the old number is only listed as GONE
+// - a number that starts a line inside a list, which reads as a step number
 
 import { readFileSync } from 'node:fs'
 
 const QUOTE = /^[ \t]*(?:>[ \t]?)+/
-const LIST_ITEM = /^ {0,3}(?:[-*+]|\d+[.)])[ \t]/
+const BULLET = /^ {0,3}[-*+][ \t]/
+const STEP = /^([ \t]*)\d+[.)][ \t]/
+const LINK_LABEL = /^[ \t]*\[(?!\^)([^\]]+)\]:[ \t]*<?([^\s>]+)>?[ \t]*(["'(].*)?$/gm
 const FENCE = /^([ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?)(`{3,}|~{3,})([^`]*)$/
 const INDENT = /^(?: {4}|\t)/
 const PICTURE_LANGS = new Set(['', 'text', 'txt', 'ascii', 'mermaid'])
 
 const UNITS = {
-  nanoseconds: 'ns', nanosecond: 'ns', microseconds: 'µs', microsecond: 'µs', milliseconds: 'ms', millisecond: 'ms',
+  nanoseconds: 'ns', nanosecond: 'ns', microseconds: 'μs', microsecond: 'μs', milliseconds: 'ms', millisecond: 'ms',
   seconds: 's', second: 's', secs: 's', sec: 's', minutes: 'min', minute: 'min', mins: 'min',
   hours: 'h', hour: 'h', hrs: 'h', days: 'd', day: 'd', weeks: 'wk', week: 'wk', months: 'mo', month: 'mo',
-  years: 'yr', year: 'yr', percent: '%', bytes: 'B', byte: 'B',
+  years: 'yr', year: 'yr', percent: '%', am: 'am', pm: 'pm', bytes: 'B', byte: 'B',
   kilobytes: 'KB', megabytes: 'MB', gigabytes: 'GB', terabytes: 'TB',
 }
-const UNIT = `%|${Object.keys(UNITS).join('|')}|ns|µs|ms|s|min|h|d|am|pm|[kmgtp]i?b(?:ps|/s)?|[kmg]?hz|px|rem|em|mm|cm|km|kg|°[cf]`
+const UNIT = `%|${Object.keys(UNITS).join('|')}|ns|μs|ms|s|min|h|d|[kmgtp]i?b(?:ps|/s)?|[kmg]?hz|px|rem|em|mm|cm|km|kg|°[cf]`
 // The lookbehind skips digits inside a word, such as the 8 in "utf8". NAME finds those.
 const NUMBER = new RegExp(
   '(?<!\\w|\\d\\.)[-−]?[$€£]?v?(?:\\.\\d+|(?:\\d{1,3}(?:,\\d{3})+(?!\\d)|\\d[\\d_]*)(?:[.:/-]\\d+)*)' +
     '(?:-(?:alpha|beta|rc|pre|preview|next|canary|dev)(?:[.-]?\\d+)*)?' +
-    `(?:[\\s-]?(?:${UNIT})(?!\\w)|[a-zµ°]\\w*)?`,
+    `(?:[\\s-]?(?:${UNIT})(?!\\w)|[a-zμ°]\\w*)?`,
   'gi',
 )
 const NAME = /(?<![\w-])(?!v\d)[a-z][a-z_-]*\d+(?:[.-]?\w+)*/gi
@@ -50,7 +59,7 @@ const TIMES = { hundred: 100, k: 1e3, thousand: 1e3, m: 1e6, million: 1e6, b: 1e
 const BIG = 'hundred|thousand|million|billion'
 
 const LIMIT =
-  /\b(must|never|not|\w+n't|cannot|no|none|without|only|unless|except|until|avoid|should|may|might|required|optional|warning|caution|under|over|at least|at most|up to|(?:less|more|fewer) than|minimum|maximum)\b|[<>≤≥]|\d\+/i
+  /\b(must|never|not|\w+n't|cannot|no|none|without|only|unless|except|until|avoid|neither|nor|rarely|should|may|might|required|optional|warning|caution|under|over|at least|at most|up to|(?:less|more|fewer) than|minimum|maximum)\b|[<>≤≥]|\d\+/i
 
 // "three times", "3 times", "10k" and "10,000" are one fact in two spellings, so
 // both sides are put into digits first. A lone "one" stays a word: it is too
@@ -73,7 +82,7 @@ function spellInDigits(prose) {
 
 function normaliseNumber(raw) {
   const compact = raw.replace(/[,\s_]/g, '').replace('−', '-').replace(/(\d)-(?=[a-z]+$)/i, '$1')
-  return compact.replace(/[a-zµ]+$/i, (unit) => UNITS[unit.toLowerCase()] ?? unit)
+  return compact.replace(/[a-zμ]+$/i, (unit) => UNITS[unit.toLowerCase()] ?? unit)
 }
 
 function countBy(items) {
@@ -90,6 +99,7 @@ function splitCode(doc) {
   let indented = null
   let inList = false
   let afterBlank = true
+  let steps = 0
   for (const raw of doc.split('\n')) {
     if (fence?.quoted && !QUOTE.test(raw)) fence = null
     if (fence) {
@@ -128,22 +138,28 @@ function splitCode(doc) {
       continue
     }
     indented = null
-    inList = LIST_ITEM.test(line) || (inList && (!afterBlank || /^\s/.test(line)))
+    // Inside a paragraph only "1." starts a list. "up to\n30. Then" is a number.
+    const isStep = STEP.test(line) && (afterBlank || inList || /^\s*1[.)]/.test(line))
+    if (isStep) steps++
+    inList = isStep || BULLET.test(line) || (inList && (!afterBlank || /^\s/.test(line)))
     afterBlank = false
-    prose.push(line)
+    // A list that lost a step is renumbered, which is not a changed fact.
+    prose.push(isStep ? line.replace(STEP, '$1- ') : line)
   }
   return {
     blocks: blocks.map(({ lang, lines }) => ({ lang, body: lines.map((l) => l.trimEnd()).join('\n').trimEnd() })),
     prose: prose.join('\n'),
+    steps,
   }
 }
 
 function readLinks(prose) {
-  const labels = new Map([...prose.matchAll(/^[ \t]*\[([^\]]+)\]:\s*<?([^\s>]+)/gm)].map((m) => [m[1].toLowerCase(), m[2]]))
-  const bare = prose.replace(/\]\([^)]*\)/g, ']').replace(/^[ \t]*\[[^\]]+\]:.*$/gm, '')
+  const labels = new Map([...prose.matchAll(LINK_LABEL)].map((m) => [m[1].toLowerCase(), m[2]]))
+  const body = prose.replace(LINK_LABEL, '')
+  const bare = body.replace(/\]\([^)]*\)/g, ']')
   return [
     ...[...prose.matchAll(/(?:\[([^[\]]*))?\]\(\s*<?([^)\s>]+)/g)].map((m) => ({ text: m[1], url: m[2] })),
-    ...[...prose.matchAll(/\[([^[\]]+)\]\[([^\]]*)\]/g)].map((m) => ({ text: m[1], url: labels.get((m[2] || m[1]).toLowerCase()) })),
+    ...[...body.matchAll(/\[([^[\]]+)\](?:\[([^\]]*)\]|(?![[(]))/g)].map((m) => ({ text: m[1], url: labels.get((m[2] || m[1]).toLowerCase()) })),
     ...[...labels.values()].map((url) => ({ url })),
     ...[...bare.matchAll(/https?:\/\/[^\s<>)\]"']+/g)].map((m) => ({ url: m[0].replace(/[.,;:!?*_]+$/, '') })),
   ]
@@ -160,14 +176,15 @@ function read(text) {
   const prose = code.prose
     .replace(/(`+)(.+?)\1/g, ' ')
     .replace(/’/g, "'")
-    .replace(/\]\([^)]*\)/g, ']')
-    .replace(/^[ \t]*\[[^\]]+\]:.*$/gm, '')
+    .replace(/(?<!\w)_+|_+(?!\w)/g, '')
+    // A link title is text the reader sees, so it stays: [text](url "title").
+    .replace(/\]\(\s*[^)\s]*([^)]*)\)/g, ']$1')
+    .replace(LINK_LABEL, '$3')
     .replace(/\]\[[^\]]*\]/g, ']')
     .replace(/<?https?:\/\/[^\s)>\]]+>?/g, ' ')
-    // A list that lost a step is renumbered, which is not a changed fact.
-    .replace(/^([ \t]*)\d+[.)][ \t]/gm, '$1- ')
 
-  const digits = spellInDigits(prose)
+  // NFKC turns "½", "10²" and both micro signs into plain characters.
+  const digits = spellInDigits(prose.normalize('NFKC'))
   return {
     doc,
     blocks: code.blocks,
@@ -176,8 +193,8 @@ function read(text) {
     prose,
     sentences: prose.split(/(?<=[.!?])\s+|\n{2,}|\n(?=[ \t]*(?:[-*+|]|#+ ))/).map(flat).filter(Boolean),
     numbers: [...digits.matchAll(NUMBER)].map((m) => normaliseNumber(m[0])),
-    names: new Set([...prose.matchAll(NAME)].map((m) => m[0])),
-    steps: code.prose.match(/^[ \t]*\d+[.)][ \t]/gm)?.length ?? 0,
+    names: [...prose.matchAll(NAME)].map((m) => m[0]),
+    steps: code.steps,
     vocabulary: wordSet(digits.replace(NUMBER, ' ')),
     words: prose.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length,
   }
@@ -193,7 +210,7 @@ const wordSet = (s) => new Set(s.toLowerCase().replace(/’/g, "'").match(/(?<![
 const hasToken = (text, token) => new RegExp(`(?<![\\w-])${escape(token)}(?![\\w-])`).test(text)
 // "Python 3", "Python-3" and "Python3" are the same name.
 const hasName = (text, name) =>
-  new RegExp(`${[...name.replace(/[_-]/g, '')].map(escape).join('[\\s_-]*')}(?!\\d)`, 'i').test(text)
+  new RegExp(`${[...name.replace(/[_-]/g, '')].map(escape).join('[\\s_-]*')}(?!\\w|\\.\\d)`, 'i').test(text)
 
 // Neighbours that always came in the other order before, such as two limits
 // that traded places. Moving a section can cause this too.
@@ -220,7 +237,12 @@ function compare(before, after) {
     else fail.push(`new or changed code block: ${line}`)
   }
   const newBlocks = new Set(after.blocks.map((b) => b.body))
-  for (const { body } of before.blocks) if (!newBlocks.has(body)) gone.push(`code block: ${clip(oneLine(body))}`)
+  for (const { lang, body } of before.blocks) {
+    if (newBlocks.has(body)) continue
+    gone.push(`code block: ${clip(oneLine(body))}`)
+    // Four spaces can also be the text of an admonition or a footnote.
+    if (lang === 'indented' && LIMIT.test(body)) look.push(`limit or warning cut or reworded: ${clip(oneLine(body))}`)
+  }
 
   for (const code of new Set(after.inline)) {
     if (before.inline.includes(code) || hasToken(before.prose, code)) continue
@@ -249,7 +271,12 @@ function compare(before, after) {
     if (had === 0) fail.push(`new or changed number: ${number}`)
     else if (count > had) look.push(`number used more often than before: ${number} (${had} -> ${count})`)
   }
-  for (const name of after.names) if (!hasName(before.doc, name)) fail.push(`new or changed name with a number in it: ${name}`)
+  const oldNames = countBy(before.names)
+  for (const [name, count] of countBy(after.names)) {
+    const had = oldNames.get(name) ?? count
+    if (!hasName(before.doc, name)) fail.push(`new or changed name with a number in it: ${name}`)
+    else if (count > had) look.push(`name used more often than before: ${name} (${had} -> ${count})`)
+  }
   for (const [number] of oldNumbers) if (!newNumbers.has(number)) gone.push(`number: ${number}`)
 
   for (const [then, now] of [
