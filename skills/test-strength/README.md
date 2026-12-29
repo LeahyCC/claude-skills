@@ -33,7 +33,7 @@ Version 0.1.0. 3 resource files.
 
 | Resource | Topics |
 | --- | --- |
-| [mutation-testing.md](./resources/mutation-testing.md) | Table tests, Stryker with Vitest, running one file or a few lines, statuses and the two scores, what to do with a survivor, equivalent mutants, incremental runs, failing a build |
+| [mutation-testing.md](./resources/mutation-testing.md) | Table tests, Stryker with Vitest, running one file or a few lines, statuses and the two scores, survivors that are not real, what to do with a survivor, equivalent mutants, incremental runs, failing a build |
 | [properties.md](./resources/properties.md) | Six kinds of property, fast-check 5 and `await`, inputs that include bad values, replaying a failure, fixing the seed under Stryker |
 | [steps.md](./resources/steps.md) | A spec per step, visiting every state without a library, random steps, why "always true" rules miss bugs, what a pass proves |
 
