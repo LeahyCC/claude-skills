@@ -27,7 +27,7 @@ Keep the async layer thin. Fetch in the page, pass plain data down, and put the 
 
 ## Async Server Components
 
-The [Next.js Vitest guide](https://nextjs.org/docs/app/guides/testing/vitest) says Vitest does not support `async` Server Components and recommends E2E tests for them. With React 19.3 and RTL 16, rendering one as JSX inside `Suspense` does not throw and does not fail the test. React only logs two `console.error` lines (`is an async Client Component` and `A component suspended inside an act scope`), which are easy to miss in a long run. The fallback stays on screen, so a `findBy` for the real content times out with no hint why:
+The [Next.js Vitest guide](https://nextjs.org/docs/app/guides/testing/vitest) says Vitest does not support `async` Server Components and recommends E2E tests for them. With React 19.3 and RTL 16, rendering one as JSX inside `Suspense` does not throw and does not fail the test. React only logs `console.error` lines (`is an async Client Component`, `A component suspended inside an act scope`), which are easy to miss in a long run. The fallback stays on screen, so a `findBy` for the real content times out with no hint why:
 
 ```tsx
 // FAIL: stuck on "Loading" forever, no thrown error
@@ -77,7 +77,7 @@ test('renders the orders the page loaded', async () => {
 Limits of that workaround:
 
 - An async component **nested** below the awaited one still hangs on its `Suspense` fallback.
-- `cookies()`, `headers()`, and `'use cache'` need the Next.js request context. They throw in Vitest unless mocked.
+- `cookies()` and `headers()` need the Next.js request context, and `cacheLife()` and `cacheTag()` need its cache config. They throw in Vitest unless mocked. `'use cache'` alone does not throw: Vitest does not compile it, so the function runs uncached and the test says nothing about caching.
 - `import 'server-only'` throws on import outside a server bundle. Alias it to an empty module in `vitest.config.ts` (`resolve.alias`) for tests that import server files.
 
 Treat it as a quick check for the page's own mapping from data to markup. Use Playwright for the page as users get it.

@@ -24,6 +24,7 @@ npm install -D vitest @vitejs/plugin-react jsdom @testing-library/react @testing
 - jest-dom 8 supports Vitest 5 and later only. On Vitest 4 or earlier, stay on jest-dom 7 and upgrade the two together.
 - Vitest 5 needs Node 22 and Vite 6.4 or later. jsdom 31 needs Node 22.22.2, 24.15, or 26 and later.
 - `@vitejs/plugin-react` 6 needs Vite 8. On Vite 6 or 7, use `@vitejs/plugin-react` 5.
+- npm 10, which ships with Node 22, crashes on `npm install` (`Cannot read properties of null (reading 'edgesOut')`) when `vitest` resolves to a release older than the newest, Vitest 4 included. npm 11 and later install it.
 
 ## vitest.config.ts
 
@@ -42,7 +43,7 @@ export default defineConfig({
 ```
 
 - `restoreMocks: true` restores every `vi.spyOn` before each test, so a spy on `console.error` or `Date.now` in one test cannot leak into the next.
-- Next.js projects add `vite-tsconfig-paths` to the plugins so `@/` imports resolve, as in the [Next.js Vitest guide](https://nextjs.org/docs/app/guides/testing/vitest).
+- Next.js projects add `vite-tsconfig-paths` to the plugins so `@/` imports resolve, as in the [Next.js Vitest guide](https://nextjs.org/docs/app/guides/testing/vitest). On Vite 8, `resolve: { tsconfigPaths: true }` does the same without the plugin, and Vite prints a notice telling you to switch.
 - Per-file environments: a `// @vitest-environment node` comment at the top of a server-only test file skips the DOM cost.
 
 ## The setup file and cleanup
@@ -53,12 +54,17 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
 
+// Without this, React never prints its act warnings under `globals: false`.
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+
 afterEach(() => {
   cleanup()
 })
 ```
 
 RTL unmounts rendered trees after each test only when a global `afterEach` exists. Vitest's `globals` option defaults to `false`, so with a default config **no cleanup runs**: every `render` adds to the same `document.body`, and the second test in a file finds two of everything (`Found multiple elements with the role "button"`). Either call `cleanup` as above or set `globals: true`. The explicit call works either way.
+
+The same missing globals leave `IS_REACT_ACT_ENVIRONMENT` unset, which silences React's `act` warnings. `globals: true` sets it through RTL. The line above sets it without globals. See [async.md](./async.md#act-warnings).
 
 `@testing-library/jest-dom/vitest` adds the matchers to Vitest's `expect` and their types. Keep the setup file as `.ts` and inside `tsconfig.json` `include` so the editor sees the types.
 
@@ -68,7 +74,7 @@ RTL unmounts rendered trees after each test only when a global `afterEach` exist
 | --- | --- | --- |
 | `environment: 'jsdom'` | The default for RTL. Widest API coverage of the simulated DOMs. | No layout, no real CSS, missing browser APIs (next section). |
 | `environment: 'happy-dom'` | Faster startup on large suites. | Less complete than jsdom. Run the suite on both before switching. |
-| Vitest browser mode with `vitest-browser-react` | Layout, real CSS, focus, pointer events, canvas, `IntersectionObserver`. | Slower. `render` is `async` (`await render(...)`), assertions use `await expect.element(locator)`, and events come from `userEvent` in `vitest/browser`, which drives the real browser. Do not mix in `@testing-library/user-event` there: it simulates events. |
+| Vitest browser mode with `vitest-browser-react` | Layout, real CSS, focus, pointer events, canvas, `IntersectionObserver`. | Slower. `render` is `async` (`await render(...)`), assertions use `await expect.element(locator)`, and events come from `userEvent` in `vitest/browser`, which drives the real browser. Do not mix in `@testing-library/user-event` there: it simulates events. Text must match in full there: use `toMatchTextContent`, not `toHaveTextContent`, for part of the text or a regex, and `getByText` is exact. |
 
 Most component suites stay on jsdom and move the few tests that need layout or real CSS to a browser-mode project (Vitest `projects`) or to Playwright.
 
@@ -98,33 +104,36 @@ test('jsdom gaps', () => {
 
 `window.matchMedia` is not in that list: jsdom 31.1 added it. On jsdom 31.0 or earlier it is missing, and a component that calls it crashes with `window.matchMedia is not a function`. jsdom's version answers from a 1024 by 768 window, so `(min-width: 500px)` matches and `(prefers-color-scheme: dark)` does not. Stub it when a test needs a different answer, or on an older jsdom.
 
-Components that call the missing APIs crash with `TypeError: ... is not a function` before any assertion. Stub only what the component under test uses, in the setup file or the test:
+Components that call the missing APIs crash with `TypeError: ... is not a function`, or `ReferenceError: ResizeObserver is not defined` for the observers, before any assertion. Stub only what the component under test uses, in the setup file or the test:
 
 ```ts
 // vitest.setup.ts: stub only what your components call
 import { vi } from 'vitest'
 
-// Needed on jsdom 31.0 or earlier, or to force `matches`.
-Object.defineProperty(window, 'matchMedia', {
-  writable: true,
-  value: vi.fn((query: string) => ({
-    matches: false,
-    media: query,
-    onchange: null,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-    addListener: vi.fn(),
-    removeListener: vi.fn(),
-    dispatchEvent: vi.fn(),
-  })),
-})
+// Setup files also run for `@vitest-environment node` test files, which have no window.
+if (typeof window !== 'undefined') {
+  // Needed on jsdom 31.0 or earlier, or to force `matches`.
+  Object.defineProperty(window, 'matchMedia', {
+    writable: true,
+    value: vi.fn((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  })
 
-Element.prototype.scrollIntoView = vi.fn()
+  Element.prototype.scrollIntoView = vi.fn()
 
-globalThis.ResizeObserver = class {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
 }
 ```
 

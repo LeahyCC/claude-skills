@@ -62,7 +62,7 @@ test('shows the name once it loads', async () => {
 `waitFor(callback)` runs the callback straight away, then every 50 ms and on every DOM mutation, until it stops throwing or 1000 ms passes.
 
 1. **The callback must throw to retry.** Returning `false` counts as success. Put an `expect` inside.
-2. **One assertion per `waitFor`.** With several, a failure in the first hides whether the rest would pass, and the timeout grows with each. Wait for one signal, then assert the rest outside.
+2. **One assertion per `waitFor`.** With several, a failure in the first hides whether the rest would pass, and one that can never pass retries the whole block until the timeout. Wait for one signal, then assert the rest outside.
 3. **No side effects inside.** The callback may run many times. A click or `fetch` inside it fires again on each retry.
 4. **Not for queries.** `waitFor(() => screen.getByRole(...))` is `findByRole` written the long way.
 5. **No empty callback.** `await waitFor(() => {})` only waits one tick, by luck. Wait for what you need.
@@ -154,7 +154,7 @@ Pass a callback that re-queries (as above), not an element you saved earlier, wh
 
 ## act warnings
 
-Testing Library's `render`, `fireEvent`, user-event calls, `findBy`, and `waitFor` already wrap React's `act`, and RTL sets `IS_REACT_ACT_ENVIRONMENT` for you. If you see `An update to X inside a test was not wrapped in act(...)`, a state update landed after the test stopped watching. Do not silence it with a bare `act`. Find the update:
+Testing Library's `render`, `fireEvent`, user-event calls, `findBy`, and `waitFor` already handle React's `act`. React only warns when `IS_REACT_ACT_ENVIRONMENT` is true, and RTL turns it on for the whole file only when global `beforeAll` and `afterAll` exist. With Vitest's default `globals: false` the warning never prints, so a test that stops watching too early stays quiet. Set the flag in the setup file ([setup.md](./setup.md#the-setup-file-and-cleanup)). If you then see `An update to X inside a test was not wrapped in act(...)`, a state update landed after the test stopped watching. Do not silence it with a bare `act`. Find the update:
 
 | Cause | Fix |
 | --- | --- |
@@ -163,7 +163,7 @@ Testing Library's `render`, `fireEvent`, user-event calls, `findBy`, and `waitFo
 | A missing `await` on a user-event call | Add the `await` |
 | An effect started a fetch the test never waited for | Wait for its result, or give the component a resolved stub |
 
-Import `act` from `react` (React 19) or `@testing-library/react`, which re-exports it. In React 19, `act` is the only export left in `react-dom/test-utils`, and it logs a deprecation warning. Prefer the async form, `await act(async () => ...)`: React's docs say the sync form will be deprecated.
+Import `act` from `@testing-library/react`, as its docs recommend. It wraps React's and turns the flag on around the call. `act` from `react` (React 19) logs `The current testing environment is not configured to support act(...)` when the flag is not set. In React 19, `act` is the only export left in `react-dom/test-utils`, and it logs a deprecation warning. Prefer the async form, `await act(async () => ...)`: React's docs say the sync form will be deprecated.
 
 ## Fake timers in Vitest
 

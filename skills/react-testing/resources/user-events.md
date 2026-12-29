@@ -14,7 +14,7 @@ How to click, type, tab, and upload the way a person does. Covers `@testing-libr
 
 ## user-event versus fireEvent
 
-`fireEvent.click(button)` dispatches one `click` event. A real click is a sequence: pointer move, `pointerdown`, `mousedown`, focus change, `pointerup`, `mouseup`, `click`. `user.click(button)` runs that sequence and skips it the way a browser would when the element is disabled or has `pointer-events: none`.
+`fireEvent.click(button)` dispatches one `click` event. A real click is a sequence: pointer move, `pointerdown`, `mousedown`, focus change, `pointerup`, `mouseup`, `click`. `user.click(button)` runs that sequence. A disabled button's click handler does not run, and the call rejects when the element has `pointer-events: none`.
 
 | Use | For |
 | --- | --- |
@@ -66,13 +66,13 @@ A missing `await` is the most common user-event bug. The assertion runs before t
 ```tsx test
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { expect, test, vi } from 'vitest'
 
 type Signup = { email: string; plan: string; terms: boolean }
 
 function SignupForm({ onSubmit }: { onSubmit: (data: Signup) => void }) {
-  function handle(event: FormEvent<HTMLFormElement>) {
+  function handle(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     onSubmit({
@@ -168,7 +168,7 @@ test('accept filters files the browser would refuse', async () => {
   const user = userEvent.setup()
   render(
     <label>
-      Avatar <input type="file" accept="image/png" />
+      Avatar <input type="file" accept="image/png" multiple />
     </label>,
   )
   const input = screen.getByLabelText<HTMLInputElement>('Avatar')
@@ -183,7 +183,7 @@ test('accept filters files the browser would refuse', async () => {
 })
 ```
 
-`upload` honours `accept` by default (`applyAccept: true`) and a missing `multiple`, so a test cannot pass with a file the real input would reject.
+`upload` honours `accept` by default (`applyAccept: true`) and a missing `multiple`, so a test cannot pass with a file the real input would reject. The `multiple` in the example matters: without it only the first file is kept, and the test would pass even if `accept` did nothing.
 
 An instance from `setup()` replaces `navigator.clipboard` with a stub, so `user.copy()`, `user.cut()`, and `user.paste()` work in jsdom. Read it back with `navigator.clipboard.readText()` in the same test.
 
