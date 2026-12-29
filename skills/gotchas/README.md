@@ -39,7 +39,7 @@ Version 0.1.0. Five resources are written.
 | Typical review advice | This skill |
 | --- | --- |
 | "Add error handling" | Forbid `catch` blocks that return sample data or `[]` to make a broken call look working. |
-| "Check `response.ok`" | Check `Content-Type` too when probing static files: SPA dev servers return `200 text/html` for missing paths. |
+| "Check `response.ok`" | Check `Content-Type` too when probing static files: Vite, and any server with a catch-all rewrite, returns `200 text/html` for missing paths. |
 | "Use `AbortController`" | Also guard state after `await` and in `catch`: an aborted or superseded run must not overwrite the document that stayed on screen. |
 | "All tests pass" | Verify the test ran after the last edit, did not loosen the assertion, and was seen to fail with the fix taken out. |
 

@@ -51,14 +51,14 @@ export function buildDatasetOptions(
 
 ## `prepare` and `postinstall` hooks that assume `.git` exists
 
-A `"prepare": "husky"` or `"prepare": "lefthook install"` script in `package.json` runs on every `npm install` and `pnpm install`. When a reviewer downloads a GitHub release archive, unpacks a submission zip, or runs `npm ci` in a Docker stage that copied only source files, there is no `.git` directory. If the hook tool exits non-zero when `.git` is missing, the entire `install` fails before the app can build.
+A `"prepare": "husky"` or `"prepare": "lefthook install"` script in `package.json` runs on every `npm install` and `pnpm install` with no package named, and on `npm ci`. When a reviewer downloads a GitHub release archive, unpacks a submission zip, or runs `npm ci` in a Docker stage that copied only source files, there is no `.git` directory. If the hook tool exits non-zero when `.git` is missing, the entire `install` fails before the app can build. `lefthook install` does. Husky 9 prints a warning and exits `0`, but `npm ci --omit=dev` still runs `prepare` with husky not installed, and that fails with `husky: not found`.
 
-Either let the package's own postinstall handle missing `.git`, or guard the script so a missing `.git` exits `0`.
+Guard the script so a missing `.git` or a missing hook tool exits `0`. A Docker image with `.git` copied in but no `git` program still fails, so list `.git` in `.dockerignore`. Do not count on the package's own `postinstall` to install the hooks: npm 12 and pnpm 10 and later block dependency install scripts until you approve them (`npm install-scripts approve lefthook`, or `allowBuilds` in `pnpm-workspace.yaml` on pnpm 11 and later). npm 12 and pnpm 10 only warn, so the install passes and no hook is there. pnpm 11 and later fail the install.
 
 ```json
 {
   "scripts": {
-    "prepare": "node -e \"if (require('node:fs').existsSync('.git')) require('node:child_process').execSync('lefthook install', { stdio: 'inherit' })\""
+    "prepare": "node -e \"if (require('node:fs').existsSync('.git') && require('node:fs').existsSync('node_modules/lefthook')) require('node:child_process').execSync('lefthook install', { stdio: 'inherit' })\""
   }
 }
 ```
@@ -79,4 +79,4 @@ Every package imported by files under `src/` must appear in `dependencies` in `p
 
 ## Over-tight `engines` pins that block supported Node LTS lines
 
-Setting `"engines": { "node": "^24.0.0" }` with `engine-strict=true` refuses `pnpm install` on Node 22 LTS and Node 26 LTS even when every dependency and script runs cleanly on all three. Unless the codebase uses an API exclusive to one major line, allow every active and maintenance LTS line that passes `check` and `build`, and set the floor to the first minor that supports the features you use (for example, `^22.18.0 || ^24.0.0 || >=26.0.0` for native TypeScript script execution without flags).
+Setting `"engines": { "node": "^24.0.0" }` with strict engines on (`engine-strict=true` in `.npmrc` for npm, `engineStrict: true` in `pnpm-workspace.yaml` for pnpm 11 and later, which ignores the `.npmrc` line) refuses the install on Node 22 LTS and Node 26 LTS even when every dependency and script runs cleanly on all three. Unless the codebase uses an API exclusive to one major line, allow every active and maintenance LTS line that passes `check` and `build`, and set the floor to the first minor that supports the features you use (for example, `^22.18.0 || ^24.0.0 || >=26.0.0` for native TypeScript script execution without flags).

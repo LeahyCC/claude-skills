@@ -22,15 +22,17 @@ Never weaken, delete, or `.skip` an existing test to get a green run unless the 
 For a fix that is not committed yet, save it as a patch so putting it back is exact:
 
 ```bash
-git diff --binary -- src > /tmp/fix.patch        # production code only, not the test
-git apply -R /tmp/fix.patch                      # take the fix out
-npx vitest run src/paginate.test.ts              # must FAIL, and on this bug's assertion
-git apply /tmp/fix.patch                         # put it back
-git diff --binary -- src | cmp - /tmp/fix.patch  # silent means the fix is back
-npx vitest run src/paginate.test.ts              # must pass
+git diff --binary HEAD -- src ':(exclude)*.test.*' > /tmp/fix.patch        # production code only, not the test
+git apply -R /tmp/fix.patch                                                # take the fix out
+npx vitest run src/paginate.test.ts                                        # must FAIL, and on this bug's assertion
+git apply /tmp/fix.patch                                                   # put it back
+git diff --binary HEAD -- src ':(exclude)*.test.*' | cmp - /tmp/fix.patch  # silent means the fix is back
+npx vitest run src/paginate.test.ts                                        # must pass
 ```
 
 - **`git diff` skips untracked files.** If the fix added a file, run `git add -N <file>` first.
+- **Keep the `HEAD`.** Without it, a fix you already staged gives an empty patch, nothing is taken out, and the test stays green.
+- **Match the exclude to your test files.** If the test goes out with the fix, you get the old test passing or "no test files found", and neither proves anything. For `*.spec.*` names use `':(exclude)*.spec.*'`. For a test folder use `':(exclude)*__tests__/*'`. Repeat it for more than one pattern, and use the same excludes in both `git diff` lines.
 - **Read why it failed.** An import error or a typo also turns the test red, and proves nothing.
 - **Something else is using the tree** (a dev server, another agent)? Do it in a second checkout with its own install, not here.
 - **No old bug to put back?** Plant one: flip a comparison, drop a guard, return early.
@@ -87,7 +89,7 @@ export function testRefusals(assertThrows: (run: () => void, type: typeof RangeE
 
 ## Mocking the unit or boundary under test
 
-A test that mocks the parser, the fetch handler, or the SQL query and then asserts that the mock returned its canned value only tests that `vi.fn()` works. In empirical studies of silent failures in agentic code repair, patches routinely pass unit tests because the tests never exercise the real boundary where the bug lives.
+A test that mocks the parser, the fetch handler, or the SQL query and then asserts that the mock returned its canned value only tests that `vi.fn()` works. [One study of agentic code repair](https://arxiv.org/abs/2609.10548) confirmed 170 patches that passed the syntax and functional checks and still left or added a security hole.
 
 Mock external third-party services at the network edge when necessary, never the module's own parsing, validation, or state transitions.
 

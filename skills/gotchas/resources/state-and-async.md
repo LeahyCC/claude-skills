@@ -132,7 +132,7 @@ export async function switchRenderer(
 
 ## Module-scope singletons shared across concurrent requests
 
-When refactoring server handlers (Next.js route handlers, Node HTTP servers, Fastify, Cloudflare Workers, AWS Lambda warm containers), LLMs frequently "optimize" by hoisting a helper object, query builder, or cache to module scope. In a browser tab, module scope is one user. On a server, module scope is shared across every concurrent request handled by that isolate or process.
+When refactoring server handlers (Next.js route handlers, Node HTTP servers, Fastify, Cloudflare Workers, AWS Lambda warm containers), LLMs frequently "optimize" by hoisting a helper object, query builder, or cache to module scope. In a browser tab, module scope is one user. On a server, module scope is shared across every request that isolate or process handles, at the same time or one after another.
 
 Never store current user, auth token, tenant ID, or mutable request state in a module-level variable or singleton class field. Pass request context as an argument or read it from `AsyncLocalStorage`. ([Node.js AsyncLocalStorage](https://nodejs.org/api/async_context.html).)
 
